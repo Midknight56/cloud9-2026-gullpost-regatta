@@ -6,7 +6,7 @@ const { mkdir, writeFile } = require("node:fs/promises");
 const path = require("node:path");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
-const booth = path.join(__dirname, "..", "dist", "gullpost-0.1.0");
+const booth = path.join(__dirname, "..", "dist", "gullpost-0.1.1");
 const evidence = path.join(booth, "..", "evidence");
 const origin = "http://127.0.0.1:8765";
 const target = Number(process.env.GULLPOST_TURNS || 100);
@@ -57,9 +57,13 @@ async function run() {
 		const cdp = await context.newCDPSession(game);
 		await cdp.send("Performance.enable");
 		const advance = async (span) => {
-			for (let elapsed = 0; elapsed < span; elapsed += 200) {
-				await game.clock.fastForward(Math.min(200,span-elapsed));
-			}
+			await Promise.all([game,board].map((page) => page.evaluate(async (milliseconds) => {
+				// The pinned test clock is already installed in both documents.
+				// Drive its bounded steps without registering a new navigation script per step.
+				for (let elapsed=0;elapsed<milliseconds;elapsed+=200) {
+					await globalThis.__pwClock.controller.fastForward(Math.min(200,milliseconds-elapsed));
+				}
+			},span)));
 		};
 
 		for (let turn = 0; turn < target; turn += 1) {

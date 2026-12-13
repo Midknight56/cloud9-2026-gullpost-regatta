@@ -6,7 +6,7 @@ const { mkdir, writeFile } = require("node:fs/promises");
 const path = require("node:path");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
-const booth = path.join(__dirname,"..","dist","gullpost-0.1.0");
+const booth = path.join(__dirname,"..","dist","gullpost-0.1.1");
 const evidence = path.join(booth,"..","evidence");
 const origin = "http://127.0.0.1:8765";
 const report = { passed: [], errors: [] };
@@ -131,6 +131,76 @@ async function main() {
 		}
 		report.passed.push("Blocked storage keeps game playable and board polling shows recovery without unhandled rejections");
 		await blocked.close();
+
+		const channelFailure = await browser.newContext({ serviceWorkers:"block",viewport:{width:1280,height:720} });
+		await channelFailure.addInitScript(() => {
+			const RealChannel = window.BroadcastChannel;
+			window.BroadcastChannel = class extends RealChannel {
+				postMessage(value) {
+					this.close();
+					return super.postMessage(value);
+				}
+			};
+		});
+		const roster = await channelFailure.newPage();
+		const sender = await channelFailure.newPage();
+		for (const page of [roster,sender]) page.on("pageerror",(error) => report.errors.push(error.message));
+		await roster.goto(origin+"/board.html");
+		await sender.goto(origin+"/");
+		await sender.bringToFront();
+		await sender.waitForFunction(() => document.documentElement.dataset.lease === "active");
+		await sender.clock.setFixedTime(new Date(2026,10,20,12,0,0));
+		const wrote = await sender.evaluate(() => JSON.parse(Gullpost.start(false)));
+		await sender.clock.setFixedTime(new Date(2026,10,20,12,0,42));
+		await sender.waitForTimeout(1350);
+		const stored = await sender.evaluate(async (id) => {
+			await Gullpost.finish(id,800,8,8,8);
+			return { status:Gullpost.result(id),rows:await GullpostBoard.readBoard() };
+		},wrote.run);
+		assert.equal(stored.rows.length,1);
+		assert.match(stored.status,/Daily rank #1/);
+		await roster.waitForFunction(() => document.querySelectorAll("tbody tr").length === 1);
+		report.passed.push("Closed BroadcastChannel preserves truthful saved rank and polling updates");
+
+		await roster.evaluate(() => new Promise((resolve,reject) => {
+			const open = indexedDB.open("gullpost-regatta-scores");
+			open.onerror = () => reject(open.error);
+			open.onsuccess = () => {
+				const db = open.result;
+				const tx = db.transaction("runs","readwrite");
+				const store = tx.objectStore("runs");
+				const day = GullpostBoard.localDay();
+				const scores = [[700,7,7],[660,6,7],[600,6,6],[560,5,6],[500,5,5],[460,4,5],[400,4,4],[360,3,4],[300,3,3]];
+				for (const [index,[points,centered,caught]] of scores.entries()) {
+					store.add({ game:"gullpost-regatta",version:GullpostBoard.VERSION,
+						course:GullpostBoard.COURSE,day,id:"fixture/"+index,alias:"Sandpiper "+(101+index),
+						finished:Date.now()+index+1,points,centered,caught });
+				}
+				tx.oncomplete = () => { db.close(); resolve(); };
+				tx.onabort = () => { db.close(); reject(tx.error); };
+			};
+		}));
+		await roster.waitForFunction(() => document.querySelectorAll("tbody tr").length === 10);
+		let lastRow = await roster.locator("tbody tr").last().boundingBox();
+		assert.ok(lastRow && lastRow.y+lastRow.height <= 720,"all 10 ranks fit at 1280×720");
+		await roster.screenshot({path:path.join(evidence,"12-ten-row-layout-fixture.png")});
+		await roster.setViewportSize({width:320,height:844});
+		assert.ok(await roster.evaluate(() => (
+			document.querySelector("thead th:last-child").getBoundingClientRect().right <= innerWidth
+		)),"Caught column fits at 320 px");
+		await roster.screenshot({path:path.join(evidence,"13-narrow-board-layout-fixture.png")});
+		report.passed.push("All ten ranks fit a 720p display and Caught fits at 320 px");
+
+		await roster.evaluate(() => new Promise((resolve,reject) => {
+			const deletion = indexedDB.deleteDatabase("gullpost-regatta-scores");
+			deletion.onsuccess = resolve;
+			deletion.onerror = () => reject(deletion.error);
+			deletion.onblocked = () => reject(Error("An open connection blocked disposable store reset."));
+		}));
+		await roster.waitForFunction(() => document.getElementById("status").textContent === "No completed mail runs today.");
+		assert.deepEqual(await roster.evaluate(() => GullpostBoard.readBoard()),[]);
+		report.passed.push("Board reopens after the disposable database connection is closed");
+		await channelFailure.close();
 		assert.deepEqual(report.errors,[]);
 	} finally {
 		await writeFile(path.join(evidence,"booth-faults.json"),JSON.stringify(report,null,2)+"\n");

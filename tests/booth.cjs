@@ -10,7 +10,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
 const repo = path.join(__dirname, "..");
 const evidence = path.join(repo, "dist", "evidence");
-const booth = path.join(repo, "dist", "gullpost-0.1.0");
+const booth = path.join(repo, "dist", "gullpost-0.1.1");
 const root = "http://127.0.0.1:8765";
 const turns = Number(process.env.GULLPOST_TURNS || 2);
 const quick = process.env.GULLPOST_QUICK === "1";
@@ -87,6 +87,10 @@ async function main() {
 		await game.locator("#canvas").waitFor({ state: "visible", timeout: 25000 });
 		await game.waitForFunction(() => document.documentElement.dataset.lease === "active", { timeout: 8000 });
 		await game.screenshot({ path: path.join(evidence, "01-attract.png") });
+		await game.mouse.click(1153,672);
+		await game.waitForFunction(() => document.activeElement.id === "board-link",null,{timeout:1500});
+		await game.screenshot({ path: path.join(evidence, "10-scoreboard-link.png") });
+		await game.locator("#canvas").focus();
 		await game.mouse.click(960, 671);
 		await game.waitForFunction(() => Gullpost.state().panel === "settings", { timeout: 3500 });
 		await game.screenshot({ path: path.join(evidence, "02-settings.png") });
@@ -175,6 +179,9 @@ async function main() {
 			await game.screenshot({ path: path.join(evidence, "09-practice.png") });
 			await game.locator("#mobile-tap").click();
 			await game.waitForFunction(() => Gullpost.state().label.endsWith("Mail in flight"),null,{ timeout:900 });
+			await game.waitForFunction(() => Gullpost.state().label.includes("Too late"),null,{ timeout:10000 });
+			await game.setViewportSize({ width:1280,height:775 });
+			await game.screenshot({ path: path.join(evidence, "11-timeout.png") });
 		}
 		const metrics = await game.evaluate(() => window.gullpostMetrics());
 		const percentile = (samples, fraction) => {

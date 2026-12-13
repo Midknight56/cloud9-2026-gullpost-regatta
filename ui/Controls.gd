@@ -183,9 +183,9 @@ func _action(action: String) -> void:
 		"board":
 			if bridge != null:
 				bridge.board()
-				board_note = "If needed, open board.html in a second window."
+				board_note = "Open the score board below."
 			else:
-				board_note = "Open the Web booth package to run the score board."
+				board_note = "Use the Web booth package."
 	_sync_buttons()
 	_web_update()
 
@@ -198,7 +198,7 @@ func _begin(practice_requested: bool) -> void:
 		if parsed is Dictionary:
 			info = parsed
 		if info.get("spectator",false):
-			board_note = "This window is watching. Play in the first window."
+			board_note = "Play in the first game tab."
 			_web_update()
 			return
 	screen = ""
@@ -267,7 +267,7 @@ func _gamepad_input(event: InputEventJoypadButton) -> void:
 				selected.pressed.emit()
 				if clock.phase == Regatta.Phase.CUE or clock.phase == Regatta.Phase.PLAY:
 					pad = event.device
-				held_sources[source] = true
+					held_sources[source] = true
 			elif _press_source(source):
 				pad = event.device
 		get_viewport().set_input_as_handled()
@@ -309,7 +309,9 @@ func _press_source(source: String) -> bool:
 	match clock.phase:
 		Regatta.Phase.ATTRACT, Regatta.Phase.RESULTS:
 			_begin(false)
-			return clock.phase == Regatta.Phase.CUE
+			if clock.phase == Regatta.Phase.CUE:
+				held_sources[source] = true
+				return true
 		Regatta.Phase.PLAY:
 			return clock.press(now_us)
 	return false
@@ -343,12 +345,18 @@ func _web_event(arguments: Array) -> void:
 				_action(str(arguments[0]))
 
 func _changed(next: int) -> void:
+	if [Regatta.Phase.ATTRACT,Regatta.Phase.RESULTS,Regatta.Phase.PAUSED].has(next):
+		held_sources.clear()
+		pad = -1
 	postcard.visible = next == Regatta.Phase.RESULTS and screen == ""
 	match next:
 		Regatta.Phase.ATTRACT:
-			pad = -1
+			if screen == "confirm":
+				screen = ""
+			board_note = ""
 			active_run = ""
 			audio.silence()
+		Regatta.Phase.PAUSED: audio.silence()
 		Regatta.Phase.CUE: audio.sound("bell")
 		Regatta.Phase.RESULTS:
 			audio.sound("last")
@@ -486,7 +494,7 @@ func _delivery_text() -> String:
 	if hit.is_empty():
 		return "Tap to drop" if clock.flight == null else "Mail in flight"
 	if hit.get("timeout",false):
-		return "Release window closed"
+		return "Too late"
 	var points: int = hit["points"]
 	return "Hatch sealed" if points == 100 else ("Deck catch" if points == 60 else "Overboard")
 
@@ -505,6 +513,9 @@ func _draw() -> void:
 		label("AMBER HATCH  /  AIM FOR ITS CENTER",36,683)
 	elif clock.phase == Regatta.Phase.PLAY or clock.phase == Regatta.Phase.PAUSED:
 		_draw_run()
+	if screen == "" and board_note != "" and [Regatta.Phase.ATTRACT,Regatta.Phase.RESULTS].has(clock.phase):
+		surface(Rect2(444,645,276,49),INK,LIGHT,7)
+		centered(board_note,582,675,15,TEAL,true)
 	if screen != "" or clock.phase == Regatta.Phase.PAUSED:
 		_draw_panel()
 
@@ -522,10 +533,9 @@ func _draw_title() -> void:
 	surface(Rect2(975,75,270,163),INK,Color("#c9aa76"))
 	label("DEPARTURES  /  " + Course.ID,998,108,GOLD)
 	say("The mail run",997,152,29,PAPER,true)
-	say("Watch the practice drop.",998,193,19,TEAL)
+	say("Watch one landing.",998,193,19,TEAL)
 	say("100 for the hatch",998,218,15,PAPER)
-	if board_note != "":
-		say(board_note,452,682,14,TEAL)
+
 
 func _draw_run() -> void:
 	var index := maxi(0,clock.slot)
@@ -578,7 +588,7 @@ func _draw_run() -> void:
 			envelope(Vector2(x+22,667),19,tone)
 		elif scored:
 			for offset in [-6,0,6]:
-				draw_circle(Vector2(x+22+offset,667),1.8,tone)
+				ink_disc(Vector2(x+22+offset,667),1.8,tone)
 		else:
 			centered("%d" % (stamp+1),x+22,674,17,tone)
 	say("SPACE / ENTER / TAP / A",516,675,17,PAPER,true)
@@ -593,7 +603,7 @@ func _draw_panel() -> void:
 		say("Settings",151,232,51,PAPER,true)
 		say("These choices stay on this kiosk.",864,222,17,TEAL)
 		say("Bell, stamps and harbor surf",153,302,20,PAPER)
-		say("Keep the swing and ferry moving",153,372,20,PAPER)
+		say("Decorative motion",153,372,20,PAPER)
 		say("Bright deck markings",153,442,20,PAPER)
 		say("Every sound has a visual cue.",153,557,18,TEAL)
 	elif screen == "help":
@@ -612,7 +622,7 @@ func _draw_panel() -> void:
 		say("Harbor illustration, route and sound are original to Gullpost.",157,303,23,PAPER)
 		say("Built with Godot and GDScript.",157,347,23,PAPER)
 		say("Godot and the bundled type notices ship with the game.",157,391,23,PAPER)
-		say("Version 0.1.0  /  Course " + Course.ID,157,468,20,GOLD,true)
+		say("Version 0.1.1  /  Course " + Course.ID,157,468,20,GOLD,true)
 	elif screen == "confirm":
 		surface(Rect2(322,235,636,297),INK,GOLD)
 		centered("End this crossing?",640,312,35,PAPER,true)

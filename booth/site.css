@@ -76,3 +76,24 @@ dialog::backdrop { background: #091b27ca; }
 @media (max-width: 590px) {
 	.board-table th, .board-table td { padding: .55rem .42rem; }
 }
+
+/* Keep the entire top ten visible on a short booth display. */
+@media (min-width: 591px) and (max-height: 920px) {
+	.board:has(.board-table) { padding-block: 2vh; }
+	.board .mast { padding-top: .6rem; }
+	.board .mast p { margin: 0; }
+	.board .mast h1 { font-size: clamp(2.5rem, 7vh, 4rem); margin-bottom: 0; }
+	.board-table { margin-top: .65rem; }
+	.board-table th, .board-table td { padding-block: .65vh; }
+	.board-table td { font-size: clamp(1.15rem, 3.2vh, 1.6rem); }
+	.board #status { margin: .5rem 0; }
+	.board .separator { margin-top: .5rem; }
+	.board .separator + footer { margin-top: .5rem; }
+}
+@media (max-width: 420px) {
+	.board:has(.board-table) { padding-inline: .5rem; }
+	.board .mast p { margin: 0; }
+	.board-table th, .board-table td { padding: .45rem .18rem; }
+	.board-table th { font-size: .7rem; letter-spacing: 0; }
+	.board-table td { font-size: clamp(.9rem, 4vw, 1rem); }
+}

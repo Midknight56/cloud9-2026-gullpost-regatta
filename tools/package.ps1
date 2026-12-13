@@ -1,24 +1,29 @@
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $repo 'dist'
-$relativeRelease = 'dist/gullpost-0.1.0'
+$relativeRelease = 'dist/gullpost-0.1.1'
 $release = Join-Path $repo $relativeRelease
-$zip = Join-Path $dist 'gullpost-0.1.0-offline.zip'
+$zip = Join-Path $dist 'gullpost-0.1.1-offline.zip'
 New-Item -ItemType Directory -Force $release | Out-Null
 New-Item -ItemType File -Force (Join-Path $dist '.gdignore') | Out-Null
 Push-Location $repo
 try {
     godot --headless --path . --export-release Web "$relativeRelease/index.html"
     if ($LASTEXITCODE -ne 0) { throw "Godot export failed with exit code $LASTEXITCODE." }
-    foreach ($name in @('board.html','board.js','booth-guide.html','GODOT-NOTICES.txt','launch.js','postmark.svg','score-bridge.js','serve.py','site.css','Start-Booth.cmd')) {
+    $boothFiles = @('board.html','board.js','booth-guide.html','GODOT-NOTICES.txt','launch.js',
+        'postmark.svg','score-bridge.js','serve.py','site.css','Start-Booth.cmd')
+    $notices = @('LICENSE','THIRD-PARTY-NOTICES.md')
+    $engineFiles = @('index.html','index.js','index.wasm','index.pck','index.png',
+        'index.audio.worklet.js','index.audio.position.worklet.js')
+    foreach ($name in $boothFiles) {
         Copy-Item -LiteralPath (Join-Path $repo "booth/$name") -Destination $release -Force
     }
-    foreach ($name in @('LICENSE','THIRD-PARTY-NOTICES.md')) {
-        if (Test-Path -LiteralPath (Join-Path $repo $name)) {
-            Copy-Item -LiteralPath (Join-Path $repo $name) -Destination $release -Force
-        }
+    foreach ($name in $notices) {
+        Copy-Item -LiteralPath (Join-Path $repo $name) -Destination $release -Force
     }
-    $releaseFiles = @(Get-ChildItem -LiteralPath $release -File | Where-Object { $_.Extension -ne '.import' } | ForEach-Object FullName)
+    $releaseFiles = @($engineFiles + $boothFiles + $notices | ForEach-Object {
+        (Get-Item -LiteralPath (Join-Path $release $_)).FullName
+    })
     Compress-Archive -LiteralPath $releaseFiles -DestinationPath $zip -CompressionLevel Optimal -Force
     Get-FileHash -Algorithm SHA256 $zip
 } finally {

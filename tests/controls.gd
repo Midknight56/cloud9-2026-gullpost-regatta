@@ -71,6 +71,27 @@ func _run() -> void:
 	check(game.screen == "help" and game.buttons["back"].visible,"help is usable from title")
 	game._input(joy(JOY_BUTTON_B))
 	check(game.screen.is_empty(),"controller back leaves the panel")
+
+	game.clock.begin(1000000)
+	game.held_sources["mouse"] = true
+	game.pad = 2
+	game.clock.frame(1251000)
+	check(game.clock.phase == Regatta.Phase.PAUSED,"simulation stall opens the pause panel")
+	check(game.held_sources.is_empty() and game.pad == -1,"simulation pause clears inputs and active controller")
+	game._action("quit")
+	check(game.screen == "confirm","discard can be canceled while paused")
+	game.clock.frame(11251000)
+	check(game.clock.phase == Regatta.Phase.ATTRACT and game.screen.is_empty(),"discard dialog expires with the paused turn")
+
+	game.clock.begin(0)
+	for tick in range(1,420):
+		game.clock.frame(tick*100000)
+	game.held_sources["mouse"] = true
+	game.pad = 2
+	game.clock.frame(42000000)
+	check(game.clock.phase == Regatta.Phase.RESULTS and game.held_sources.is_empty() and game.pad == -1,"results clear previous controls")
+	game._input(key(KEY_ENTER))
+	check(game.clock.phase == Regatta.Phase.CUE and game.held_sources.has("key-%d" % KEY_ENTER),"next guest starts with a fresh press")
 	print("%d injected control checks, %d failures" % [checks,failures.size()])
 	for detail in failures:
 		printerr(detail)

@@ -55,10 +55,10 @@ Use Godot **4.7.2.stable** with its matching Web export templates. Python 3 runs
 godot --headless --path . --script res://tests/run.gd
 godot --headless --path . --script res://tests/controls.gd
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/package.ps1
-python dist/gullpost-0.1.0/serve.py
+python dist/gullpost-0.1.1/serve.py
 ```
 
-Open [the game](http://127.0.0.1:8765/) and [the board](http://127.0.0.1:8765/board.html). Press Ctrl+C in the server terminal to stop. Open both links in the same browser profile. The offline ZIP goes to `dist/gullpost-0.1.0-offline.zip`.
+Open [the game](http://127.0.0.1:8765/) and [the board](http://127.0.0.1:8765/board.html). Press Ctrl+C in the server terminal to stop. Open both links in the same browser profile. The offline ZIP goes to `dist/gullpost-0.1.1-offline.zip`.
 
 For browser automation, use Node 24 and the Playwright package declared in [package.json](tests/package.json). The runners launch an isolated, headless Chrome session and own their own loopback server. Stop an existing booth server before running them.
 

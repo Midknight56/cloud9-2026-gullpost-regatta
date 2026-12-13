@@ -1,6 +1,6 @@
 (() => {
 	"use strict";
-	const VERSION = "0.1.0";
+	const VERSION = "0.1.1";
 	const COURSE = "G01";
 	const GAME = "gullpost-regatta";
 	const SCHEMA = 1;
@@ -37,13 +37,18 @@
 
 	function database() {
 		if (!openPromise) {
-			openPromise = new Promise((resolve, reject) => {
+			const attempt = new Promise((resolve, reject) => {
 				if (!globalThis.indexedDB) {
 					reject(Error("Score storage is unavailable"));
 					return;
 				}
 				const open = indexedDB.open(DB, DB_REVISION);
+				let blocked = false;
 				open.onupgradeneeded = (event) => {
+					if (blocked) {
+						open.transaction.abort();
+						return;
+					}
 					const runs = event.oldVersion === 0
 						? open.result.createObjectStore("runs", { keyPath: "id" })
 						: open.transaction.objectStore("runs");
@@ -52,13 +57,29 @@
 					runs.createIndex("expiry", ["game", "day"]);
 				};
 				open.onsuccess = () => {
-					open.result.onversionchange = () => open.result.close();
-					resolve(open.result);
+					const db = open.result;
+					if (blocked) {
+						db.close();
+						return;
+					}
+					db.onversionchange = () => {
+						clearCache();
+						db.close();
+					};
+					db.onclose = clearCache;
+					resolve(db);
 				};
 				open.onerror = () => reject(open.error);
-				open.onblocked = () => reject(Error("Score storage is blocked"));
+				open.onblocked = () => {
+					blocked = true;
+					reject(Error("Score storage is blocked"));
+				};
 			});
-			openPromise.catch(() => { openPromise = undefined; });
+			const clearCache = () => {
+				if (openPromise === attempt) openPromise = undefined;
+			};
+			openPromise = attempt;
+			attempt.catch(clearCache);
 		}
 		return openPromise;
 	}
@@ -134,6 +155,14 @@
 			points === centered * 100 + (caught - centered) * 60;
 	}
 
+	function announce(day) {
+		try {
+			notify?.postMessage({ version: SCHEMA, day });
+		} catch {
+			// The transaction already committed. The board also polls for changes.
+		}
+	}
+
 	async function finish(id, points, centered, caught, accepted) {
 		const ticket = activeRuns.get(id);
 		if (!ticket || !validScore(points, centered, caught, accepted)) return;
@@ -152,11 +181,11 @@
 				if (holder?.token !== sessionToken || holder.until < Date.now()) throw Error("Booth lease expired");
 				tx.objectStore("runs").add(row);
 			});
-			notify?.postMessage({ version: SCHEMA, day: row.day });
 		} catch {
 			resultMessages.set(id, "Temporary score · board write failed");
 			return;
 		}
+		announce(row.day);
 		try {
 			const standings = await readBoard(row.day);
 			const placement = standings.find((record) => record.id === id);
@@ -194,7 +223,7 @@
 			const ids = await request(store.index("daily").getAllKeys([GAME, VERSION, COURSE, day]));
 			for (const id of ids) store.delete(id);
 		});
-		notify?.postMessage({ version: SCHEMA, day });
+		announce(day);
 	}
 
 	async function expire() {

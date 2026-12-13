@@ -1,0 +1,248 @@
+{
+  "version": "0.1.0",
+  "instrumentGL": true,
+  "comparisons": [
+    {
+      "mode": "direct-clock",
+      "checkpoints": [
+        {
+          "turn": 0,
+          "steps": 0,
+          "game": {
+            "documents": 1,
+            "rendererNodes": 105,
+            "liveNodes": 96,
+            "elements": 38,
+            "visibleRows": 0,
+            "resourceCount": 0,
+            "gl": {
+              "nextId": 3851,
+              "tables": {
+                "buffers": {
+                  "entries": 3850,
+                  "inUse": 544
+                },
+                "vaos": {
+                  "entries": 3849,
+                  "inUse": 348
+                },
+                "syncs": {
+                  "entries": 3851,
+                  "inUse": 4
+                },
+                "textures": {
+                  "entries": 2049,
+                  "inUse": 30
+                },
+                "framebuffers": {
+                  "entries": 2050,
+                  "inUse": 3
+                }
+              }
+            },
+            "detachedTrees": 0,
+            "retainedDetached": 0,
+            "jsListeners": 82,
+            "jsHeapBytes": 9819276,
+            "embedderHeapBytes": 1116488,
+            "backingStorageBytes": 420624
+          },
+          "board": {
+            "documents": 1,
+            "rendererNodes": 107,
+            "liveNodes": 106,
+            "elements": 43,
+            "visibleRows": 0,
+            "resourceCount": 0,
+            "gl": null,
+            "detachedTrees": 0,
+            "retainedDetached": 0,
+            "jsListeners": 11,
+            "jsHeapBytes": 916068,
+            "embedderHeapBytes": 443120,
+            "backingStorageBytes": 11369
+          }
+        },
+        {
+          "turn": 1,
+          "steps": 215,
+          "game": {
+            "documents": 1,
+            "rendererNodes": 105,
+            "liveNodes": 96,
+            "elements": 38,
+            "visibleRows": 0,
+            "resourceCount": 0,
+            "gl": {
+              "nextId": 82145,
+              "tables": {
+                "buffers": {
+                  "entries": 82143,
+                  "inUse": 1459
+                },
+                "vaos": {
+                  "entries": 82144,
+                  "inUse": 969
+                },
+                "syncs": {
+                  "entries": 82145,
+                  "inUse": 4
+                },
+                "textures": {
+                  "entries": 74980,
+                  "inUse": 46
+                },
+                "framebuffers": {
+                  "entries": 2050,
+                  "inUse": 3
+                }
+              }
+            },
+            "detachedTrees": 0,
+            "retainedDetached": 0,
+            "jsListeners": 86,
+            "jsHeapBytes": 11720284,
+            "embedderHeapBytes": 1262584,
+            "backingStorageBytes": 2555923
+          },
+          "board": {
+            "documents": 1,
+            "rendererNodes": 119,
+            "liveNodes": 117,
+            "elements": 49,
+            "visibleRows": 1,
+            "resourceCount": 0,
+            "gl": null,
+            "detachedTrees": 0,
+            "retainedDetached": 0,
+            "jsListeners": 24,
+            "jsHeapBytes": 1732828,
+            "embedderHeapBytes": 459328,
+            "backingStorageBytes": 11521
+          }
+        },
+        {
+          "turn": 3,
+          "steps": 645,
+          "game": {
+            "documents": 1,
+            "rendererNodes": 105,
+            "liveNodes": 96,
+            "elements": 38,
+            "visibleRows": 0,
+            "resourceCount": 0,
+            "gl": {
+              "nextId": 238701,
+              "tables": {
+                "buffers": {
+                  "entries": 238699,
+                  "inUse": 1459
+                },
+                "vaos": {
+                  "entries": 238700,
+                  "inUse": 969
+                },
+                "syncs": {
+                  "entries": 238701,
+                  "inUse": 4
+                },
+                "textures": {
+                  "entries": 74980,
+                  "inUse": 46
+                },
+                "framebuffers": {
+                  "entries": 2050,
+                  "inUse": 3
+                }
+              }
+            },
+            "detachedTrees": 0,
+            "retainedDetached": 0,
+            "jsListeners": 86,
+            "jsHeapBytes": 13537912,
+            "embedderHeapBytes": 1248344,
+            "backingStorageBytes": 2555923
+          },
+          "board": {
+            "documents": 1,
+            "rendererNodes": 163,
+            "liveNodes": 139,
+            "elements": 61,
+            "visibleRows": 3,
+            "resourceCount": 0,
+            "gl": null,
+            "detachedTrees": 2,
+            "retainedDetached": 2,
+            "jsListeners": 24,
+            "jsHeapBytes": 1762460,
+            "embedderHeapBytes": 509816,
+            "backingStorageBytes": 11521
+          }
+        },
+        {
+          "turn": 4,
+          "steps": 860,
+          "game": {
+            "documents": 1,
+            "rendererNodes": 105,
+            "liveNodes": 96,
+            "elements": 38,
+            "visibleRows": 0,
+            "resourceCount": 0,
+            "gl": {
+              "nextId": 316979,
+              "tables": {
+                "buffers": {
+                  "entries": 316977,
+                  "inUse": 1459
+                },
+                "vaos": {
+                  "entries": 316978,
+                  "inUse": 969
+                },
+                "syncs": {
+                  "entries": 316979,
+                  "inUse": 4
+                },
+                "textures": {
+                  "entries": 74980,
+                  "inUse": 46
+                },
+                "framebuffers": {
+                  "entries": 2050,
+                  "inUse": 3
+                }
+              }
+            },
+            "detachedTrees": 0,
+            "retainedDetached": 0,
+            "jsListeners": 86,
+            "jsHeapBytes": 15076436,
+            "embedderHeapBytes": 1215064,
+            "backingStorageBytes": 2555923
+          },
+          "board": {
+            "documents": 1,
+            "rendererNodes": 185,
+            "liveNodes": 150,
+            "elements": 67,
+            "visibleRows": 4,
+            "resourceCount": 0,
+            "gl": null,
+            "detachedTrees": 3,
+            "retainedDetached": 36,
+            "jsListeners": 24,
+            "jsHeapBytes": 1766704,
+            "embedderHeapBytes": 522832,
+            "backingStorageBytes": 11521
+          }
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "steps": 860
+    }
+  ],
+  "release": "427ec6a23ec46c07e0e6f184b03cd8052dbeb682f933dfafb740774c6e14aff5",
+  "browser": "158.0.8127.108"
+}
