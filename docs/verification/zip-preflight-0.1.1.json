@@ -1,0 +1,33 @@
+{
+  "sha256": "1a86a4ac7e073fabdbc221617ba7e44e2d6e95bf6f75f7c49e458f8824eb6905",
+  "archiveBytes": 10309542,
+  "checks": [
+    {
+      "file": "index.html",
+      "status": 200,
+      "mime": "text/html"
+    },
+    {
+      "file": "board.html",
+      "status": 200,
+      "mime": "text/html"
+    },
+    {
+      "file": "index.wasm",
+      "status": 200,
+      "mime": "application/wasm"
+    },
+    {
+      "file": "index.pck",
+      "status": 200,
+      "mime": "application/octet-stream"
+    },
+    {
+      "file": "score-bridge.js",
+      "status": 200,
+      "mime": "text/javascript"
+    }
+  ],
+  "archiveFiles": 19,
+  "serverStopped": true
+}

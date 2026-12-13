@@ -1,5 +1,26 @@
 # Gullpost Regatta verification
 
+## Current candidate
+
+Version 0.1.1 includes the independent play review’s handoff and layout fixes, closed-channel and stale IndexedDB recovery, and the pooled canvas rendering change. The code revision is `a9ebf007e48befe330df03c1c17794983b7d519b`. The offline ZIP has SHA-256 `1A86A4AC7E073FABDBC221617BA7E44E2D6E95BF6F75F7C49E458F8824EB6905` and is 10,309,542 bytes. A clean extraction served the game and board from loopback. The package includes StageInk and the game scenes and excludes private gallery and publication drafts. The model suite passed 36,238 checks, the scene control suite passed 22, and the independent handoff and text check passed 13 against the integrated source. The exact 0.1.1 browser smoke and faults passed. The 100-turn test is still queued.
+
+In a four-turn renderer diagnostic, after forced collection the game grew from 9.82 to 15.08 MB in 0.1.0 and from 9.74 to 10.20 MB in the intermediate build with the 0.1.1 art change. The WebGL ID registry advanced by 313,128 and 7,649 IDs, respectively. The live buffer and vertex-array counts stabilized after the first turn. Those instrumented results explain most of the measured growth in 0.1.0. The final 0.1.1 package keeps that rendering change alongside the later storage, layout and packaging fixes.
+
+| Exact 0.1.1 browser check | Result |
+| --- | --- |
+| Two real-time turns | Results at 42.119 and 42.036 s. Both earned 260. Board delay 323 and 356 ms. Unattended reset at 50.029 s. |
+| Responsiveness | 7,648 active frame intervals, p95 16.8 ms and 99.45% at or below 20 ms. Drop acknowledgement p95 17.5 ms from 16 inputs. |
+| Memory after collection | Game heap 9.89, 10.92 and 11.30 MB across baseline and two measured turns. Game DOM node count 106, 109 and 109. The first package measured 10.15, 33.43 and 53.07 MB in the equivalent probe. |
+| Nine fault and layout groups | Closed-channel recovery, database reopen, all ten ranks at 720p, a complete Caught column at 320 pixels, midnight pinning, reset confirmation and fallback storage were exercised. |
+| Private recording | Two fresh recorded runs at 260 and 800 points, with the live board, unattended reset and practice. |
+
+- [0.1.1 wall-clock log](verification/booth-0.1.1.json)
+- [0.1.1 fault log](verification/booth-faults-0.1.1.json)
+- [0.1.1 clean archive checks](verification/zip-preflight-0.1.1.json)
+
+## Previous tested release
+
+
 December 13, 2026. Release 0.1.0, course G01. Game sources at commit `88c16e503ff53874629cf4b88f1b41a68f8effd3`.
 
 ## Build and scope

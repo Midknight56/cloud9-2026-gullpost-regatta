@@ -20,6 +20,12 @@ WebStorm 2026.3.1 ran its command-line inspections on the booth source with the 
 
 The remaining link and reference reports came from a pre-export source scan. Godot replaces `$GODOT_URL` and `$GODOT_CONFIG` and emits `index.html`, where the loader defines `Engine`. The package checks against the exported folder exercise those references. The `.error` selector is set dynamically by the host/board recovery paths. License wording follows the notices emitted by the installed Godot version. [Shell template](booth/shell.html) · [Boot script](booth/launch.js) · [Booth packaging](tools/package.ps1) · [Godot notices](booth/GODOT-NOTICES.txt)
 
+## Browser resource checks
+
+The first booth package showed retained browser heap growth after collection. We repeated the same direct clock inputs with separate game and board probes. The game also grew while the title was idle. A read-only observer showed that much of the growth was in the WebGL ID tables. Godot’s Compatibility renderer creates a new vertex buffer and vertex array for each freshly submitted canvas polygon. Our animated harbor and rounded panels used that path repeatedly. [Initial profile](docs/verification/booth-memory-0.1.0-initial.json) · [GL table probe](docs/verification/booth-memory-0.1.0.json)
+
+The art pass moved the repeated shapes into pooled canvas primitives and cached textures. The 0.1.1 game looked like the reviewed harbor and kept the same scoring course. Two wall-clock turns after the initial collection left the game at 10.92 and 11.30 MB. The earlier package reached 33.43 and 53.07 MB in that probe. The new board handled an explicitly closed broadcast channel and reopened a deleted disposable store. [Canvas primitives](art/StageInk.gd) · [Panel textures](art/Wayfinding.gd) · [Final wall-clock log](docs/verification/booth-0.1.1.json) · [Final fault log](docs/verification/booth-faults-0.1.1.json)
+
 ## Reproduce
 
 ```powershell

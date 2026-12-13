@@ -1,8 +1,9 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const { createHash } = require("node:crypto");
 const { spawn } = require("node:child_process");
-const { mkdir, writeFile } = require("node:fs/promises");
+const { mkdir, readFile, writeFile } = require("node:fs/promises");
 const path = require("node:path");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
@@ -29,6 +30,7 @@ async function run() {
 		});
 		browser = await chromium.launch({ channel: process.env.GULLPOST_CHANNEL || "chrome", args: ["--enable-unsafe-swiftshader"] });
 		report.browser = browser.version();
+		report.releaseSha256 = createHash("sha256").update(await readFile(booth+"-offline.zip")).digest("hex");
 		report.engine = "Godot 4.7.2.stable";
 		report.hardware = require("node:os").cpus()[0].model;
 		report.viewport = "1280 x 720 game";
@@ -55,7 +57,9 @@ async function run() {
 		const ahead = new Date(await game.evaluate(() => Date.now()) + 500);
 		await game.clock.pauseAt(ahead);
 		const cdp = await context.newCDPSession(game);
+		const display = await context.newCDPSession(board);
 		await cdp.send("Performance.enable");
+		await display.send("Performance.enable");
 		const advance = async (span) => {
 			await Promise.all([game,board].map((page) => page.evaluate(async (milliseconds) => {
 				// The pinned test clock is already installed in both documents.
@@ -96,10 +100,15 @@ async function run() {
 			report.turns.push({ turn: turn+1, durationMs: cutoff-start, boardDelayVirtualMs: boardDelay,
 				points: newest.points, scoreCount: rows.length });
 			if ((turn + 1) % 10 === 0 || turn === 0) {
-				const result = await cdp.send("Performance.getMetrics");
-				const metric = Object.fromEntries(result.metrics.map(({name,value}) => [name,value]));
-				report.checkpoints.push({ turn: turn+1, gameNodes: metric.Nodes, documents: metric.Documents,
-					heapBytes: metric.JSHeapUsedSize, boardRows: Math.min(turn+1,10) });
+				await cdp.send("HeapProfiler.collectGarbage");
+				await display.send("HeapProfiler.collectGarbage");
+				const gameData = await cdp.send("Performance.getMetrics");
+				const boardData = await display.send("Performance.getMetrics");
+				const metric = Object.fromEntries(gameData.metrics.map(({name,value}) => [name,value]));
+				const boardMetric = Object.fromEntries(boardData.metrics.map(({name,value}) => [name,value]));
+				report.checkpoints.push({ turn:turn+1, gameNodes:metric.Nodes, documents:metric.Documents,
+					heapBytes:metric.JSHeapUsedSize, boardNodes:boardMetric.Nodes,
+					boardHeapBytes:boardMetric.JSHeapUsedSize, boardRows:Math.min(turn+1,10) });
 				console.log("Completed " + (turn + 1) + " of " + target);
 				await writeFile(path.join(evidence,"booth-repeat.json"),JSON.stringify(report,null,2)+"\n");
 			}
@@ -107,6 +116,8 @@ async function run() {
 		await advance(8200);
 		assert.equal(await phase(game),"attract");
 		assert.equal(new Set((await board.evaluate(() => GullpostBoard.readBoard())).map((row) => row.id)).size,target);
+		await cdp.detach();
+		await display.detach();
 		assert.deepEqual(report.errors,[]);
 		assert.deepEqual(report.blockedRemote,[]);
 	} finally {

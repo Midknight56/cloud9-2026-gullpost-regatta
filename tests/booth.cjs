@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const { createHash } = require("node:crypto");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -32,6 +33,7 @@ async function main() {
 		assert.equal(response.headers.get("content-type"), "application/wasm");
 		browser = await chromium.launch({ channel: process.env.GULLPOST_CHANNEL || "chrome", args: ["--enable-unsafe-swiftshader"] });
 		report.browser = browser.version();
+		report.releaseSha256 = createHash("sha256").update(await fs.readFile(booth+"-offline.zip")).digest("hex");
 		const context = await browser.newContext({ viewport: { width: 1280, height: 775 }, serviceWorkers: "block" });
 		await context.route("**/*", (route) => {
 			if (route.request().url().startsWith(root + "/")) return route.continue();
