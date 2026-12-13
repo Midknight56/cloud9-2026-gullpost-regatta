@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Gullpost Regatta · Daily standings</title>
+	<link rel="stylesheet" href="site.css">
+	<link rel="icon" href="postmark.svg" type="image/svg+xml">
+</head>
+<body>
+	<main class="board">
+		<header class="mast">
+			<div>
+				<p class="eyebrow">Coastal Mail Service  /  Gullpost Regatta</p>
+				<h1>Daily standings</h1>
+			</div>
+			<dl>
+				<div><dt class="eyebrow">Booth date</dt><dd id="day">—</dd></div>
+				<div><dt class="eyebrow">Route</dt><dd id="route">G01</dd></div>
+			</dl>
+		</header>
+		<table class="board-table" aria-describedby="status">
+			<thead><tr><th scope="col">Rank</th><th scope="col">Guest</th><th scope="col">Points</th><th scope="col">Centered</th><th scope="col">Caught</th></tr></thead>
+			<tbody id="standings"></tbody>
+		</table>
+		<p id="status" role="status">Reading the mail ledger…</p>
+		<div class="separator"></div>
+		<footer>
+			<a class="action" href="index.html">Game window</a>
+			<a class="action" href="booth-guide.html">Booth guide</a>
+			<button id="reset" type="button" hidden>Reset today’s board</button>
+		</footer>
+		<dialog id="confirm">
+			<form method="dialog">
+				<h2>Clear today’s standings?</h2>
+				<p>All completed scores for the current booth day and route will be deleted.</p>
+				<button value="cancel" autofocus>Cancel</button>
+				<button value="reset">Clear scores</button>
+			</form>
+		</dialog>
+	</main>
+	<script src="score-bridge.js"></script>
+	<script src="board.js"></script>
+</body>
+</html>

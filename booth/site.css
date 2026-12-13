@@ -1,0 +1,78 @@
+:root {
+	color-scheme: dark;
+	--ink: #102638;
+	--raised: #17364b;
+	--rule: #456a73;
+	--paper: #fff4d4;
+	--teal: #bce6d5;
+	--gold: #f6c477;
+	--coral: #ffb393;
+	font-family: system-ui, sans-serif;
+	background: var(--ink);
+	color: var(--paper);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, a { font: inherit; }
+button, .action {
+	min-height: 48px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: .65em 1em;
+	background: #22485d;
+	border: 1px solid #789189;
+	border-radius: 7px;
+	color: var(--paper);
+	text-decoration: none;
+	cursor: pointer;
+	font-weight: 700;
+}
+button.primary { color: var(--ink); background: var(--gold); border-color: var(--gold); }
+button:hover, .action:hover { filter: brightness(1.14); }
+button:focus-visible, a:focus-visible, canvas:focus-visible { outline: 3px solid #fff2c6; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.eyebrow { color: var(--gold); letter-spacing: .13em; font-size: .78rem; font-weight: 800; text-transform: uppercase; }
+.game-shell { min-height: 100dvh; display: grid; place-items: start center; padding: 0 0 .75rem; }
+.game-shell main { width: min(100vw, calc((100dvh - 55px) * 1.77778), 1920px); }
+.dock { aspect-ratio: 16 / 9; position: relative; background: #162f44; }
+#canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#loader { min-height: 100%; padding: clamp(16px, 5vw, 64px); border-bottom: 1px solid var(--rule); }
+#loader h1, #loader h2, .board h1 { margin: .2em 0; line-height: 1; }
+#loader h1 { font-size: clamp(1.6rem, 7vw, 4.2rem); }
+#loader progress { accent-color: var(--gold); width: min(22rem,100%); }
+.utility { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .88rem; padding: .55rem .9rem 0; }
+.utility a { color: var(--teal); padding: .35rem .1rem; }
+.utility p { margin: 0; }
+.utility .version { margin-left: auto; }
+.mobile-controls { display: none; }
+.screen-reader { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 660px) and (orientation: portrait) {
+	.game-shell main { width: 100%; }
+	.mobile-controls { display: block; padding: 1rem; }
+	.mobile-controls .primary { width: 100%; min-height: 62px; font-size: 1.25rem; touch-action: none; }
+	.mobile-controls [role="status"] { min-height: 3rem; line-height: 1.4; margin: 0 0 .8rem; }
+	.mobile-utility { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .7rem; }
+	.mobile-utility button { flex: 1 1 7rem; }
+}
+.board { width: min(1160px, 100%); margin: auto; padding: clamp(14px, 4vw, 50px); }
+.board .mast { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-top: 5px solid var(--gold); padding-top: 1.1rem; }
+.board h1 { font-size: clamp(2.25rem, 7vw, 6rem); letter-spacing: -.06em; }
+.board p { line-height: 1.5; }
+.board dl { display: flex; gap: 2rem; margin: 0; align-self: end; white-space: nowrap; }
+.board dd { margin: .2rem 0 0; color: var(--teal); font-size: 1.2rem; font-weight: 700; }
+.board-table { width: 100%; margin-top: 1rem; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+.board-table th { letter-spacing: .06em; font-size: .78rem; color: var(--gold); text-transform: uppercase; }
+.board-table th, .board-table td { padding: .7rem 1rem; border-bottom: 1px solid var(--rule); }
+.board-table tbody tr:nth-child(odd) { background: var(--raised); }
+.board-table td { color: var(--teal); font-size: clamp(1rem, 2.7vw, 1.6rem); }
+.board-table td:nth-child(2) { color: var(--paper); font-weight: 720; }
+.board-table td:nth-child(3) { color: var(--gold); font-weight: 750; }
+.board .separator { margin-top: 1.4rem; border-top: 1px solid var(--rule); }
+.board footer { margin-top: 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.board .error, .utility .error { color: var(--coral); }
+dialog { max-width: 36rem; padding: 1.5rem; color: var(--paper); background: var(--raised); border: 1px solid var(--gold); border-radius: 8px; }
+dialog::backdrop { background: #091b27ca; }
+@media (max-width: 590px) {
+	.board-table th, .board-table td { padding: .55rem .42rem; }
+}

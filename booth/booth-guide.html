@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Gullpost Regatta · Booth guide</title>
+	<link rel="stylesheet" href="site.css">
+	<link rel="icon" href="postmark.svg" type="image/svg+xml">
+</head>
+<body>
+	<main class="board">
+		<p class="eyebrow">Gullpost Regatta  /  Version 0.1.0</p>
+		<h1>Booth guide</h1>
+		<h2>Play a mail run</h2>
+		<p>Tap, click, press Space or Enter, or press the bottom face button on a controller. Controller menus use the directional pad, A to select and B to go back. Release the play input, then press again to drop a mailbag. Allow for the swing, the breeze and where the ferry will be at landing. A direct hit earns 100. The rest of the deck earns 60. The postcard shows all eight stops.</p>
+		<p>Practice gives you a wider deck and shows the path to landing. Settings keep sound, decorative motion and contrast preferences on this kiosk. When the game loses focus, resume in practice within ten seconds or start a fresh ranked turn.</p>
+		<h2>Run the game without internet</h2>
+		<p>Unzip the release. On Windows, open <code>Start-Booth.cmd</code>. From a terminal on any platform with Python 3, run <code>python serve.py</code> in the unzipped folder and open <code>http://127.0.0.1:8765/</code>. Press Ctrl+C in that terminal to stop. Use this same address each visit to keep the same score store.</p>
+		<p>Open the score board before the first game. Move its window to the second display using your operating system. Both windows need the same browser profile and address. Keep the game window in front when visitors play. You can open the board directly at <code>/board.html</code> if your browser blocks a new tab.</p>
+		<p>Use a hardware-accelerated browser with WebGL 2. If the game cannot start, check the browser’s hardware acceleration setting, then reload. The game assets and score board are served from this folder.</p>
+		<h2>Daily standings</h2>
+		<p>The board shows the top ten by points. Tied scores share a rank and appear in completion order. Visitors receive generated bird aliases. The day is fixed when a visitor starts a run. Score data is stored in this browser profile for fourteen booth days. The <a href="board.html?operator=1">operator board</a> can clear today’s scores after confirmation.</p>
+		<p>If storage fails, the game shows a temporary score. If a second game window is open, play in the first window until it closes or its lease expires. Keep both game and board on the loopback address. Keeping a different address or profile creates a separate score store.</p>
+		<footer>
+			<a class="action" href="index.html">Back to game</a>
+			<a class="action" href="board.html">Daily standings</a>
+		</footer>
+	</main>
+</body>
+</html>
