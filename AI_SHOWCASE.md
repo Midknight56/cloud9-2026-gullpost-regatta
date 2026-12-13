@@ -12,7 +12,7 @@ The production check solves the first downward crossing of the bag bottom inside
 | Old Lantern, 9 | −30.238 units, 60 | −28.710 units, 100 |
 | Old Lantern, 43 | +28.564 units, 100 | +30.724 units, 60 |
 
-The two contact calculations agreed on the grade of all 3,360 possible releases. Next-tick sampling changed 19 grades. At East Lock, one release aligned the bag and current hatch within 0.224 units and missed by 249.047 units at contact. The shortest continuous centered window was 15 ticks, above the 12-tick design minimum. Overshoot tests also covered the final valid input bin and the 251 ms pause threshold. [Course test](tests/run.gd)
+The two contact calculations agreed on the grade of all 3,360 possible releases. Next-tick sampling changed 19 grades. At East Lock, one release aligned the bag and current hatch within 0.224 units and missed by 249.047 units at contact. Each stop had at least one continuous centered window of 15 ticks or more, above the 12-tick design minimum. Overshoot tests also covered the final valid input bin and the 251 ms pause threshold. [Course test](tests/run.gd)
 
 ## WebStorm inspection and offline recovery
 

@@ -7,7 +7,7 @@
 	const mobileReadout = document.getElementById("mobile-readout");
 	const mobileTap = document.getElementById("mobile-tap");
 	let desktopBounds = "";
-	let pointerDown = false;
+	const heldInputs = new Set();
 	const commandsRow = document.getElementById("mobile-actions");
 
 	function resize() {
@@ -66,6 +66,8 @@
 		document.getElementById("game-status").textContent = state.label;
 		mobileTap.textContent = phaseLabels[state.phase];
 		mobileTap.disabled = state.phase === "paused" || state.panel !== "";
+		// Match the game's input reset when a turn ends or is interrupted.
+		if (["paused", "results", "attract"].includes(state.phase)) heldInputs.clear();
 		if (state.panel === "help") {
 			mobileReadout.textContent = "Release the start control. Tap again to drop the swinging bag. Lead the moving hatch. The hatch earns 100, the deck 60.";
 		}
@@ -84,24 +86,37 @@
 		}
 	});
 
+	function press(input) {
+		if (heldInputs.has(input)) return;
+		heldInputs.add(input);
+		if (heldInputs.size === 1) Gullpost.receive("down");
+	}
+
+	function release(input) {
+		if (heldInputs.delete(input) && heldInputs.size === 0) Gullpost.receive("up");
+	}
+
 	mobileTap.addEventListener("pointerdown", (event) => {
-		if (pointerDown || event.button !== 0) return;
-		pointerDown = true;
+		if (event.button !== 0) return;
 		mobileTap.setPointerCapture(event.pointerId);
-		Gullpost.receive("down");
+		press(event.pointerId);
 	});
 	for (const kind of ["pointerup", "pointercancel", "lostpointercapture"]) {
-		mobileTap.addEventListener(kind, () => {
-			pointerDown = false;
-			Gullpost.receive("up");
-		});
+		mobileTap.addEventListener(kind, (event) => release(event.pointerId));
 	}
+	mobileTap.addEventListener("keydown", (event) => {
+		if (event.key !== "Enter" && event.key !== " ") return;
+		event.preventDefault();
+		if (!event.repeat) press(event.code || event.key);
+	});
+	window.addEventListener("keyup", (event) => release(event.code || event.key));
 	mobileTap.addEventListener("click", (event) => {
-		if (event.detail > 0) return;
+		// Retain click-only activation for assistive technology.
+		if (event.detail > 0 || heldInputs.size) return;
 		Gullpost.receive("down");
 		Gullpost.receive("up");
 	});
-	window.addEventListener("blur", () => { pointerDown = false; });
+	window.addEventListener("blur", () => heldInputs.clear());
 
 	if (location.protocol === "file:") {
 		unavailable("Open this folder through the local booth server.");

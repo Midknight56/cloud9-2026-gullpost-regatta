@@ -146,7 +146,7 @@ async function main() {
 				Math.min(index + 1, 10), { timeout: 1500 });
 			const boardAt = performance.now();
 			const count = await board.locator("#status").textContent();
-			assert.match(count, new RegExp("^" + (index + 1) + " completed mail runs"));
+			assert.equal(count, index === 0 ? "1 completed mail run today" : (index + 1) + " completed mail runs today");
 			report.turns.push({ started, durationMs: Math.round(resultsAt - started),
 				boardDelayMs: Math.round(boardAt - resultsAt), outcome: await game.locator("#game-status").textContent() });
 			if (index === 0) await game.screenshot({ path: path.join(evidence, "04-postcard.png") });

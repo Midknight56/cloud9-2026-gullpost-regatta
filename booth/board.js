@@ -31,7 +31,8 @@
 				}));
 			}
 			status.className = "";
-			const note = rows.length ? rows.length + " completed mail runs today" : "No completed mail runs today.";
+			const note = rows.length === 1 ? "1 completed mail run today"
+				: rows.length ? rows.length + " completed mail runs today" : "No completed mail runs today.";
 			if (status.textContent !== note) status.textContent = note;
 		} catch {
 			renderKey = "";

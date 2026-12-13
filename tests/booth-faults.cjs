@@ -160,7 +160,8 @@ async function main() {
 		assert.equal(stored.rows.length,1);
 		assert.match(stored.status,/Daily rank #1/);
 		await roster.waitForFunction(() => document.querySelectorAll("tbody tr").length === 1);
-		report.passed.push("Closed BroadcastChannel preserves truthful saved rank and polling updates");
+		assert.equal(await roster.locator("#status").textContent(),"1 completed mail run today");
+		report.passed.push("Closed BroadcastChannel preserves truthful saved rank, polling update and singular count");
 
 		await roster.evaluate(() => new Promise((resolve,reject) => {
 			const open = indexedDB.open("gullpost-regatta-scores");

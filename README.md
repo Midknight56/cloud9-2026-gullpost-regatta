@@ -64,11 +64,13 @@ For browser automation, use Node 24 and the Playwright package declared in [pack
 
 ```powershell
 npm ci --prefix tests
+node tests/booth-input.cjs
+node tests/booth-portrait.cjs
 node tests/booth.cjs
 node tests/booth-faults.cjs
 node tests/booth-repeat.cjs
 ```
 
-The third command advances the game browser's virtual clock for 100 consecutive runs. The browser smoke check uses wall time. Both exercise the packaged Godot game, not the headless model. Use a shorter virtual diagnostic with `$env:GULLPOST_TURNS = '2'` and clear it afterward with `Remove-Item Env:GULLPOST_TURNS`.
+`node tests/booth-repeat.cjs` advances the game browser's virtual clock for 100 consecutive runs. The browser smoke check uses wall time. Both exercise the packaged Godot game, not the headless model. Use a shorter virtual diagnostic with `$env:GULLPOST_TURNS = '2'` and clear it afterward with `Remove-Item Env:GULLPOST_TURNS`.
 
 See the [license](LICENSE) and [asset notices](THIRD-PARTY-NOTICES.md).
