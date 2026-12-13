@@ -1,0 +1,12 @@
+{
+  "passed": [
+    "Early finish rejected",
+    "Accepted zero ranks once on original booth day after midnight",
+    "Board polls without BroadcastChannel and reloads committed score",
+    "Quota and aborted transaction fail visibly without partial score",
+    "Reset requires confirmation",
+    "Blocked storage keeps game playable and board polling shows recovery without unhandled rejections"
+  ],
+  "errors": [],
+  "browser": "158.0.8127.108"
+}

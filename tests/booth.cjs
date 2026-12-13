@@ -20,7 +20,7 @@ async function main() {
 	await fs.mkdir(evidence, { recursive: true });
 	const server = spawn("python", [path.join(booth, "serve.py")], { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
 	let browser;
-	const report = { turns: [], pageErrors: [], external: [], consoleErrors: [], resetTimes: [] };
+	const report = { turns: [], pageErrors: [], external: [], consoleErrors: [], resetTimes: [], postCollectionCheckpoints: [] };
 	try {
 		await new Promise((resolve, reject) => {
 			server.once("exit", (code) => reject(Error("Booth server stopped with code " + code)));
@@ -90,8 +90,24 @@ async function main() {
 		await game.mouse.click(960, 671);
 		await game.waitForFunction(() => Gullpost.state().panel === "settings", { timeout: 3500 });
 		await game.screenshot({ path: path.join(evidence, "02-settings.png") });
+		for (const [y, option] of [[294,"audio"],[365,"motion"],[436,"contrast"]]) {
+			const before = await game.evaluate((name) => Gullpost.state()[name],option);
+			await game.mouse.click(640,y);
+			await game.waitForFunction(({name,value}) => Gullpost.state()[name] !== value,{name:option,value:before},{timeout:1000});
+			await game.mouse.click(640,y);
+			await game.waitForFunction(({name,value}) => Gullpost.state()[name] === value,{name:option,value:before},{timeout:1000});
+		}
 		await game.keyboard.press("Escape");
 		await game.waitForFunction(() => Gullpost.state().panel === "");
+		const cdp = await context.newCDPSession(game);
+		async function memoryCheckpoint(turn) {
+			await cdp.send("HeapProfiler.collectGarbage");
+			const dom = await cdp.send("Memory.getDOMCounters");
+			const heap = await cdp.send("Runtime.getHeapUsage");
+			report.postCollectionCheckpoints.push({ turn, documents:dom.documents, nodes:dom.nodes,
+				usedHeapBytes:heap.usedSize, backingStorageBytes:heap.backingStorageSize });
+		}
+		await memoryCheckpoint(0);
 		if (picturesOnly) {
 			report.pictureOnly = true;
 			return;
@@ -110,6 +126,12 @@ async function main() {
 				if (index === 0 && [0,3,7].includes(stop)) {
 					await game.screenshot({ path: path.join(evidence, "03-stop-" + (stop + 1) + ".png") });
 				}
+				if (index === 0 && stop === 3) {
+					await game.setViewportSize({ width: 1024, height: 631 });
+					await game.waitForFunction(() => document.getElementById("canvas").width === 1024,null,{ timeout:1000 });
+					assert.equal(await game.evaluate(() => Gullpost.state().phase),"play");
+					await game.setViewportSize({ width: 1280, height: 775 });
+				}
 			}
 			await game.waitForFunction(() => Gullpost.state().phase === "results", null, { timeout: 6500 });
 			const resultsAt = performance.now();
@@ -122,11 +144,14 @@ async function main() {
 			report.turns.push({ started, durationMs: Math.round(resultsAt - started),
 				boardDelayMs: Math.round(boardAt - resultsAt), outcome: await game.locator("#game-status").textContent() });
 			if (index === 0) await game.screenshot({ path: path.join(evidence, "04-postcard.png") });
+			await memoryCheckpoint(index+1);
 		}
 		if (!quick) {
 			const resetStarted = performance.now();
 			await game.waitForFunction(() => Gullpost.state().phase === "attract", null, { timeout: 9000 });
-			report.resetTimes.push(Math.round(performance.now() - resetStarted));
+			const returnedAt = performance.now();
+			report.resetTimes.push(Math.round(returnedAt - resetStarted));
+			report.autoResetFromLastStartMs = Math.round(returnedAt - report.turns.at(-1).started);
 			await board.reload();
 			await board.waitForFunction((turns) => document.querySelectorAll("tbody tr").length === Math.min(turns, 10), turns);
 			await board.screenshot({ path: path.join(evidence, "05-board.png") });
@@ -163,6 +188,10 @@ async function main() {
 		report.framesUnder20msPercent = 100 * metrics.intervals.filter((interval) => interval <= 20).length / metrics.intervals.length;
 		report.feedbackCount = metrics.feedback.length;
 		report.feedbackP95 = percentile(metrics.feedback,0.95);
+		assert.ok(report.feedbackCount >= turns*8,"Each injected drop must receive immediate feedback");
+		assert.ok(report.feedbackP95 <= 100,"At least 95% of feedback should arrive within 100 ms");
+		assert.ok(report.framesUnder20msPercent >= 95,"At least 95% of play frames should arrive within 20 ms");
+		assert.ok(report.turns.every((turn) => turn.boardDelayMs <= 1000),"Healthy board should refresh within 1s");
 		assert.deepEqual(report.external, []);
 		assert.deepEqual(report.pageErrors, []);
 		assert.deepEqual(report.consoleErrors, []);
