@@ -1,8 +1,29 @@
 # Gullpost Regatta verification
 
-## Current candidate
+## Final 0.1.1 candidate
 
-Version 0.1.1 includes the independent play review’s handoff and layout fixes, closed-channel and stale IndexedDB recovery, and the pooled canvas rendering change. The code revision is `a9ebf007e48befe330df03c1c17794983b7d519b`. The offline ZIP has SHA-256 `1A86A4AC7E073FABDBC221617BA7E44E2D6E95BF6F75F7C49E458F8824EB6905` and is 10,309,542 bytes. A clean extraction served the game and board from loopback. The package includes StageInk and the game scenes and excludes private gallery and publication drafts. The model suite passed 36,238 checks, the scene control suite passed 22, and the independent handoff and text check passed 13 against the integrated source. The exact 0.1.1 browser smoke and faults passed. The 100-turn test is still queued.
+Source `96a2c0a16d96eb85d5d6b229747a16e17625645f` plus evidence and documentation. Offline ZIP SHA-256 `E45CB0C3A977B71B23B06493F519E1545D031E0EE718FDC6CE64E9BDF1ED60B7`, 10,249,835 bytes. The prior 0.1.1 archive was preserved before the portrait release-guard and singular label fixes. The final and measured pre-fix archives differ in `launch.js` and `board.js`. The game PCK, Wasm and seventeen other entries match byte for byte. The film uses that preserved game pack. [Archive comparison](verification/host-release-diff-e45cb0.json) · [Clean archive launch](verification/zip-preflight-e45cb0.json)
+
+| Exact final check | Result |
+| --- | --- |
+| Portrait inputs | Ten isolated host cases and three packaged Chrome cases passed from a fresh extraction of the final ZIP. Overlapping mouse and touch, held Enter and held Space respected the release guard, and fresh inputs released legal drops. |
+| Offline and responsive board | Nine browser fault and layout groups passed, including a closed broadcast channel, a deleted disposable database, a single-row status label, 10 rows at 720p and the Caught column at 320 px. |
+| Two real-clock turns | Results at 42.086 and 42.046 seconds. Both scored 260. The board updated in 360 and 224 ms. The automatic return occurred at 50.038 seconds. |
+| Active frames and input | 7,284 active frame intervals. 99.62% at or below 20 ms, p95 16.8 ms. Drop acknowledgement p95 18.2 ms over sixteen inputs. |
+| Memory after collection | Game 9.86, 10.85 and 11.20 MB across the warm baseline and two turns. DOM node count 109 after the initial turn. |
+| Browser endurance | 100 consecutive virtual-clock turns, 100 unique committed rows, zero browser errors and zero remote requests. The board capped at ten displayed rows. Collected game heap was 12.23 MB at turn 100, with 105 game DOM nodes. |
+
+- [Final portrait log](verification/portrait-input-e45cb0.json)
+- [Final wall-clock log](verification/booth-e45cb0.json)
+- [Final fault log](verification/booth-faults-e45cb0.json)
+- [Final 100-turn log](verification/booth-repeat-e45cb0.json)
+
+The packaged checks use Chrome 158.0.8127.108 on Windows, Python 3.12.10, a Ryzen 9 9950X and a GeForce RTX 5070 Ti through ANGLE Direct3D 11. Use Python 3 and a WebGL 2 browser for the offline booth. Start both screens from the same loopback address and browser profile. The game model passed 36,238 checks, the scene-input checks passed 22, and the separate integrated handoff check passed 13. The cold gameplay review used inputs from an unbriefed automated player on the earlier 0.1.0 build. Physical controller, listening and second-monitor checks remain separate.
+
+## Earlier 0.1.1 rendering and booth checks
+
+
+Version 0.1.1 includes the independent play review’s handoff and layout fixes, closed-channel and stale IndexedDB recovery, and the pooled canvas rendering change. The code revision is `a9ebf007e48befe330df03c1c17794983b7d519b`. The offline ZIP has SHA-256 `1A86A4AC7E073FABDBC221617BA7E44E2D6E95BF6F75F7C49E458F8824EB6905` and is 10,309,542 bytes. A clean extraction served the game and board from loopback. The package includes StageInk and the game scenes and excludes private gallery and publication drafts. The model suite passed 36,238 checks, the scene control suite passed 22, and the independent handoff and text check passed 13 against the integrated source. That exact archive passed 100 turns with one committed score per turn, zero browser errors or remote requests, 105 game DOM nodes after warm-up, and 12.24 MB post-collection heap after 100 turns. [Preserved 100-turn log](verification/booth-repeat-0.1.1-1a86a4ac.json)
 
 In a four-turn renderer diagnostic, after forced collection the game grew from 9.82 to 15.08 MB in 0.1.0 and from 9.74 to 10.20 MB in the intermediate build with the 0.1.1 art change. The WebGL ID registry advanced by 313,128 and 7,649 IDs, respectively. The live buffer and vertex-array counts stabilized after the first turn. Those instrumented results explain most of the measured growth in 0.1.0. The final 0.1.1 package keeps that rendering change alongside the later storage, layout and packaging fixes.
 

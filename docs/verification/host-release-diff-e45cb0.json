@@ -1,0 +1,12 @@
+{
+  "measuredArchiveSha256": "1a86a4ac7e073fabdbc221617ba7e44e2d6e95bf6f75f7c49e458f8824eb6905",
+  "finalArchiveSha256": "e45cb0c3a977b71b23b06493f519e1545d031e0ee718fdc6ce64e9bdf1ed60b7",
+  "archiveBytes": 10249835,
+  "changedEntries": [
+    "board.js",
+    "launch.js"
+  ],
+  "archivedEngineSha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
+  "archivedGameSha256": "6984c53b139c22c6822759da2e82f64f422a869f7b99caec21c7bb91df502d70",
+  "archiveFiles": 19
+}

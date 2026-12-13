@@ -1,0 +1,15 @@
+{
+  "passed": [
+    "Early finish rejected",
+    "Accepted zero ranks once on original booth day after midnight",
+    "Board polls without BroadcastChannel and reloads committed score",
+    "Quota and aborted transaction fail visibly without partial score",
+    "Reset requires confirmation",
+    "Blocked storage keeps game playable and board polling shows recovery without unhandled rejections",
+    "Closed BroadcastChannel preserves truthful saved rank, polling update and singular count",
+    "All ten ranks fit a 720p display and Caught fits at 320 px",
+    "Board reopens after the disposable database connection is closed"
+  ],
+  "errors": [],
+  "browser": "158.0.8127.108"
+}

@@ -49,7 +49,9 @@ Open the board in a second window before playing. Keep the game window active. W
 
 ## Build and test
 
-Use Godot **4.7.2.stable** with its matching Web export templates. Python 3 runs the booth server. Windows PowerShell packages a versioned release.
+Install Python 3 before running the offline booth, and use a browser with WebGL 2. On Windows, unzip the release folder and open `Start-Booth.cmd`. It opens your default browser. Press Ctrl+C in the server terminal to stop.
+
+Use Godot **4.7.2.stable** with its matching Web export templates to build from source. Windows PowerShell packages the versioned release.
 
 ```powershell
 godot --headless --path . --script res://tests/run.gd

@@ -1,0 +1,27 @@
+{
+  "tool": "WebStorm 2026.3.1",
+  "date": "2026-12-13",
+  "source": "First booth source snapshot",
+  "profile": "Contest",
+  "exitCode": 0,
+  "findings": [
+    {
+      "file": "booth/score-bridge.js",
+      "line": 231,
+      "inspection": "JSIgnoredPromiseFromCall",
+      "description": "Promise returned from claim is ignored"
+    },
+    {
+      "file": "booth/board.js",
+      "line": 66,
+      "inspection": "JSIgnoredPromiseFromCall",
+      "description": "Promise returned from refresh is ignored"
+    },
+    {
+      "file": "booth/board.js",
+      "line": 69,
+      "inspection": "JSIgnoredPromiseFromCall",
+      "description": "Promise returned from refresh is ignored"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "turns": [
+    {
+      "turn": 1,
+      "durationMs": 42200,
+      "boardDelayVirtualMs": 0,
+      "points": 200,
+      "scoreCount": 1
+    },
+    {
+      "turn": 2,
+      "durationMs": 42200,
+      "boardDelayVirtualMs": 0,
+      "points": 200,
+      "scoreCount": 2
+    }
+  ],
+  "blockedRemote": [],
+  "errors": [],
+  "checkpoints": [
+    {
+      "turn": 1,
+      "gameNodes": 105,
+      "documents": 1,
+      "heapBytes": 10025968,
+      "boardNodes": 119,
+      "boardHeapBytes": 1653572,
+      "boardRows": 1
+    }
+  ],
+  "browser": "158.0.8127.108",
+  "releaseSha256": "e45cb0c3a977b71b23b06493f519e1545d031e0ee718fdc6ce64e9bdf1ed60b7",
+  "engine": "Godot 4.7.2.stable",
+  "hardware": "AMD Ryzen 9 9950X 16-Core Processor            ",
+  "viewport": "1280 x 720 game",
+  "virtualStep": 200
+}

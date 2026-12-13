@@ -1,9 +1,12 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { spawn } = require("node:child_process");
+const { execFile, spawn } = require("node:child_process");
+const { once } = require("node:events");
+const { tmpdir } = require("node:os");
+const { promisify } = require("node:util");
 const { createHash } = require("node:crypto");
-const { mkdir, readFile, writeFile } = require("node:fs/promises");
+const { mkdir, mkdtemp, readFile, realpath, rm, writeFile } = require("node:fs/promises");
 const path = require("node:path");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
@@ -11,6 +14,7 @@ const booth = path.join(__dirname,"..","dist","gullpost-0.1.1");
 const evidence = path.join(booth,"..","evidence");
 const root = "http://127.0.0.1:8765";
 const report = { cases:[],pageErrors:[],external:[] };
+const execute = promisify(execFile);
 
 async function wait(page,expect) {
 	const handle = await page.waitForFunction(expect,null,{ timeout:4200 });
@@ -19,11 +23,27 @@ async function wait(page,expect) {
 
 async function run() {
 	await mkdir(evidence,{ recursive:true });
-	const zip = await readFile(booth+"-offline.zip");
+	const archive = booth+"-offline.zip";
+	const zip = await readFile(archive);
 	report.releaseSha256 = createHash("sha256").update(zip).digest("hex");
-	const server = spawn("python",[path.join(booth,"serve.py")],{ windowsHide:true,stdio:["ignore","pipe","pipe"] });
+	const temporaryRoot = await realpath(tmpdir());
+	const folder = await realpath(await mkdtemp(path.join(temporaryRoot,"gullpost-portrait-")));
+	assert.equal(path.dirname(folder),temporaryRoot);
+	assert.ok(path.basename(folder).startsWith("gullpost-portrait-"));
+	let server;
 	let browser;
 	try {
+		const extract = [
+			"import sys, zipfile, pathlib",
+			"with zipfile.ZipFile(sys.argv[1]) as archive:",
+			"    files = archive.namelist()",
+			"    assert all(pathlib.Path(name).name == name and '/' not in name for name in files)",
+			"    assert archive.testzip() is None",
+			"    archive.extractall(sys.argv[2])"
+		].join("\n");
+		await execute("python",["-B","-c",extract,archive,folder],{ windowsHide:true });
+		report.freshExtraction = true;
+		server = spawn("python",[path.join(folder,"serve.py")],{ windowsHide:true,stdio:["ignore","pipe","pipe"] });
 		await new Promise((resolve,reject) => {
 			server.once("exit",(code) => reject(Error("Booth server exit "+code)));
 			server.once("error",reject);
@@ -82,9 +102,18 @@ async function run() {
 		assert.deepEqual(report.external,[]);
 		assert.deepEqual(report.pageErrors,[]);
 	} finally {
-		await writeFile(path.join(evidence,"portrait-input.json"),JSON.stringify(report,null,2)+"\n");
-		if (browser) await browser.close();
-		server.kill();
+		try {
+			if (browser) await browser.close();
+		} finally {
+			if (server && server.exitCode === null && server.signalCode === null) {
+				const stopped = once(server,"exit");
+				server.kill();
+				await stopped;
+			}
+			await rm(folder,{ recursive:true,force:true });
+			report.temporaryFolderRemoved = true;
+			await writeFile(path.join(evidence,"portrait-input.json"),JSON.stringify(report,null,2)+"\n");
+		}
 	}
 	console.log(JSON.stringify(report));
 }
