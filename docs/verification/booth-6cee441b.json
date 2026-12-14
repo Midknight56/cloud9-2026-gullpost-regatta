@@ -1,0 +1,227 @@
+{
+  "turns": [
+    {
+      "started": 8534.4125,
+      "durationMs": 42063,
+      "computed": 520,
+      "outcomes": [
+        "Breakwater. Still air. Hatch sealed. 4.9 units right of the hatch.",
+        "Old Lantern. Still air. Deck catch. 59.0 units right of the hatch.",
+        "Sunward Shoal. Light eastward. Hatch sealed. 0.5 units left of the hatch.",
+        "East Lock. Light westward. Overboard. 254.3 units left of the hatch.",
+        "Salt Wharf. Steady eastward. Overboard. 212.3 units left of the hatch.",
+        "Tern Channel. Steady westward. Deck catch. 54.1 units left of the hatch.",
+        "Signal Point. Strong westward. Hatch sealed. 16.4 units right of the hatch.",
+        "Outer Light. Strong eastward. Hatch sealed. 3.8 units right of the hatch."
+      ],
+      "boardDelayMs": 183,
+      "outcome": "520 of 800 points. 4 centered, 6 caught. Daily rank #1 · Daily best"
+    },
+    {
+      "started": 55593.9187,
+      "durationMs": 42028,
+      "computed": 520,
+      "outcomes": [
+        "Breakwater. Still air. Hatch sealed. 4.2 units right of the hatch.",
+        "Old Lantern. Still air. Deck catch. 59.1 units right of the hatch.",
+        "Sunward Shoal. Light eastward. Hatch sealed. 2.0 units left of the hatch.",
+        "East Lock. Light westward. Overboard. 254.7 units left of the hatch.",
+        "Salt Wharf. Steady eastward. Overboard. 212.3 units left of the hatch.",
+        "Tern Channel. Steady westward. Deck catch. 66.4 units left of the hatch.",
+        "Signal Point. Strong westward. Hatch sealed. 3.3 units left of the hatch.",
+        "Outer Light. Strong eastward. Hatch sealed. 4.4 units left of the hatch."
+      ],
+      "boardDelayMs": 207,
+      "outcome": "520 of 800 points. 4 centered, 6 caught. Daily rank #1 · Daily best"
+    }
+  ],
+  "pageErrors": [],
+  "external": [],
+  "consoleErrors": [],
+  "resetTimes": [
+    7714
+  ],
+  "postCollectionCheckpoints": [
+    {
+      "turn": 0,
+      "documents": 1,
+      "nodes": 111,
+      "jsListeners": 90,
+      "usedHeapBytes": 9826504,
+      "backingStorageBytes": 759020
+    },
+    {
+      "turn": 1,
+      "documents": 1,
+      "nodes": 114,
+      "jsListeners": 89,
+      "usedHeapBytes": 10101480,
+      "backingStorageBytes": 6277482
+    },
+    {
+      "turn": 2,
+      "documents": 1,
+      "nodes": 114,
+      "jsListeners": 91,
+      "usedHeapBytes": 10173352,
+      "backingStorageBytes": 6277502
+    },
+    {
+      "turn": "auto reset",
+      "documents": 1,
+      "nodes": 114,
+      "jsListeners": 89,
+      "usedHeapBytes": 10168736,
+      "backingStorageBytes": 6277482
+    }
+  ],
+  "served": [
+    {
+      "file": "index.wasm",
+      "status": 200,
+      "type": "application/wasm"
+    },
+    {
+      "file": "index.pck",
+      "status": 200,
+      "type": "application/octet-stream"
+    },
+    {
+      "file": "index.js",
+      "status": 200,
+      "type": "text/javascript"
+    },
+    {
+      "file": "postmark.svg",
+      "status": 200,
+      "type": "image/svg+xml"
+    },
+    {
+      "file": "booth-guide.html",
+      "status": 200,
+      "type": "text/html"
+    },
+    {
+      "file": "board.html",
+      "status": 200,
+      "type": "text/html"
+    },
+    {
+      "file": "GODOT-NOTICES.txt",
+      "status": 200,
+      "type": "text/plain"
+    },
+    {
+      "file": "site.css",
+      "status": 200,
+      "type": "text/css"
+    }
+  ],
+  "extracted": true,
+  "browser": "158.0.8127.108",
+  "releaseSha256": "6cee441b08efec7cce22b7397a099cc19f748cb593f9f7ad7a730d228a1de63c",
+  "manualHandoffAtMs": 47060,
+  "autoResetFromLastStartMs": 50021,
+  "hardware": "AMD Ryzen 9 9950X 16-Core Processor            ",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "frameCount": 8733,
+  "frameIntervalP95": 10.19999999999709,
+  "framesUnder20msPercent": 98.93507385778084,
+  "slowIntervalsMs": [
+    77.3,
+    77.7,
+    105.8,
+    85.9,
+    79.1,
+    77.7,
+    95.7,
+    145.4,
+    47.7,
+    66.7,
+    58.2,
+    66.8,
+    76.3,
+    67.8,
+    65.8,
+    67.8,
+    57.9,
+    58.7,
+    58.4,
+    76.7,
+    58.3,
+    57.4,
+    20.1,
+    66.5,
+    59.2,
+    47.7,
+    58,
+    67.6,
+    56.9,
+    68,
+    67.3,
+    58.9,
+    57,
+    68.9,
+    57.3,
+    67.5,
+    76.3,
+    57.4,
+    67.6,
+    67.5,
+    59.3,
+    124.3,
+    142.5,
+    57.9,
+    110.8,
+    20.5,
+    48.4,
+    47.8,
+    38.4,
+    38.3,
+    48.9,
+    57.5,
+    47.8,
+    37.9,
+    47.2,
+    38.8,
+    39.8,
+    49.9,
+    39.8,
+    27.7,
+    38.7,
+    38.8,
+    38.8,
+    37.4,
+    47.8,
+    29.2,
+    37.4,
+    39.2,
+    38.7,
+    38.8,
+    38.4,
+    47.9,
+    48.7,
+    38.8,
+    37.8,
+    38.2,
+    28.6,
+    38.1,
+    38.5,
+    38.8,
+    48.4,
+    48.7,
+    38.7,
+    47.4,
+    38.6,
+    47.9,
+    38.4,
+    48.4,
+    49.4,
+    48.1,
+    48,
+    48,
+    38.3
+  ],
+  "feedbackCount": 16,
+  "feedbackP95": 17.799999997019768
+}

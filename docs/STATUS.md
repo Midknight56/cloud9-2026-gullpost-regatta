@@ -10,6 +10,35 @@ The [19-file manifest](verification/manifest-6cee441b.json) covers `dist/gullpos
 
 **Build checks.** Godot 4.7.2 passed 431 injected control checks. Node passed 19 host input checks and 150,000 WebGL release and reuse cycles. All 19 extracted files matched the ZIP. Five packaged files changed from 0.3.0, covering the game and credits version, board, score bridge and guest guide. The staff query was absent from all 19 files.
 
+**Recovery and access.** All [18 packaged cases](verification/booth-faults-6cee441b.json) passed with zero page errors or outside requests. A game and board stayed open as the simulated local clock moved from December 3 at 23:59:59 to December 4 at 00:00:01. A separate ten-row board retained all ten November 20 records at age 13 and lost all ten at age 14. Neither test called cleanup.
+
+The [recovery test](../tests/retention.cjs) first blocked access to IndexedDB at startup. It restored access to one page at a time. At midnight it then forced cleanup transactions to abort, leaving normal reads available. The game encountered one forced abort and the board encountered four. Each retried without a reload and completed exactly one successful sweep on each day. The test restored the old rows between recoveries, so each page had to delete them itself. Direct inspection of the object store found the following keys on both pages.
+
+| Fixture record | After startup recovery | After midnight recovery |
+| --- | --- | --- |
+| November 19, this release | Removed | Removed |
+| November 20, this release | Kept | Removed |
+| November 20, version 0.2.0 | Kept | Removed |
+| November 21, this release | Kept | Kept |
+| November 19, another game | Kept | Kept |
+
+The game and board both pointed to the guest guide. Following its standings link reached the ordinary board with two scores, no reset button and no confirmation dialog. The separate staff page preserved cancel, explicit confirmation, stale-day refusal and a fresh decision after midnight.
+
+**Two full rounds.** An automated player finished [two consecutive rounds](verification/booth-6cee441b.json) using Space in a separate Chrome 158.0.8127.108 profile on Windows, Ryzen 9 9950X and RTX 5070 Ti. The game ran from the extracted ZIP at 1280 × 720 inside a 1280 × 775 viewport, with a short resize and a second page for standings. Each round earned four 100-point seals and two 60-point deck catches. Both totals matched the postcard and storage. The reloaded board still showed two entries tied for first. No script errors or outside requests were observed.
+
+| Measurement | First round | Second round |
+| --- | ---: | ---: |
+| Displayed and stored points | 520 | 520 |
+| Start to postcard | 42.063 s | 42.028 s |
+| Postcard to board update | 183 ms | 207 ms |
+| Start to next start or title | 47.060 s manual | 50.021 s automatic |
+
+Of 8,733 active frame intervals, 8,640 (98.94%) took at most 20 ms. The 95th percentile was 10.2 ms. The receipt includes all 93 slower intervals. Five exceeded 100 ms and the longest was 145.4 ms, below the 250 ms suspension threshold. The run recorded no lost drops. It did not isolate the cause of the slow frames. The 95th percentile for 16 input-to-state notifications was 17.8 ms. This is a software event measurement.
+
+**Endurance.** The [100-turn test](verification/booth-repeat-6cee441b.json) advanced a muted browser from simulated local noon in steps up to 200 ms. Each round reached the sampled result after 42.2 virtual seconds and scored 200 points. The board kept exactly 100 distinct finish IDs and displayed ten rows from turn ten onward. The last automatic return passed. There were no browser errors or outside requests. All 11 checkpoints after garbage collection showed one game document and 110 game nodes. From turn 90 to 100 the game heap went from 10,169,600 B to 10,169,012 B and the board heap from 1,824,888 B to 1,825,056 B.
+
+**Scope.** These checks address release packaging, daily score storage, board access, input and replay. The 0.3.0 pixel, waveform, artwork, fallback and WebGL memory measurements below apply to that earlier ZIP. Physical controls, a venue display, human play and a new film remain unverified.
+
 ## 0.3.0 illustrated harbor · December 13, 2026
 
 The [19-file manifest](verification/manifest-48b7625e.json) covers `dist/gullpost-0.3.0-offline.zip`. Its SHA-256 is `48b7625e544d7e68f84e875849a77da3a31537b43e5bb8d2b39e1d28c0af473b`. The ZIP weighs 10,639,992 bytes, 94,596 bytes more than 0.2.0. Unzip it, run `python serve.py` there and use the two local links in the [booth guide](../booth/booth-guide.html) in the same browser profile. The previous ZIP and its receipts remain separate.
