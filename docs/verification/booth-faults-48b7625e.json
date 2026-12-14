@@ -1,0 +1,24 @@
+{
+  "passed": [
+    "Early finish rejected",
+    "Accepted zero ranks once on original booth day after midnight",
+    "Board polls without BroadcastChannel and reloads committed score",
+    "Quota and aborted transaction fail visibly without partial score",
+    "Stale standings cannot open a reset on a new day",
+    "Reset across midnight keeps both days and asks for fresh confirmation",
+    "Reset requires confirmation",
+    "A stale finish cannot write after seat transfer and an abandoned seat recovers",
+    "Blocked storage keeps game playable and board polling shows recovery without unhandled rejections",
+    "Closed BroadcastChannel preserves truthful saved rank, polling update and singular count",
+    "Equal results share rank one in completion order",
+    "A second display joins late without the static seal",
+    "All ten ranks fit a 720p display and Caught fits at 320 px",
+    "Retention keeps day 13 and removes day 14",
+    "Board reopens after the disposable database connection is closed",
+    "Unsupported WebGL shows Retry and a recovered browser can play without AudioContext"
+  ],
+  "errors": [],
+  "external": [],
+  "releaseSha256": "48b7625e544d7e68f84e875849a77da3a31537b43e5bb8d2b39e1d28c0af473b",
+  "browser": "158.0.8127.108"
+}

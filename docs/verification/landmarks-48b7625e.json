@@ -1,0 +1,300 @@
+{
+  "releaseSha256": "48b7625e544d7e68f84e875849a77da3a31537b43e5bb8d2b39e1d28c0af473b",
+  "fallbackSha256": "83043887545bf99d75a3ab1423e304e6038a3c8bf2c9d4703a78e4c65d096038",
+  "bareSha256": "71b70fcd82d50e9292f6219c7f481600510d628fe12d9675120bb3470ee4de55",
+  "overlap": [
+    {
+      "stop": 1,
+      "same": 0.7494,
+      "nextClosest": 0.3186
+    },
+    {
+      "stop": 2,
+      "same": 0.638,
+      "nextClosest": 0.3826
+    },
+    {
+      "stop": 3,
+      "same": 0.6821,
+      "nextClosest": 0.4026
+    },
+    {
+      "stop": 4,
+      "same": 0.7234,
+      "nextClosest": 0.3196
+    },
+    {
+      "stop": 5,
+      "same": 0.7982,
+      "nextClosest": 0.4319
+    },
+    {
+      "stop": 6,
+      "same": 0.6862,
+      "nextClosest": 0.4109
+    },
+    {
+      "stop": 7,
+      "same": 0.6971,
+      "nextClosest": 0.4338
+    },
+    {
+      "stop": 8,
+      "same": 0.7283,
+      "nextClosest": 0.4521
+    }
+  ],
+  "grayscale": [
+    {
+      "stop": 1,
+      "same": 0.943,
+      "nextClosest": 0.5166
+    },
+    {
+      "stop": 2,
+      "same": 0.9558,
+      "nextClosest": 0.5575
+    },
+    {
+      "stop": 3,
+      "same": 0.9167,
+      "nextClosest": 0.4632
+    },
+    {
+      "stop": 4,
+      "same": 0.9842,
+      "nextClosest": 0.466
+    },
+    {
+      "stop": 5,
+      "same": 0.9853,
+      "nextClosest": 0.5655
+    },
+    {
+      "stop": 6,
+      "same": 0.9321,
+      "nextClosest": 0.4705
+    },
+    {
+      "stop": 7,
+      "same": 0.9789,
+      "nextClosest": 0.5373
+    },
+    {
+      "stop": 8,
+      "same": 0.9384,
+      "nextClosest": 0.5358
+    }
+  ],
+  "ink": {
+    "release": {
+      "titleGull": 1867,
+      "titleWing": 494,
+      "perchGull": 183,
+      "bay": 200,
+      "facing": 1603,
+      "timbers": 1206,
+      "keel": 2371
+    },
+    "withoutAtlas": {
+      "titleGull": 1867,
+      "titleWing": 494,
+      "perchGull": 183,
+      "bay": 200,
+      "facing": 1603,
+      "timbers": 1206,
+      "keel": 2375
+    },
+    "withoutPrints": {
+      "titleGull": 0,
+      "titleWing": 0,
+      "perchGull": 0,
+      "bay": 0,
+      "facing": 0,
+      "timbers": 0,
+      "keel": 0
+    }
+  },
+  "rail": {
+    "release": [
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      }
+    ],
+    "withoutAtlas": [
+      {
+        "whiteSpan": 210,
+        "amberSpan": 61,
+        "centerDelta": 0.5
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 61,
+        "centerDelta": 0.5
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 61,
+        "centerDelta": 0.5
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 61,
+        "centerDelta": 0.5
+      }
+    ],
+    "withoutPrints": [
+      {
+        "whiteSpan": 210,
+        "amberSpan": 61,
+        "centerDelta": 0.5
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 61,
+        "centerDelta": 0.5
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 61,
+        "centerDelta": 0.5
+      },
+      {
+        "whiteSpan": 210,
+        "amberSpan": 62,
+        "centerDelta": 0.0
+      }
+    ]
+  },
+  "captures": {
+    "release": {
+      "01-attract.png": "99f07ffa86d646acc1b04696460e43ea814249a70567e31ad46fd9fc3fce1af4",
+      "04-postcard.png": "3c33c47309b3d9742069708ddc2504ef00bc98490e0bc8c0b8da1030c1775d1b",
+      "03-stop-1.png": "1b748a7e48859a0248f9e981061723dec052a91097b18aa3542196cfba9dc634",
+      "03-stop-2.png": "dc6a49e7b927d263a0b4454142504166beed0cb8c9553f2ddd2c7068e2358536",
+      "03-stop-3.png": "77f97f112823cfad050e47d6419f569d1688cd1c935912e05d029c65c7f93406",
+      "03-stop-4.png": "d57b9b6aa633b44dc92446dc519a0c6983b803776a6714e58edc83dcf42bfb6c",
+      "03-stop-5.png": "a07b20ba92e75886375129a6c122093c3aaf334fc54dce2b2d1dc5401fb012b5",
+      "03-stop-6.png": "dc1202804ccc7bdad28262cd5e110ff0f2e8cb5c6c1372b3c4e5556585018a4c",
+      "03-stop-7.png": "12883f76c5a259efbc0c637d718424d196f346e3eb924c0dfeb095b6861481e2",
+      "03-stop-8.png": "865b5a27b51f2a84aa55415613fb3ff26df212d7c0606d430a4d81c09f12a475",
+      "11-timeout.png": "c0fa13342cfe5a12c51582ced0ebc1946b0a71cf3b433ba4a8fa455e899792b5"
+    },
+    "withoutAtlas": {
+      "01-attract.png": "dee06843022ce2dddbf122b4cf8c97f5143f11edbd3a9e8c7e37948ce4ed81e7",
+      "04-postcard.png": "c1d9147b2ffbfb7a1316b30b2d1e9deb79081042da2ce7cc3c57b204a45cd49b",
+      "03-stop-1.png": "5e7e374ba4a3634087d3193cdcf74682926b9ceb8fe09ded15392f8d0ac7800b",
+      "03-stop-2.png": "86cc712bb9687d7b78c721727b241baf62688f9ac86397a687a8b04d6de890de",
+      "03-stop-3.png": "d4655af8e422a2c567297c9188bb1ae6691963c046b90a5d4ef5947bb076bca1",
+      "03-stop-4.png": "c8a670bcf2aca7cf09666ba084ced115cf7c9ed51c150fe64fbbf56691ec09e5",
+      "03-stop-5.png": "f759d4b092ff9a759096e794ef06929503a51c71bfa026f5055b02e61c620b28",
+      "03-stop-6.png": "b5b48a8ac010200ce1299ae06363fa4cfbdedad0f9ec02748fb8ddc87374d2f5",
+      "03-stop-7.png": "45de146000a724115cc348ed24af3bbade2900a745fc74f61dc807bd095b0d76",
+      "03-stop-8.png": "e9f4e0b5c9eac57b7592258390e19b19a0d2a5a5822a1c247bf48c919803752b"
+    },
+    "withoutPrints": {
+      "01-attract.png": "63d036d992422c3582a58e495bd5dac85c8bd1ba4690cc09e5aca9538fa8070d",
+      "04-postcard.png": "4fcdae0a8e134a2d360483cbd747609142be0bab77fea11aa9676e21b5815015",
+      "03-stop-1.png": "51e981600ecf7cd01b9d5b2b2cfad09f873446f47c9e9c61cddb137ce0360911",
+      "03-stop-2.png": "4d6b588ed768dbd0f1486bfc9cabd21e920d2bed5e0fd52bf774f940f3e65b53",
+      "03-stop-3.png": "bee2141c39ac0feec14c259576a6328f4a7c409bc44d40a84e689763ac4832f0",
+      "03-stop-4.png": "6ab4a5306601fae4c3f63a6f6447e131f7bacc5b73fb8ba8ac140136a30a41d4",
+      "03-stop-5.png": "ca02c019aa396d9bdcfc8d564d07a3ea835ab042a4174fdb90a87df86fb2c81f",
+      "03-stop-6.png": "97c2539fd6786afdd3567626c135181b99768bc40b058ee34c5ba2e26daefc19",
+      "03-stop-7.png": "a8ee50637a94418d89b16bbc578daf10cb61b860de63be93e91d4bda54a2e0ca",
+      "03-stop-8.png": "adb4bcd9f10faa384dd03875bc2ca105fa2e4f95d370e0f9dfd82cde26f51d95"
+    }
+  },
+  "practiceRail": {
+    "whiteSpan": 270,
+    "amberSpan": 82,
+    "centerDelta": 0.0
+  },
+  "fallbackHarborPixels": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}
