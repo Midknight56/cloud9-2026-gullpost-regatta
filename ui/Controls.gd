@@ -679,7 +679,7 @@ func _draw_panel() -> void:
 		say("Original course, music and harbor cues. Built in Godot.",157,303,23,PAPER)
 		say("Four vector illustrations were drawn for this game.",157,347,23,PAPER)
 		say("See the booth guide for artwork, engine and font notices.",157,391,23,PAPER)
-		say("Version 0.3.0  /  Course " + Course.ID,157,468,20,GOLD,true)
+		say("Version 0.3.1  /  Course " + Course.ID,157,468,20,GOLD,true)
 	elif screen == "confirm":
 		surface(Rect2(322,235,636,297),INK,GOLD)
 		centered("End this crossing?",640,312,35,PAPER,true)

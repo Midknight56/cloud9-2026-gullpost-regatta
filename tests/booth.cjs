@@ -11,12 +11,12 @@ const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
 const fallback = process.env.GULLPOST_NO_ATLAS === "1";
 const bare = process.env.GULLPOST_BARE === "1";
-const repo = path.join(__dirname, "..", bare ? "dist/bare-0.3.0" : fallback ? "dist/fallback-0.3.0" : "");
+const repo = path.join(__dirname, "..", bare ? "dist/bare-0.3.1" : fallback ? "dist/fallback-0.3.1" : "");
 const instrumented = process.env.GULLPOST_PROBES === "1";
 const picturesOnly = process.env.GULLPOST_PICTURES === "1";
-const evidence = path.join(repo, "dist", "evidence-0.3.0", picturesOnly ? "preview" : instrumented ? "output" : "");
-const booth = path.join(repo, "dist", "extract-0.3.0");
-const zip = path.join(repo,"dist","gullpost-0.3.0-offline.zip");
+const evidence = path.join(repo, "dist", "evidence-0.3.1", picturesOnly ? "preview" : instrumented ? "output" : "");
+const booth = path.join(repo, "dist", "extract-0.3.1");
+const zip = path.join(repo,"dist","gullpost-0.3.1-offline.zip");
 const root = "http://127.0.0.1:8765";
 const turns = Number(process.env.GULLPOST_TURNS || 2);
 const quick = process.env.GULLPOST_QUICK === "1";

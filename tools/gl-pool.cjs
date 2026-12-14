@@ -6,7 +6,7 @@ const { createHash } = require("node:crypto");
 const { readFileSync, writeFileSync, lstatSync, realpathSync } = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
-const release = path.join(root,"dist","gullpost-0.3.0","index.js");
+const release = path.join(root,"dist","gullpost-0.3.1","index.js");
 const original = "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba";
 const digest = data => createHash("sha256").update(data).digest("hex");
 const marker = "getNewId:table=>{const free=GL.gullpostPools.get(table);";

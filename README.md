@@ -12,7 +12,7 @@
 
 ## In short
 
-Gullpost Regatta 0.3.0 is a one-button booth game for visitors waiting for their next match. Time eight crane drops, stamp an illustrated harbor postcard and see your daily rank. The game runs in Godot 4.7.2 with GDScript and WebGL 2. The companion board uses browser-local IndexedDB. It reads results while the booth is offline.
+Gullpost Regatta 0.3.1 is a one-button booth game for visitors waiting for their next match. Time eight crane drops, stamp an illustrated harbor postcard and see your daily rank. The game runs in Godot 4.7.2 with GDScript and WebGL 2. The companion board uses browser-local IndexedDB. It reads results while the booth is offline.
 
 ## Play in one minute
 
@@ -41,7 +41,15 @@ The [original music](audio/HarborAudio.gd) spans 16 bars at 96 BPM. A plucked D 
 
 ## Potential Impact
 
-The second display lets the next visitor see the round's context before taking the controls. Judges and operators can run the same package from a loopback address without an external score service. The [booth guide](booth/booth-guide.html) covers start, reset and score recovery. The [verification notes](docs/STATUS.md) distinguish simulated input, observed behavior and open checks.
+The second display lets the next visitor see the round's context before taking the controls. Judges and operators can run the same package from a loopback address without an external score service. The [booth guide](booth/booth-guide.html) covers start, play and score recovery. The [verification notes](docs/STATUS.md) distinguish simulated input, observed behavior and open checks.
+
+## Staff instructions
+
+Show visitors the normal board at `http://127.0.0.1:8765/board.html`. Keep this README with staff and outside the served folder. Use kiosk controls to restrict address entry, history, developer tools and access to the local profile. Anyone who can type the staff URL can reach the same confirmation. The URL supplies no authentication.
+
+Between guests, open `http://127.0.0.1:8765/board.html?operator=1` in the booth's browser profile. Check the displayed date and route. Select **Reset today’s board**, then choose **Cancel** to keep the results or **Clear scores** to permanently remove today's completed scores for this version and route. If the day changes, review the new board before confirming again. Close the staff page before handing back the controls.
+
+The game and board independently check the local date at startup and on their normal refresh timers. They retain today and the previous 13 calendar days across releases. Failed cleanup retries on the next poll. A suspended page catches up on return. A run crossing midnight keeps its start date.
 
 ## Quality of the Idea
 
@@ -63,10 +71,10 @@ godot --headless --path . --script res://tests/run.gd
 godot --headless --path . --script res://tests/controls.gd
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/package.ps1
 python -B tests/package_check.py --manifest
-python dist/gullpost-0.3.0/serve.py
+python dist/gullpost-0.3.1/serve.py
 ```
 
-Open [the game](http://127.0.0.1:8765/) and [the board](http://127.0.0.1:8765/board.html). Press Ctrl+C in the server terminal to stop. Open both links in the same browser profile. The offline ZIP goes to `dist/gullpost-0.3.0-offline.zip`. Packaging checks all 19 files and matches the ZIP contents against the served release.
+Open [the game](http://127.0.0.1:8765/) and [the board](http://127.0.0.1:8765/board.html). Press Ctrl+C in the server terminal to stop. Open both links in the same browser profile. The offline ZIP goes to `dist/gullpost-0.3.1-offline.zip`. Packaging checks all 19 files and matches the ZIP contents against the served release.
 
 For browser automation, use Node 24 and the Playwright package declared in [package.json](tests/package.json). The runners launch an isolated, headless Chrome session and own their own loopback server. Stop an existing booth server before running them.
 
@@ -87,7 +95,7 @@ python -B tests/mix_check.py
 $env:GULLPOST_PROBES = $null
 ```
 
-Leave `GULLPOST_TURNS` unset for the standard run. The repeat test advances the browser clock through 100 muted turns. The real-time test extracts the ZIP and compares the sum of each visitor's eight deliveries with the saved score. Its regular feedback figure measures the state event. The separate probe records the first changed countdown pixels, the browser mix and timing evidence under `dist/evidence-0.3.0/output`.
+Leave `GULLPOST_TURNS` unset for the standard run. The repeat test advances the browser clock through 100 muted turns. The real-time test extracts the ZIP and compares the sum of each visitor's eight deliveries with the saved score. Its regular feedback figure measures the state event. The separate probe records the first changed countdown pixels, the browser mix and timing evidence under `dist/evidence-0.3.1/output`.
 
 The optional GL observer adds a registry reference to the Godot script in a disposable browser session. It leaves the package on disk intact. Omit `GULLPOST_MEMORY_GL` and the separate `--memory` check for a memory run with the ordinary script.
 
@@ -116,4 +124,4 @@ See the [license](LICENSE) and [asset notices](THIRD-PARTY-NOTICES.md).
 
 ## Version notes
 
-The earlier film shows 0.1.1. The [release notes and measurements](docs/STATUS.md) keep results from the 0.2.0 and 0.3.0 packages separate. The daily board groups entries by release and course.
+The earlier film shows 0.1.1. The [release notes and measurements](docs/STATUS.md) keep results from the 0.2.0, 0.3.0 and 0.3.1 packages separate. The daily board groups entries by release and course.

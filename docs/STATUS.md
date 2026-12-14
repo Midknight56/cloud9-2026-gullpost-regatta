@@ -1,5 +1,15 @@
 # Gullpost Regatta verification
 
+## 0.3.1 daily score maintenance · December 14, 2026
+
+The [19-file manifest](verification/manifest-6cee441b.json) covers `dist/gullpost-0.3.1-offline.zip`. The ZIP weighs 10,640,337 bytes. Its SHA-256 is `6cee441b08efec7cce22b7397a099cc19f748cb593f9f7ad7a730d228a1de63c`. The 0.3.0 archive and records remain separate.
+
+**Score retention.** The earlier game and board ran cleanup only on startup. The old test called cleanup itself and could pass even when the windows stayed open past midnight. The [game heartbeat](../booth/score-bridge.js) now checks the local calendar every 1.25 seconds. The [board](../booth/board.js) does the same on its 500 ms refresh. Each page remembers a day only after its own deletion transaction commits. It retries after storage recovery and checks again on return from suspension. Browser scheduling and storage availability determine when a check can run.
+
+**Guest access.** The guest guide leads to ordinary standings. That page removes the reset button and confirmation dialog, and neither it nor the game exports a clearing function. The [staff instructions](../README.md#staff-instructions) stay outside the ZIP. The staff URL is a local interface choice without authentication. A booth host must limit access to the address bar, browser history, developer tools and the local profile.
+
+**Build checks.** Godot 4.7.2 passed 431 injected control checks. Node passed 19 host input checks and 150,000 WebGL release and reuse cycles. All 19 extracted files matched the ZIP. Five packaged files changed from 0.3.0, covering the game and credits version, board, score bridge and guest guide. The staff query was absent from all 19 files.
+
 ## 0.3.0 illustrated harbor · December 13, 2026
 
 The [19-file manifest](verification/manifest-48b7625e.json) covers `dist/gullpost-0.3.0-offline.zip`. Its SHA-256 is `48b7625e544d7e68f84e875849a77da3a31537b43e5bb8d2b39e1d28c0af473b`. The ZIP weighs 10,639,992 bytes, 94,596 bytes more than 0.2.0. Unzip it, run `python serve.py` there and use the two local links in the [booth guide](../booth/booth-guide.html) in the same browser profile. The previous ZIP and its receipts remain separate.

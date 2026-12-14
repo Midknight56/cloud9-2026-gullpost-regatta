@@ -6,9 +6,10 @@ const { mkdir, readFile, writeFile } = require("node:fs/promises");
 const { createHash } = require("node:crypto");
 const path = require("node:path");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
+const retention = require("./retention.cjs");
 
-const booth = path.join(__dirname,"..","dist","gullpost-0.3.0");
-const evidence = path.join(booth,"..","evidence-0.3.0");
+const booth = path.join(__dirname,"..","dist","gullpost-0.3.1");
+const evidence = path.join(booth,"..","evidence-0.3.1");
 const origin = "http://127.0.0.1:8765";
 const report = { passed: [], errors: [], external: [] };
 
@@ -20,6 +21,28 @@ async function offline(browser,options) {
 		return route.abort("internetdisconnected");
 	});
 	return profile;
+}
+
+async function guestNavigation(context,game,board) {
+	const guide = await context.newPage();
+	try {
+		for (const page of [game,board]) {
+			assert.equal(await page.evaluate(() => "clearDay" in GullpostBoard),false);
+			assert.equal(await page.locator("a[href*='operator']").count(),0);
+			const href = await page.getByRole("link",{name:"Booth guide",exact:true}).evaluate(a=>a.href);
+			assert.equal(href,origin+"/booth-guide.html");
+		}
+		await guide.goto(origin+"/booth-guide.html");
+		assert.doesNotMatch(await guide.locator("body").innerText(),/operator|clear scores|reset today/i);
+		assert.equal(await guide.locator("a[href*='operator']").count(),0);
+		await guide.getByRole("link",{name:"Daily standings"}).click();
+		assert.equal(guide.url(),origin+"/board.html");
+		await guide.waitForFunction(()=>document.querySelectorAll("tbody tr").length===2);
+		assert.equal(await guide.locator("#reset, #confirm").count(),0);
+		assert.equal(await guide.evaluate(()=>"clearDay" in GullpostBoard),false);
+	} finally {
+		await guide.close();
+	}
 }
 
 async function main() {
@@ -169,19 +192,13 @@ async function main() {
 		report.passed.push("A stale finish cannot write after seat transfer and an abandoned seat recovers");
 
 		const blocked = await offline(browser);
-		await blocked.addInitScript(() => {
-			// WebStorm flagged initialization and timer callbacks that launch async storage reads.
-			// Throw at database open to exercise those entry points and watch for unhandled rejection.
-			Object.defineProperty(window,"indexedDB",{ get() {
-				throw new DOMException("blocked profile","SecurityError");
-			},configurable:true });
-			window.unhandledBoothPromises = [];
-			window.addEventListener("unhandledrejection",(event) => window.unhandledBoothPromises.push(String(event.reason)));
-		});
+		await retention.prepare(blocked,origin);
 		const fallbackBoard = await blocked.newPage();
+		fallbackBoard.on("pageerror",error=>report.errors.push(error.message));
 		await fallbackBoard.goto(origin+"/board.html");
 		await fallbackBoard.waitForFunction(() => document.getElementById("status").textContent.includes("score store is unavailable"));
 		const temporary = await blocked.newPage();
+		temporary.on("pageerror",error=>report.errors.push(error.message));
 		await temporary.goto(origin+"/");
 		await temporary.waitForFunction(() => document.documentElement.dataset.lease === "temporary");
 		await temporary.bringToFront();
@@ -193,6 +210,8 @@ async function main() {
 			assert.deepEqual(await page.evaluate(() => window.unhandledBoothPromises),[]);
 		}
 		report.passed.push("Blocked storage keeps game playable and board polling shows recovery without unhandled rejections");
+		report.retention = await retention.recover(blocked,temporary,fallbackBoard);
+		report.passed.push("Both live pages independently retry unavailable storage and aborted midnight sweeps");
 		await blocked.close();
 
 		const channelFailure = await offline(browser,{viewport:{width:1280,height:720}});
@@ -236,6 +255,8 @@ async function main() {
 		assert.deepEqual(tie,[[1,wrote.run],[1,equal.run]]);
 		await roster.waitForFunction(() => document.querySelectorAll("tbody tr").length === 2);
 		await roster.screenshot({path:path.join(evidence,"12-tied-layout-fixture.png")});
+		await guestNavigation(channelFailure,sender,roster);
+		report.passed.push("Game and board links lead only to the guest guide and ordinary standings");
 		report.passed.push("Equal results share rank one in completion order");
 		const late = await channelFailure.newPage();
 		let missing = 0;
@@ -275,12 +296,12 @@ async function main() {
 		)),"Caught column fits at 320 px");
 		await roster.screenshot({path:path.join(evidence,"13-narrow-board-layout-fixture.png")});
 		report.passed.push("All ten ranks fit a 720p display and Caught fits at 320 px");
-		await roster.clock.setFixedTime(new Date(2026,11,3,12,0,0));
-		await roster.evaluate(()=>GullpostBoard.expire());
+		await roster.clock.setFixedTime(new Date(2026,11,3,23,59,59));
+		await roster.waitForFunction(()=>document.querySelector("#day").textContent==="2026-12-03");
 		assert.equal(await roster.evaluate(async()=>(await GullpostBoard.readBoard("2026-11-20")).length),10);
-		await roster.clock.setFixedTime(new Date(2026,11,4,12,0,0));
-		await roster.evaluate(()=>GullpostBoard.expire());
-		assert.equal(await roster.evaluate(async()=>(await GullpostBoard.readBoard("2026-11-20")).length),0);
+		await roster.clock.setFixedTime(new Date(2026,11,4,0,0,1));
+		await roster.waitForFunction(async()=>document.querySelector("#day").textContent==="2026-12-04" &&
+			(await GullpostBoard.readBoard("2026-11-20")).length===0,null,{timeout:8000});
 		report.passed.push("Retention keeps day 13 and removes day 14");
 
 		await roster.evaluate(() => new Promise((resolve,reject) => {
@@ -326,7 +347,7 @@ async function main() {
 		if (browser) await browser.close();
 		server.kill();
 	}
-	console.log(JSON.stringify(report));
+	console.log("Offline booth cases passed:",report.passed.length,"errors:",report.errors.length,"outside requests:",report.external.length);
 }
 
 main().catch((error) => {

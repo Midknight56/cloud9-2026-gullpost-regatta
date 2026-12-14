@@ -3,7 +3,7 @@ config_version=5
 [application]
 config/name="Gullpost Regatta"
 config/description="One-tap harbor mail delivery"
-config/version="0.3.0"
+config/version="0.3.1"
 run/main_scene="res://ui/Main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.057, 0.173, 0.258, 1)

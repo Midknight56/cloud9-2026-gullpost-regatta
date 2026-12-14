@@ -1,9 +1,9 @@
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $repo 'dist'
-$relativeRelease = 'dist/gullpost-0.3.0'
+$relativeRelease = 'dist/gullpost-0.3.1'
 $release = Join-Path $repo $relativeRelease
-$zip = Join-Path $dist 'gullpost-0.3.0-offline.zip'
+$zip = Join-Path $dist 'gullpost-0.3.1-offline.zip'
 New-Item -ItemType Directory -Force $release | Out-Null
 New-Item -ItemType File -Force (Join-Path $dist '.gdignore') | Out-Null
 Push-Location $repo

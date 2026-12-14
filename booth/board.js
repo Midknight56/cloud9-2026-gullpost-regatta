@@ -17,6 +17,7 @@
 	async function refresh() {
 		if (pending) return;
 		pending = true;
+		void GullpostBoard.maintain();
 		const day = GullpostBoard.localDay();
 		try {
 			const rows = await GullpostBoard.readBoard(day);
@@ -55,8 +56,7 @@
 		resetNote.textContent = "The booth day changed. Review the new standings and reset again if needed.";
 		resetNote.hidden = false;
 	}
-	reset.hidden = new URLSearchParams(location.search).get("operator") !== "1";
-	reset.addEventListener("click", () => {
+	function requestReset() {
 		if (renderedDay !== GullpostBoard.localDay()) {
 			if (renderedDay) askAgain();
 			void refresh();
@@ -66,8 +66,8 @@
 		resetDay = renderedDay;
 		confirm.returnValue = "";
 		confirm.showModal();
-	});
-	confirm.addEventListener("close", async () => {
+	}
+	async function confirmReset() {
 		if (confirm.returnValue !== "reset") return;
 		try {
 			if (resetDay !== GullpostBoard.localDay() || !(await GullpostBoard.clearDay(resetDay))) {
@@ -78,12 +78,20 @@
 			resetNote.textContent = "The board could not be cleared.";
 			resetNote.hidden = false;
 		}
-	});
+	}
+	if (GullpostBoard.clearDay) {
+		reset.hidden = false;
+		reset.addEventListener("click", requestReset);
+		confirm.addEventListener("close", confirmReset);
+	} else {
+		reset.remove();
+		confirm.remove();
+	}
 	document.getElementById("route").textContent = GullpostBoard.COURSE;
 	GullpostBoard.subscribe(refresh);
+	window.addEventListener("pageshow", refresh);
 	window.addEventListener("focus", refresh);
 	document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 	setInterval(refresh,500);
-	GullpostBoard.expire().catch(() => {});
 	refresh();
 })();

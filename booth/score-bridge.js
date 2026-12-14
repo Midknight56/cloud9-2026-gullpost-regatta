@@ -1,6 +1,6 @@
 (() => {
 	"use strict";
-	const VERSION = "0.3.0";
+	const VERSION = "0.3.1";
 	const COURSE = "G01";
 	const GAME = "gullpost-regatta";
 	const SCHEMA = 1;
@@ -13,6 +13,8 @@
 	const activeRuns = new Map();
 	const resultMessages = new Map();
 	let openPromise;
+	let maintainedDay;
+	let maintaining = false;
 	let notify;
 	let callback;
 	let lease = "pending";
@@ -76,7 +78,10 @@
 				};
 			});
 			const clearCache = () => {
-				if (openPromise === attempt) openPromise = undefined;
+				if (openPromise === attempt) {
+					openPromise = undefined;
+					maintainedDay = undefined;
+				}
 			};
 			openPromise = attempt;
 			attempt.catch(clearCache);
@@ -100,6 +105,7 @@
 	}
 
 	async function claim() {
+		void maintain();
 		const now = Date.now();
 		const prior = lease;
 		try {
@@ -229,15 +235,28 @@
 		return cleared;
 	}
 
-	async function expire() {
+	// Both the seat heartbeat and the board poll check the local calendar.
+	// Only a committed sweep counts. A blocked open or aborted transaction
+	// leaves the next poll free to retry without stopping play or reads.
+	async function maintain() {
 		const cutoff = new Date();
-		cutoff.setDate(cutoff.getDate() - RETENTION_DAYS);
-		await transact("runs", "readwrite", async (tx) => {
-			const store = tx.objectStore("runs");
-			const range = IDBKeyRange.bound([GAME,""],[GAME,localDay(cutoff)]);
-			const ids = await request(store.index("expiry").getAllKeys(range));
-			for (const id of ids) store.delete(id);
-		});
+		const day = localDay(cutoff);
+		if (maintaining || maintainedDay === day) return;
+		maintaining = true;
+		try {
+			cutoff.setDate(cutoff.getDate() - RETENTION_DAYS);
+			await transact("runs", "readwrite", async (tx) => {
+				const store = tx.objectStore("runs");
+				const range = IDBKeyRange.bound([GAME,""],[GAME,localDay(cutoff)]);
+				const ids = await request(store.index("expiry").getAllKeys(range));
+				for (const id of ids) store.delete(id);
+			});
+			maintainedDay = day;
+		} catch {
+			// Retain the last successful day. Storage may return without a reload.
+		} finally {
+			maintaining = false;
+		}
 	}
 
 	function update(payload) {
@@ -258,12 +277,14 @@
 		callback = receiver;
 		window.addEventListener("blur", () => callback("blur"));
 		window.addEventListener("focus", () => callback("focus"));
-		document.addEventListener("visibilitychange", () => callback(document.hidden ? "blur" : "focus"));
+		document.addEventListener("visibilitychange", () => {
+			if (!document.hidden) void maintain();
+			callback(document.hidden ? "blur" : "focus");
+		});
 		window.addEventListener("pagehide", relinquish);
 		window.addEventListener("pageshow", claim);
 		claim();
 		setInterval(claim, 1250);
-		expire().catch(() => {});
 	}
 
 	function board() {
@@ -282,5 +303,10 @@
 		receive: (command) => callback?.(command),
 		state: () => ({ ...latestState })
 	});
-	window.GullpostBoard = Object.freeze({ localDay, readBoard, clearDay, expire, subscribe, VERSION, COURSE });
+	// The staff URL selects a local interface. Access to the kiosk itself
+	// must be controlled by the host.
+	const staff = location.pathname === "/board.html" && new URLSearchParams(location.search).get("operator") === "1";
+	window.GullpostBoard = Object.freeze({
+		localDay, readBoard, maintain, subscribe, VERSION, COURSE, ...(staff ? { clearDay } : {})
+	});
 })();

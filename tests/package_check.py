@@ -33,6 +33,11 @@ with ZipFile(archive) as package:
         if name in {"index.html", "score-bridge.js", "booth-guide.html"}:
             assert version.encode() in data, name
     assert package.read("index.wasm").startswith(b"\0asm")
+    for name in ("index.html", "board.html", "booth-guide.html"):
+        assert b"operator" not in package.read(name).lower(), name
+    assert b'href="board.html"' in package.read("booth-guide.html")
+    assert b"clear scores" not in package.read("booth-guide.html").lower()
+    assert b"?operator=1" not in b"".join(package.read(name) for name in booth | notices)
     pack = package.read("index.pck")
     assert pack.startswith(b"GDPC")
     prints = ("gull", "wing", "bay", "quay", "piles", "hull", "landmarks")
