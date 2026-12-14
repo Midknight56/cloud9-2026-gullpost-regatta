@@ -1,0 +1,51 @@
+{
+  "turns": [
+    {
+      "started": 6913.3373,
+      "durationMs": 42052,
+      "computed": 520,
+      "outcomes": [
+        "Breakwater. Still air. Hatch sealed. 4.9 units right of the hatch.",
+        "Old Lantern. Still air. Deck catch. 59.0 units right of the hatch.",
+        "Sunward Shoal. Light eastward. Hatch sealed. 2.0 units left of the hatch.",
+        "East Lock. Light westward. Overboard. 254.7 units left of the hatch.",
+        "Salt Wharf. Steady eastward. Overboard. 212.1 units left of the hatch.",
+        "Tern Channel. Steady westward. Deck catch. 60.3 units left of the hatch.",
+        "Signal Point. Strong westward. Hatch sealed. 0.6 units right of the hatch.",
+        "Outer Light. Strong eastward. Hatch sealed. 3.8 units right of the hatch."
+      ],
+      "boardDelayMs": 115,
+      "outcome": "520 of 800 points. 4 centered, 6 caught. Daily rank #1 · Daily best"
+    }
+  ],
+  "pageErrors": [],
+  "external": [],
+  "consoleErrors": [],
+  "resetTimes": [],
+  "postCollectionCheckpoints": [
+    {
+      "turn": 0,
+      "documents": 1,
+      "nodes": 111,
+      "usedHeapBytes": 9884852,
+      "backingStorageBytes": 438203
+    },
+    {
+      "turn": 1,
+      "documents": 1,
+      "nodes": 114,
+      "usedHeapBytes": 11396408,
+      "backingStorageBytes": 5953228
+    }
+  ],
+  "extracted": true,
+  "browser": "158.0.8127.108",
+  "releaseSha256": "ee68ed12dc64f648615656f100e50b25922678bf19344fa33fec2d419f9cd5f6",
+  "hardware": "AMD Ryzen 9 9950X 16-Core Processor            ",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "frameCount": 4790,
+  "frameIntervalP95": 8.400000000001455,
+  "framesUnder20msPercent": 99.97912317327766,
+  "feedbackCount": 8,
+  "feedbackP95": 12.600000001490116
+}

@@ -1,0 +1,433 @@
+{
+  "turns": [
+    {
+      "started": 9322.0125,
+      "durationMs": 42041,
+      "computed": 520,
+      "outcomes": [
+        "Breakwater. Still air. Hatch sealed. 4.2 units right of the hatch.",
+        "Old Lantern. Still air. Deck catch. 59.0 units right of the hatch.",
+        "Sunward Shoal. Light eastward. Hatch sealed. 1.2 units left of the hatch.",
+        "East Lock. Light westward. Overboard. 254.7 units left of the hatch.",
+        "Salt Wharf. Steady eastward. Overboard. 211.8 units left of the hatch.",
+        "Tern Channel. Steady westward. Deck catch. 60.3 units left of the hatch.",
+        "Signal Point. Strong westward. Hatch sealed. 3.3 units left of the hatch.",
+        "Outer Light. Strong eastward. Hatch sealed. 3.8 units right of the hatch."
+      ],
+      "boardDelayMs": 213,
+      "outcome": "520 of 800 points. 4 centered, 6 caught. Daily rank #1 · Daily best"
+    },
+    {
+      "started": 56273.3134,
+      "durationMs": 42029,
+      "computed": 520,
+      "outcomes": [
+        "Breakwater. Still air. Hatch sealed. 3.4 units right of the hatch.",
+        "Old Lantern. Still air. Deck catch. 59.0 units right of the hatch.",
+        "Sunward Shoal. Light eastward. Hatch sealed. 2.0 units left of the hatch.",
+        "East Lock. Light westward. Overboard. 255.2 units left of the hatch.",
+        "Salt Wharf. Steady eastward. Overboard. 212.1 units left of the hatch.",
+        "Tern Channel. Steady westward. Deck catch. 63.4 units left of the hatch.",
+        "Signal Point. Strong westward. Hatch sealed. 3.3 units left of the hatch.",
+        "Outer Light. Strong eastward. Hatch sealed. 3.8 units right of the hatch."
+      ],
+      "boardDelayMs": 94,
+      "outcome": "520 of 800 points. 4 centered, 6 caught. Daily rank #1 · Daily best"
+    }
+  ],
+  "pageErrors": [],
+  "external": [],
+  "consoleErrors": [],
+  "resetTimes": [
+    7824
+  ],
+  "postCollectionCheckpoints": [
+    {
+      "turn": 0,
+      "documents": 1,
+      "nodes": 111,
+      "jsListeners": 92,
+      "usedHeapBytes": 9921240,
+      "backingStorageBytes": 698842
+    },
+    {
+      "turn": 1,
+      "documents": 1,
+      "nodes": 114,
+      "jsListeners": 92,
+      "usedHeapBytes": 10433752,
+      "backingStorageBytes": 10989139
+    },
+    {
+      "turn": 2,
+      "documents": 1,
+      "nodes": 114,
+      "jsListeners": 95,
+      "usedHeapBytes": 10702168,
+      "backingStorageBytes": 15040103
+    },
+    {
+      "turn": "auto reset",
+      "documents": 1,
+      "nodes": 114,
+      "jsListeners": 92,
+      "usedHeapBytes": 10729484,
+      "backingStorageBytes": 15793747
+    }
+  ],
+  "served": [
+    {
+      "file": "index.wasm",
+      "status": 200,
+      "type": "application/wasm"
+    },
+    {
+      "file": "index.pck",
+      "status": 200,
+      "type": "application/octet-stream"
+    },
+    {
+      "file": "index.js",
+      "status": 200,
+      "type": "text/javascript"
+    },
+    {
+      "file": "postmark.svg",
+      "status": 200,
+      "type": "image/svg+xml"
+    },
+    {
+      "file": "booth-guide.html",
+      "status": 200,
+      "type": "text/html"
+    },
+    {
+      "file": "board.html",
+      "status": 200,
+      "type": "text/html"
+    },
+    {
+      "file": "GODOT-NOTICES.txt",
+      "status": 200,
+      "type": "text/plain"
+    },
+    {
+      "file": "site.css",
+      "status": 200,
+      "type": "text/css"
+    }
+  ],
+  "extracted": true,
+  "browser": "158.0.8127.108",
+  "releaseSha256": "5439917c362a4c446bb8f68694d5e670c8687f608612b3eee1d844ab54469d85",
+  "manualHandoffAtMs": 46951,
+  "autoResetFromLastStartMs": 50019,
+  "hardware": "AMD Ryzen 9 9950X 16-Core Processor            ",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "frameCount": 13329,
+  "frameIntervalP95": 7.19999999999709,
+  "framesUnder20msPercent": 99.96248780853777,
+  "feedbackCount": 16,
+  "feedbackP95": 10,
+  "audio": {
+    "peak": 0.23188535869121552,
+    "clipping": 0,
+    "frames": 5726208,
+    "rate": 48000,
+    "voices": {
+      "started": 191,
+      "ended": 191,
+      "peakActive": 4
+    },
+    "windows": {
+      "title": 0,
+      "first": 0.23188535869121552,
+      "second": 0.23188535869121552,
+      "reset": 0,
+      "pause": 0,
+      "timeout": 0.20215977728366852,
+      "effects": 0.20417316257953644,
+      "mute": 0
+    }
+  },
+  "visible": {
+    "count": 16,
+    "p95": 50.05040000000008,
+    "intervalP95": 50.05040000000008,
+    "samples": [
+      {
+        "ms": 27.159700000000157,
+        "interval": 27.159700000000157,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 28.414499999998952,
+        "interval": 28.414499999998952,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 33.56129999999757,
+        "interval": 33.56129999999757,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 41.0444000000025,
+        "interval": 41.0444000000025,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 36.454499999999825,
+        "interval": 36.454499999999825,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 29.8833999999988,
+        "interval": 29.8833999999988,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 50.05040000000008,
+        "interval": 50.05040000000008,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 32.644399999997404,
+        "interval": 32.644399999997404,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 30.11139999999432,
+        "interval": 30.11139999999432,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 25.905899999997928,
+        "interval": 25.905899999997928,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 30.83190000000468,
+        "interval": 30.83190000000468,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 40.40799999999581,
+        "interval": 40.40799999999581,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 28.697000000000116,
+        "interval": 28.697000000000116,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 38.20380000000296,
+        "interval": 38.20380000000296,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 34.16929999999411,
+        "interval": 34.16929999999411,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      },
+      {
+        "ms": 40.68039999999746,
+        "interval": 40.68039999999746,
+        "captures": 1,
+        "before": [
+          245,
+          192,
+          114,
+          255
+        ],
+        "after": [
+          21,
+          46,
+          68,
+          255
+        ]
+      }
+    ],
+    "clock": "Host monotonic ms before key injection through first returned changed PNG, includes capture and transport."
+  }
+}

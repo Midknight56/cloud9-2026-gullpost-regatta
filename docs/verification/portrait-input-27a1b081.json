@@ -1,0 +1,41 @@
+{
+  "cases": [
+    {
+      "input": "mixed",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    },
+    {
+      "input": "Enter",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    },
+    {
+      "input": "Space",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    },
+    {
+      "input": "restart",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    },
+    {
+      "input": "resume",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    },
+    {
+      "input": "practice",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    }
+  ],
+  "pageErrors": [],
+  "external": [],
+  "releaseSha256": "27a1b081bae281a8b6da8b6813a9e05e29fefe275829813ecc6ec38401abdfdd",
+  "freshExtraction": true,
+  "browser": "158.0.8127.108",
+  "accessibility": "Master mute, independent music, motion, contrast, credits and help",
+  "temporaryFolderRemoved": true
+}

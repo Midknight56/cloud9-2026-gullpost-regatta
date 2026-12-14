@@ -12,6 +12,24 @@ const CORAL = Color("#ffbe9c")
 var heavy: FontVariation
 var surfaces: Dictionary = {}
 
+func postmark(seconds: float, fold: float, since_contact: float, animated: bool) -> void:
+	const VERMILION := Color("#bb4432")
+	var hub := Vector2(848,100)
+	ink_disc(hub,81,INK)
+	ink_disc(hub,78,PAPER)
+	ink_disc(hub,73,VERMILION,false,3.2)
+	for cut in range(8):
+		var angle := float(cut)*TAU/8.0
+		ink_arc(hub,66,angle+0.035,angle+TAU/8.0-0.035,11,VERMILION,3.7)
+	mail_gull(hub+Vector2(1,6),3.84,true,fold,seconds)
+	if since_contact >= 0.0:
+		var reveal := minf(1.0,since_contact/0.18) if animated else 1.0
+		for row in range(3):
+			var wave := PackedVector2Array()
+			for step in range(1+ceili(36*reveal)):
+				wave.append(Vector2(697+step*3,134+row*9+sin(step*0.32)*3))
+			ink_path(wave,VERMILION,3.2)
+
 func _ready() -> void:
 	heavy = FontVariation.new()
 	heavy.base_font = ThemeDB.fallback_font

@@ -1,0 +1,102 @@
+{
+  "archive": "gullpost-0.2.0-offline.zip",
+  "releaseSha256": "5439917c362a4c446bb8f68694d5e670c8687f608612b3eee1d844ab54469d85",
+  "archiveBytes": 10545396,
+  "files": [
+    {
+      "name": "GODOT-NOTICES.txt",
+      "bytes": 93057,
+      "sha256": "d672970df080198157c7aaae3b9553243344f43ea2ea66798cfa11d76b45c337"
+    },
+    {
+      "name": "LICENSE",
+      "bytes": 1086,
+      "sha256": "a050508a381fcdca4cc48dabe7d08681b77aa08425f5f15665de562e9c7937d1"
+    },
+    {
+      "name": "Start-Booth.cmd",
+      "bytes": 167,
+      "sha256": "a0cb9528c2a89b2e795330c48b22defd2683d4fe8ce8ddccae81cba6ffbf051f"
+    },
+    {
+      "name": "THIRD-PARTY-NOTICES.md",
+      "bytes": 1577,
+      "sha256": "c67ffaa56965b0d1a06d4554a6db21e2311a5c2822a085fbc09af71c8239ee7e"
+    },
+    {
+      "name": "board.html",
+      "bytes": 1698,
+      "sha256": "1d4aedb9d0f065fdb843fa19acfd8e89b6409e8bf6c687bfabc2dc3ec4425f52"
+    },
+    {
+      "name": "board.js",
+      "bytes": 2887,
+      "sha256": "619126f2d22394ab698c3e64434b8c42f8f0e20162b1509675b236085ea3448d"
+    },
+    {
+      "name": "booth-guide.html",
+      "bytes": 3516,
+      "sha256": "3c0d74c5084519c7da9c004810c6ad39c0d69ea62b65483e218c4c3f8003fc5e"
+    },
+    {
+      "name": "index.audio.position.worklet.js",
+      "bytes": 2973,
+      "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
+    },
+    {
+      "name": "index.audio.worklet.js",
+      "bytes": 7298,
+      "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
+    },
+    {
+      "name": "index.html",
+      "bytes": 2260,
+      "sha256": "c71447d0dc460d63f107493b5a6f55450c5b06b854fb882d1423f7d22097b6e6"
+    },
+    {
+      "name": "index.js",
+      "bytes": 280352,
+      "sha256": "695552acd3c3253707538bc345d4cf020fdfd19652805d4d8c8de49b14a3380e"
+    },
+    {
+      "name": "index.pck",
+      "bytes": 148848,
+      "sha256": "020306a2fed289b4a55316c3bf626d7599a9b21ca885311f143c45dbc9971824"
+    },
+    {
+      "name": "index.png",
+      "bytes": 21443,
+      "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e"
+    },
+    {
+      "name": "index.wasm",
+      "bytes": 39514754,
+      "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+    },
+    {
+      "name": "launch.js",
+      "bytes": 6393,
+      "sha256": "1851657a09bfd36bc61473d5613626f25291c89211ba6a38f18f1434658ed072"
+    },
+    {
+      "name": "postmark.svg",
+      "bytes": 1163,
+      "sha256": "b53eabce6c6f272aa0199fa7fa4528f0157abc0ff34bc9bc03cbc8e57a0094fa"
+    },
+    {
+      "name": "score-bridge.js",
+      "bytes": 9397,
+      "sha256": "cc225eb2abc2eece9d2f96bb03795dfc2d3062ae3e0d42925da98d6e682edb31"
+    },
+    {
+      "name": "serve.py",
+      "bytes": 1677,
+      "sha256": "723cdcd552b18a1b57e9862b1c534ea6caaa2152a19ab6b87f14c18b3c92fadb"
+    },
+    {
+      "name": "site.css",
+      "bytes": 5373,
+      "sha256": "0207e9cafec8f15610a37899666c5b3d5b609d32bc00eb4c2f04486ff807f461"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-extends Node2D
+extends "res://art/StageInk.gd"
 
 const INK = Color("#243d4d")
 const STREET = Color("#b27860")
@@ -10,42 +10,48 @@ func poly(coords: Array, color: Color) -> void:
 	draw_colored_polygon(pixels, color)
 
 func _draw() -> void:
-	var sky := Gradient.new()
-	sky.offsets = PackedFloat32Array([0.0, 0.54, 1.0])
-	sky.colors = PackedColorArray([Color("#73bfd7"), Color("#bce5df"), Color("#f5d3a0")])
-	for y in range(0,466,3):
-		draw_rect(Rect2(0,y,1280,3),sky.sample(y/465.0))
-	cloud(525,157,1.08)
-	cloud(838,97,0.88)
-	cloud(50,259,1.0)
-	cloud(991,195,1.15)
+	var bay := plate("res://art/bay.png",Vector2(1920,648))
+	if bay:
+		draw_texture_rect(bay,Rect2(0,0,1280,432),false)
+	if not bay:
+		var sky := Gradient.new()
+		sky.offsets = PackedFloat32Array([0.0, 0.54, 1.0])
+		sky.colors = PackedColorArray([Color("#73bfd7"), Color("#bce5df"), Color("#f5d3a0")])
+		for y in range(0,466,3):
+			draw_rect(Rect2(0,y,1280,3),sky.sample(y/465.0))
+		cloud(525,157,1.08)
+		cloud(838,97,0.88)
+		cloud(50,259,1.0)
+		cloud(991,195,1.15)
 	draw_circle(Vector2(1067, 261), 105, Color("#ffe9b04d"), true, -1.0, true)
 	draw_circle(Vector2(1067, 261), 74, Color("#ffebbc"), true, -1.0, true)
 	draw_circle(Vector2(1067, 261), 65, Color("#fff0c3"), true, -1.0, true)
-	var clouds := RandomNumberGenerator.new()
-	clouds.seed = 32748
-	for index in range(24):
-		var x := clouds.randf_range(-30, 1250)
-		var y := clouds.randf_range(58, 276)
-		var width := clouds.randf_range(18, 126)
-		var tone := Color("#fff6d350") if index % 3 else Color("#e9f2d86b")
-		draw_line(Vector2(x, y), Vector2(x + width, y + 2), tone, clouds.randf_range(1, 4), true)
-		draw_line(Vector2(x + width * 0.27, y - 4), Vector2(x + width * 0.83, y - 4), tone, 2, true)
-	poly([Vector2(0,390),Vector2(70,331),Vector2(120,338),Vector2(177,300),Vector2(259,320),Vector2(313,348),Vector2(365,337),Vector2(450,375),Vector2(531,381),Vector2(609,414),Vector2(745,408),Vector2(827,377),Vector2(911,363),Vector2(962,337),Vector2(1050,344),Vector2(1141,297),Vector2(1215,327),Vector2(1280,309),Vector2(1280,456),Vector2(0,456)], Color("#9cb1a6"))
-	poly([Vector2(0,378),Vector2(80,361),Vector2(120,375),Vector2(201,350),Vector2(247,366),Vector2(300,360),Vector2(389,401),Vector2(505,384),Vector2(607,415),Vector2(712,414),Vector2(788,404),Vector2(860,385),Vector2(932,391),Vector2(1000,363),Vector2(1100,373),Vector2(1166,345),Vector2(1280,367),Vector2(1280,440),Vector2(0,440)], Color("#789a91"))
-	ridgeline()
+	if not bay:
+		var clouds := RandomNumberGenerator.new()
+		clouds.seed = 32748
+		for index in range(24):
+			var x := clouds.randf_range(-30, 1250)
+			var y := clouds.randf_range(58, 276)
+			var width := clouds.randf_range(18, 126)
+			var tone := Color("#fff6d350") if index % 3 else Color("#e9f2d86b")
+			draw_line(Vector2(x, y), Vector2(x + width, y + 2), tone, clouds.randf_range(1, 4), true)
+			draw_line(Vector2(x + width * 0.27, y - 4), Vector2(x + width * 0.83, y - 4), tone, 2, true)
+		poly([Vector2(0,390),Vector2(70,331),Vector2(120,338),Vector2(177,300),Vector2(259,320),Vector2(313,348),Vector2(365,337),Vector2(450,375),Vector2(531,381),Vector2(609,414),Vector2(745,408),Vector2(827,377),Vector2(911,363),Vector2(962,337),Vector2(1050,344),Vector2(1141,297),Vector2(1215,327),Vector2(1280,309),Vector2(1280,456),Vector2(0,456)], Color("#9cb1a6"))
+		poly([Vector2(0,378),Vector2(80,361),Vector2(120,375),Vector2(201,350),Vector2(247,366),Vector2(300,360),Vector2(389,401),Vector2(505,384),Vector2(607,415),Vector2(712,414),Vector2(788,404),Vector2(860,385),Vector2(932,391),Vector2(1000,363),Vector2(1100,373),Vector2(1166,345),Vector2(1280,367),Vector2(1280,440),Vector2(0,440)], Color("#789a91"))
+		ridgeline()
 	var sea := Gradient.new()
 	sea.offsets = PackedFloat32Array([0.0,0.15,0.47,1.0])
 	sea.colors = PackedColorArray([Color("#a9c3b6"),Color("#73a9a5"),Color("#529391"),Color("#316776")])
 	for y in range(431,721,3):
 		draw_rect(Rect2(0,y,1280,3),sea.sample((y-431)/290.0))
 	draw_line(Vector2(0, 433), Vector2(1280, 433), Color("#d8ddd3"), 2, true)
-	for index in range(7):
-		var x := float(index * 60) - 24.0
-		house(x, 440, 47, 49 + float(posmod(index * 13, 34)), index)
-	for index in range(6):
-		var x := 957.0 + float(index * 58)
-		house(x, 440, 44, 35 + float(posmod(index * 17, 38)), index + 2)
+	if not bay:
+		for index in range(7):
+			var x := float(index * 60) - 24.0
+			house(x, 440, 47, 49 + float(posmod(index * 13, 34)), index)
+		for index in range(2 if landmarks() else 0,6):
+			var x := 957.0 + float(index * 58)
+			house(x, 440, 44, 35 + float(posmod(index * 17, 38)), index + 2)
 	draw_rect(Rect2(0, 440, 427, 14), Color("#6a7565"))
 	draw_rect(Rect2(946, 440, 334, 13), Color("#6a7565"))
 	for x in range(16, 426, 31):
@@ -53,7 +59,13 @@ func _draw() -> void:
 	for x in range(961, 1270, 29):
 		draw_line(Vector2(x, 451), Vector2(x - 1, 461), Color("#4b6d6b"), 4, true)
 	lighthouse(1150, 354)
-	wharf()
+	var quay := plate("res://art/quay.png",Vector2(912,240))
+	if quay:
+		draw_texture_rect(quay,Rect2(0,496,456,120),false)
+	else:
+		wharf()
+	draw_rect(Rect2(304, 523, 100, 18),Color("#37534d"))
+	draw_rect(Rect2(312, 520, 85, 8),Color("#d7a75e"))
 
 func cloud(x: float, y: float, scale_by: float) -> void:
 	draw_set_transform(Vector2(x,y),0,Vector2.ONE*scale_by)
@@ -114,5 +126,3 @@ func wharf() -> void:
 	for x in [33, 106, 345, 382, 425]:
 		draw_line(Vector2(x, 542), Vector2(x-1, 608), Color("#4f4e47"), 10, true)
 		draw_line(Vector2(x-4, 542), Vector2(x-4, 594), Color("#876b50"), 2, true)
-	draw_rect(Rect2(304, 523, 100, 18),Color("#37534d"))
-	draw_rect(Rect2(312, 520, 85, 8),Color("#d7a75e"))

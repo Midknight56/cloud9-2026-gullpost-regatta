@@ -1,0 +1,93 @@
+{
+  "turns": [
+    {
+      "started": 6663.7851,
+      "durationMs": 42049,
+      "computed": 520,
+      "outcomes": [
+        "Breakwater. Still air. Hatch sealed. 4.2 units right of the hatch.",
+        "Old Lantern. Still air. Deck catch. 59.0 units right of the hatch.",
+        "Sunward Shoal. Light eastward. Hatch sealed. 2.0 units left of the hatch.",
+        "East Lock. Light westward. Overboard. 254.7 units left of the hatch.",
+        "Salt Wharf. Steady eastward. Overboard. 211.8 units left of the hatch.",
+        "Tern Channel. Steady westward. Deck catch. 63.4 units left of the hatch.",
+        "Signal Point. Strong westward. Hatch sealed. 7.2 units left of the hatch.",
+        "Outer Light. Strong eastward. Hatch sealed. 3.8 units right of the hatch."
+      ],
+      "boardDelayMs": 95,
+      "outcome": "520 of 800 points. 4 centered, 6 caught. Daily rank #1 · Daily best"
+    }
+  ],
+  "pageErrors": [],
+  "external": [],
+  "consoleErrors": [],
+  "resetTimes": [],
+  "postCollectionCheckpoints": [
+    {
+      "turn": 0,
+      "documents": 1,
+      "nodes": 111,
+      "usedHeapBytes": 9874724,
+      "backingStorageBytes": 435288
+    },
+    {
+      "turn": 1,
+      "documents": 1,
+      "nodes": 114,
+      "usedHeapBytes": 10145940,
+      "backingStorageBytes": 5953765
+    }
+  ],
+  "served": [
+    {
+      "file": "index.wasm",
+      "status": 200,
+      "type": "application/wasm"
+    },
+    {
+      "file": "index.pck",
+      "status": 200,
+      "type": "application/octet-stream"
+    },
+    {
+      "file": "index.js",
+      "status": 200,
+      "type": "text/javascript"
+    },
+    {
+      "file": "postmark.svg",
+      "status": 200,
+      "type": "image/svg+xml"
+    },
+    {
+      "file": "booth-guide.html",
+      "status": 200,
+      "type": "text/html"
+    },
+    {
+      "file": "board.html",
+      "status": 200,
+      "type": "text/html"
+    },
+    {
+      "file": "GODOT-NOTICES.txt",
+      "status": 200,
+      "type": "text/plain"
+    },
+    {
+      "file": "site.css",
+      "status": 200,
+      "type": "text/css"
+    }
+  ],
+  "extracted": true,
+  "browser": "158.0.8127.108",
+  "releaseSha256": "bd6912ccab386a662b62f4b94db848b24c125b477689f37178880f32eb80f164",
+  "hardware": "AMD Ryzen 9 9950X 16-Core Processor            ",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "frameCount": 5745,
+  "frameIntervalP95": 7.199999999998909,
+  "framesUnder20msPercent": 99.96518711923412,
+  "feedbackCount": 8,
+  "feedbackP95": 16.69999999552965
+}

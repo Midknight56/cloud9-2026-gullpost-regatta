@@ -129,6 +129,8 @@ func check_web_starts(game) -> void:
 func _run() -> void:
 	var game = Main.instantiate()
 	root.add_child(game)
+	check_postmarks(game)
+	check_sound(game)
 	game.audio.set_enabled(false)
 	await process_frame
 	check_gui_starts(game)
@@ -220,3 +222,83 @@ func _run() -> void:
 	for detail in failures:
 		printerr(detail)
 	quit(0 if failures.is_empty() else 1)
+
+func check_postmarks(game) -> void:
+	check(game.ghost_tick == 243,"demonstration release matches G01")
+	check(game.ghost_hit.points == 100,"demonstration shows a center delivery")
+	check(game.ghost_hit.at > game.ghost_flight.release_time,"the stamp waits for contact")
+	game.animation = game.ghost_flight.release_time+0.08
+	game._process(0)
+	check(not game.stage.has_bag and game.stage.wing_fold > 0.99,"wing folds once")
+	game.animation = game.ghost_hit.at-0.001
+	game._process(0)
+	check(not game.stage.still and game.stage.wing_fold == 0,"flight stays clear before contact")
+	game.animation += 0.0011
+	game._process(0)
+	check(game.stage.still and game.stage.outcome.points == 100,"ghost contact triggers the stamp")
+	check(game.clock.slots.is_empty() and not game.audio.ambience.playing,"demo is silent and unscored")
+	game.reduce_motion = true
+	game.animation = game.ghost_flight.release_time+0.08
+	game._process(0)
+	check(game.stage.wing_fold == 0 and not game.stage.motion,"reduced motion skips the wing fold")
+	game.reduce_motion = false
+	var sheet: Texture2D = game.stage.landmarks()
+	if OS.get_environment("GULLPOST_NO_ATLAS") == "1":
+		check(sheet == null,"disposable export uses drawn skyline without the atlas")
+		return
+	check(sheet != null,"shared stop atlas loads")
+	if sheet:
+		var pixels := sheet.get_image()
+		for cell in range(8):
+			var cut := pixels.get_region(Rect2i((cell%4)*512,floori(cell/4.0)*512,512,512))
+			var bounds := cut.get_used_rect()
+			check(bounds.size.x > 300 and bounds.size.y > 300,"stop %d is visible" % (cell+1))
+			check(bounds.end.y == 480 and bounds.position.x > 0 and bounds.end.x < 512,
+				"stop %d has a shared baseline and clear margins" % (cell+1))
+
+func check_sound(game) -> void:
+	var sound = game.audio
+	sound.set_enabled(true)
+	sound.set_music(true)
+	var durations := {"bell":600,"drop":140,"seal":350,"catch":290,"miss":420,"timeout":160,"last":760}
+	for key: String in durations:
+		var cue: AudioStreamWAV = sound.voices[key].stream
+		check(absf(cue.get_length()*1000-durations[key]) < 0.05,key+" duration")
+		check(cue.mix_rate == 22050 and not cue.stereo and cue.format == AudioStreamWAV.FORMAT_16_BITS,key+" format")
+		check(sound.voices[key].volume_db == -12,key+" gain")
+	check(sound.voices.miss.stream.data != sound.voices.timeout.stream.data,"late and splash are distinct")
+	var water: AudioStreamWAV = sound.ambience.stream
+	check(water.loop_mode == AudioStreamWAV.LOOP_FORWARD and water.loop_end == 66150,"three-second surf loop")
+	check(water.data.decode_s16(0) == 0 and water.data.decode_s16(water.data.size()-2) == 0,"loop endpoints meet at zero")
+	var pool: int = sound.get_child_count()
+	for turn in range(2):
+		sound.sound("bell")
+		sound.sound("drop")
+		check(sound.voices.bell.playing and sound.voices.drop.playing,"concurrent first drop and bell")
+		for slot in range(8):
+			for beat in range(8):
+				sound.beat(slot,beat*75)
+				check(sound.last_beat == slot*8+beat,"separate music clock")
+				var note: int = sound.TUNE[slot][beat]
+				if note:
+					check((sound.pluck if note>0 else sound.reed).stream == sound.notes[note],"correct phrase")
+		sound.sound("seal")
+		check(sound.pluck.volume_db == -32 and sound.reed.volume_db == -32,"impact ducks the tune by 6 dB")
+		sound._process(0.25)
+		check(sound.pluck.volume_db == -26 and sound.reed.volume_db == -26,"duck recovers")
+		sound.sound("last")
+		check(not sound.pluck.playing and not sound.reed.playing,"postcard ends the tune")
+		sound.silence(true)
+		sound._process(0.09)
+		check(not sound.ambience.playing and not sound.voices.last.playing,"fade and feedback finish")
+		check(sound.get_child_count() == pool,"turn %d leaves player count fixed" % (turn+1))
+	sound.set_music(false)
+	sound.beat(0,0)
+	game._result({"points":0,"timeout":true})
+	check(not sound.pluck.playing and sound.voices.timeout.playing and sound.ambience.playing,"effects-only mode")
+	sound.set_enabled(false)
+	sound.set_music(true)
+	sound.beat(0,0)
+	sound.sound("seal")
+	for voice in sound.get_children():
+		check(not voice.playing,"master mute overrides all voices")

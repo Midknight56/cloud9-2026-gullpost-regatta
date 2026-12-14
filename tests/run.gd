@@ -133,6 +133,15 @@ func route() -> void:
 			[sample[0],sample[1],sample[2],sample[4],sample[3],sample[5]])
 
 func thresholds() -> void:
+	for width in [Course.DECK_HALF, Course.PRACTICE_HALF]:
+		var tolerance: float = width - Flight.BAG_RADIUS
+		for sign in [-1.0,1.0]:
+			for edge in [tolerance/3.0, tolerance]:
+				var inner := 100 if edge < tolerance else 60
+				var outer := 60 if edge < tolerance else 0
+				for delta in [-0.0006, 0.0, 0.0004, 0.0006]:
+					var points := Flight.score(sign * (edge + delta), tolerance)
+					check(points == (inner if delta < 0.0005 else outer), "rounded boundary at %s + %s, width %s" % [edge,delta,width])
 	for pair in [[0,100],[30,100],[30.0004,100],[30.0006,60],[31,60],[90,60],[90.0004,60],[90.0006,0],[91,0]]:
 		check(Flight.score(pair[0],90) == pair[1],"scoring tie %s" % pair[0])
 		check(Flight.score(-pair[0],90) == pair[1],"signed tie %s" % pair[0])
@@ -233,11 +242,42 @@ func turns() -> void:
 	feed_until(zero,42000000,50000)
 	check(zero.score()["points"] == 0 and zero.score()["rankable"],"accepted miss ranks as zero")
 
+func replay_all_releases() -> void:
+	# One eight-stop turn per tick, with input sampled at the middle of its bin.
+	# The input timestamp splits the surrounding render frames, as in Controls.
+	var comparisons := 0
+	for release in range(1, Course.RELEASE_TICKS + 1):
+		var expected: Array[int] = []
+		for stop in range(Course.STOPS.size()):
+			expected.append(independent(stop, release)["points"])
+		for fps in [30, 60, 120]:
+			var game := Regatta.new()
+			game.begin(0)
+			var frame := 1
+			for stop in range(Course.STOPS.size()):
+				var tap := 2000000 + stop * 5000000 + floori((release - 0.5) * 1000000 / Course.RATE)
+				while frame * 1000000 <= tap * fps:
+					game.frame(floori(frame * 1000000.0 / fps))
+					frame += 1
+				game.frame(tap)
+				check(game.press(tap), "replay rejected tick %d at %d fps" % [release, fps])
+			while frame <= 42 * fps:
+				game.frame(floori(frame * 1000000.0 / fps))
+				frame += 1
+			check(game.phase == Regatta.Phase.RESULTS and game.slots.size() == 8, "incomplete parity turn")
+			for stop in range(game.slots.size()):
+				var hit := game.slots[stop]
+				check(hit["tick"] == release and hit["points"] == expected[stop], "stop %d tick %d at %d fps" % [stop+1,release,fps])
+				comparisons += 1
+	check(comparisons == 10080, "full release matrix")
+	print("Parity: %d crossed bags at 30, 60 and 120 fps" % comparisons)
+
 func _run() -> void:
 	route()
 	thresholds()
 	clock_checks()
 	turns()
+	replay_all_releases()
 	print("%d checks, %d failures" % [checks,failures.size()])
 	for message in failures.slice(0,30):
 		printerr(message)

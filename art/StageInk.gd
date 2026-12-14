@@ -1,6 +1,61 @@
 extends Node2D
 
 static var disc_texture: ImageTexture
+static var plates := {}
+
+# Optional art is replaceable as individual files. A missing or wrongly sized
+# plate must leave the existing drawn scenery, cues and score geometry intact.
+static func plate(path: String, expected: Vector2) -> Texture2D:
+	if not plates.has(path):
+		var texture := load(path) as Texture2D if ResourceLoader.exists(path) else null
+		plates[path] = texture if texture and texture.get_size() == expected else null
+	return plates[path]
+
+static func landmarks() -> Texture2D:
+	return plate("res://art/landmarks.svg", Vector2(2048,1024))
+
+func landmark(index: int, bounds: Rect2, tint: Color) -> void:
+	if landmarks():
+		var cell := Rect2((index%4)*512, floori(index/4.0)*512,512,512)
+		draw_texture_rect_region(landmarks(),bounds,cell,tint)
+
+# The wheel and crease share a pivot with the folded envelope wing. Keep the
+# highlight on the sunward side when the title illustration faces left.
+func mail_gull(at: Vector2, size: float, mirror: bool, fold: float, seconds: float) -> void:
+	const NAVY := Color("#162f44")
+	const FEATHER := Color("#fff4d4")
+	const BRASS := Color("#f5c072")
+	const RUST := Color("#bc432d")
+	var direction := -1.0 if mirror else 1.0
+	draw_set_transform(at,0,Vector2(direction*size,size))
+	for x in [-7,6]:
+		ink_path(PackedVector2Array([Vector2(x,7),Vector2(x-1,14),Vector2(x+3,14)]),RUST,1.9)
+	ink_polygon([Vector2(-27,-3),Vector2(-12,-6),Vector2(7,-10),Vector2(18,-6),Vector2(13,5),Vector2(5,10),Vector2(-8,10),Vector2(-16,6),Vector2(-26,6),Vector2(-22,2)], NAVY)
+	ink_polygon([Vector2(-21,-1),Vector2(8,-8),Vector2(16,-6),Vector2(11,4),Vector2(5,8),Vector2(-8,8),Vector2(-16,4),Vector2(-21,4),Vector2(-18,2)], FEATHER)
+	ink_disc(Vector2(11,-9),9.6,NAVY)
+	ink_disc(Vector2(11,-9),7.9,FEATHER)
+	ink_polygon([Vector2(7,-8),Vector2(17,-7),Vector2(12,1),Vector2(8,1)],FEATHER)
+	ink_polygon([Vector2(17,-10),Vector2(29,-6),Vector2(17,-4)],NAVY)
+	ink_polygon([Vector2(18,-9),Vector2(26,-6.4),Vector2(18,-5.3)],BRASS)
+	ink_disc(Vector2(8,-5),1.8,Color("#f2ac75"))
+	if fmod(seconds,3.7) > 3.58:
+		draw_line(Vector2(11,-10),Vector2(15,-10),NAVY,1.3,true)
+	else:
+		ink_disc(Vector2(13,-10.5),2.0,NAVY)
+		ink_disc(Vector2(13+direction*0.55,-11.1),0.7,Color.WHITE)
+	draw_set_transform(at,-direction*fold*0.24,Vector2(direction*size,size))
+	ink_polygon([Vector2(-19,-6),Vector2(6,-8),Vector2(7,4),Vector2(-13,6)],NAVY)
+	ink_polygon([Vector2(-16,-4.5),Vector2(4.5,-6.4),Vector2(5.4,2.7),Vector2(-12,4.5)],Color("#9cd6c6"))
+	ink_polygon([Vector2(-16,-4.5),Vector2(4.5,-6.4),Vector2(-5,1)],FEATHER)
+	ink_path(PackedVector2Array([Vector2(-16,-4.5),Vector2(-5,1),Vector2(5,-6.4)]),NAVY,1.0)
+	var pin := Vector2(-5,1)
+	ink_disc(pin,3.3,NAVY)
+	ink_disc(pin,2.4,BRASS)
+	for index in range(6):
+		var offset := Vector2.from_angle(float(index)*TAU/6.0 + seconds*0.28) * 3.9
+		draw_line(pin,pin+offset,RUST,0.75,true)
+	ink_disc(pin,1.1,NAVY)
+	draw_set_transform(Vector2.ZERO)
 
 func ink_polygon(coords: Array, color: Color) -> void:
 	var points := PackedVector2Array()

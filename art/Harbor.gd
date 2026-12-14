@@ -3,7 +3,7 @@ extends "res://art/StageInk.gd"
 const Course = preload("res://sim/Course.gd")
 const Swing = preload("res://sim/Swing.gd")
 const Flight = preload("res://sim/Flight.gd")
-const NIGHT = Color("#142e45")
+const NIGHT = Color("#162f44")
 const DEEP = Color("#123448")
 const GOLD = Color("#fbc873")
 const CREAM = Color("#fff0ca")
@@ -22,6 +22,7 @@ var practice := false
 var ghost := false
 var outcome: Dictionary = {}
 var still := false
+var wing_fold := 0.0
 
 func paint() -> void:
 	queue_redraw()
@@ -35,6 +36,9 @@ func _draw() -> void:
 	if still and outcome.has("ferry"):
 		ferry_x = outcome["ferry"]
 	water()
+	# The bottom 32 px of each cell are transparent so the painted base
+	# can sit exactly at y=440 with no overlap onto the jetty.
+	landmark(slot,Rect2(954,350,96,96),NIGHT if contrast else Color("#30555c"))
 	distant_boat()
 	crane()
 	birds()
@@ -106,27 +110,8 @@ func crane() -> void:
 	for i in range(4):
 		line(Vector2(354+i*8,493),Vector2(361+i*8,479),NIGHT,2.5)
 	ink_disc(Swing.PIVOT, 13.0, NIGHT, true, -1, true)
-	gull(Vector2(616, 37), 1.63)
-
-func gull(at: Vector2, size: float) -> void:
-	var rotation := sin(animation * 2.3) * 0.09 if motion else 0.0
-	draw_set_transform(at, rotation, Vector2.ONE * size)
-	line(Vector2(-8,9),Vector2(-10,15),ORANGE,2)
-	line(Vector2(6,8),Vector2(5,14),ORANGE,2)
-	ink_polygon([Vector2(-27,5),Vector2(-12,-6),Vector2(7,-10),Vector2(15,-4),Vector2(11,5),Vector2(-5,10)],NIGHT)
-	ink_polygon([Vector2(-23,4),Vector2(-12,-4),Vector2(8,-6),Vector2(9,4),Vector2(-4,8)],CREAM)
-	ink_polygon([Vector2(-19,3),Vector2(-5,-1),Vector2(4,1),Vector2(-9,6)],Color("#8d9f91"))
-	ink_disc(Vector2(11,-10),9.0,NIGHT,true,-1,true)
-	ink_disc(Vector2(11,-10),7.0,CREAM,true,-1,true)
-	ink_polygon([Vector2(17,-9),Vector2(29,-6),Vector2(17,-4)],GOLD)
-	ink_disc(Vector2(13,-11),1.8,NIGHT,true,-1,true)
-	ink_arc(Vector2(-4,2),4.5,0,TAU,11,ORANGE,1.5,true)
-	for index in range(6):
-		var offset := Vector2.from_angle(float(index) * TAU/6.0 + (animation*0.14 if motion else 0.0)) * 5.9
-		ink_disc(Vector2(-4,2) + offset,1.0,GOLD,true,-1,true)
-	ink_disc(Vector2(-4,2),1.7,NIGHT,true,-1,true)
-	ink_disc(Vector2(13,-11),0.65,WHITE,true,-1,true)
-	draw_set_transform(Vector2.ZERO)
+	if not ghost:
+		mail_gull(Vector2(616,37),1.63,false,wing_fold,animation if motion else 0.0)
 
 func birds() -> void:
 	for i in range(4):
@@ -152,6 +137,33 @@ func windsock(wind: float) -> void:
 		var b := (index + 1) / 5.0
 		ink_polygon([start.lerp(end,a)+normal*lerpf(8,2,a),start.lerp(end,b)+normal*lerpf(8,2,b),start.lerp(end,b)-normal*lerpf(8,2,b),start.lerp(end,a)-normal*lerpf(8,2,a)], ORANGE if index % 2 == 0 else CREAM)
 
+func hull_strip(paint: Texture2D, vertices: PackedVector2Array, left: float, right: float, u0: float, u1: float) -> void:
+	var uv := PackedVector2Array()
+	for point in vertices:
+		uv.append(Vector2(remap(point.x,left,right,u0,u1),(point.y-9.0)/59.0))
+	draw_primitive(vertices,PackedColorArray([Color.WHITE]),uv,paint)
+
+func painted_hull(paint: Texture2D, half: float) -> void:
+	# End caps retain 64 stage pixels each. UVs stop at the old keel, never
+	# above the deck edge. Split the asymmetric corners into convex quads.
+	var left := -half+30
+	var right := half-30
+	var a := Vector2(-half-34,9)
+	var b := Vector2(left,9)
+	var c := Vector2(left,68)
+	var d := Vector2(-half+10,68)
+	var e := Vector2(-half-14,51)
+	hull_strip(paint,[a,b,c,e],a.x,left,0,0.23)
+	hull_strip(paint,[e,c,d],a.x,left,0,0.23)
+	hull_strip(paint,[b,Vector2(right,9),Vector2(right,68),c],left,right,0.23,0.77)
+	a = Vector2(right,9)
+	b = Vector2(half+34,9)
+	c = Vector2(half+9,59)
+	d = Vector2(half-12,68)
+	e = Vector2(right,68)
+	hull_strip(paint,[a,b,c,e],right,b.x,0.77,1)
+	hull_strip(paint,[e,c,d],right,b.x,0.77,1)
+
 func ferry(x: float) -> void:
 	var half := Course.PRACTICE_HALF if practice else Course.DECK_HALF
 	var tick := Vector2(x,Flight.DECK_Y)
@@ -166,24 +178,34 @@ func ferry(x: float) -> void:
 	ink_polygon([Vector2(-half-30,14),Vector2(half+28,14),Vector2(half+9,48),Vector2(-half-13,48)],Color("#ac4a3b"))
 	ink_polygon([Vector2(-half-25,25),Vector2(half+22,25),Vector2(half+13,41),Vector2(-half-16,41)],Color("#e68355"))
 	line(Vector2(-half-15,49),Vector2(half+11,49),GOLD,2)
+	var paint := plate("res://art/hull.png",Vector2(1120,256))
+	if paint:
+		painted_hull(paint,half)
+	else:
+		for crease in [0,10]:
+			var dx: float = half + 3 - crease
+			ink_path(PackedVector2Array([Vector2(dx,25),Vector2(dx-5,32),Vector2(dx,40)]),Color("#923d32"),2.4)
 	draw_set_transform(tick)
 	ink_polygon([Vector2(-half-19,9),Vector2(-half,-1),Vector2(half,-1),Vector2(half+20,9),Vector2(half+11,19),Vector2(-half-11,19)],Color("#563f39"))
 	draw_rect(Rect2(-half,0,half*2,10), SEA_GLASS if not contrast else WHITE)
 	draw_rect(Rect2(-half,0,half*2,2), WHITE)
-	draw_rect(Rect2(-45,1,90,15), NIGHT)
-	draw_rect(Rect2(-42,1,84,4), CREAM)
+	var hatch := (half-Flight.BAG_RADIUS)/3.0
+	draw_rect(Rect2(-hatch-3,1,hatch*2+6,15),NIGHT)
+	draw_rect(Rect2(-hatch,1,hatch*2,6),GOLD)
+	if contrast:
+		draw_rect(Rect2(-half,-1,half*2,13),NIGHT,false,2.0)
+		draw_rect(Rect2(-half,0,half*2,2),WHITE)
 	for frame in [-1,1]:
 		var edge: float = frame * (half - 10)
 		ink_disc(Vector2(edge,22),8,NIGHT,true,-1,true)
 		ink_arc(Vector2(edge,22),4.5,0,TAU,10,Color("#9db0a3"),1.6,true)
-		var is_center := (half-Flight.BAG_RADIUS)/3.0
-		line(Vector2(frame*is_center,1),Vector2(frame*is_center,12),GOLD,3)
+		line(Vector2(frame*hatch,1),Vector2(frame*hatch,12),GOLD,3)
 		ink_arc(Vector2(frame*(half-17),-5),8,PI,TAU,12,GOLD,2.5,true)
 	var rocking := sin(animation*2.9)*0.12 if motion else 0.0
 	line(Vector2(half+10,13),Vector2(half+10+rocking*44,-30),CREAM,2)
 	ink_polygon([Vector2(half+10+rocking*44,-30),Vector2(half+41+rocking*55,-22),Vector2(half+10+rocking*38,-17)],GOLD)
-	for hatch in range(8):
-		var start := -half+21+hatch*(half*2.0-42)/7.0
+	for dash in range(8):
+		var start := -half+21+dash*(half*2.0-42)/7.0
 		line(Vector2(start,55),Vector2(start+6,55),Color("#d2ac6ba1"),2)
 	draw_rect(Rect2(-16,28,32,17),Color("#a84638"))
 	draw_rect(Rect2(-10,32,20,11),CREAM,false,1.6)
@@ -220,25 +242,32 @@ func projected() -> void:
 func landing(hit: Dictionary) -> void:
 	var center := Vector2(hit["ferry"], Flight.DECK_Y)
 	var at := Vector2(hit["bag"], Flight.DECK_Y)
-	var color := GOLD if hit["points"] == 100 else (SEA_GLASS if hit["points"] == 60 else Color("#ffb393"))
+	var color := GOLD if hit["points"] == 100 else (Color("#bbe7d2") if hit["points"] == 60 else Color("#ffb393"))
+	var outline := 6.0 if contrast else 4.5
+	line(center+Vector2(0,-22),center-Vector2(0,47),NIGHT,outline)
+	ink_disc(at-Vector2(0,8),15,NIGHT,false,outline)
+	line(center-Vector2(0,47),at-Vector2(0,47),NIGHT,outline)
+	line(at-Vector2(0,42),at-Vector2(0,47),NIGHT,outline)
 	line(center + Vector2(0,-22),center+Vector2(0,-47),WHITE,2.5)
 	ink_disc(at-Vector2(0,8), 15, color, false, 2.2, true)
 	line(center-Vector2(0,47),at-Vector2(0,47),color,2)
 	line(at-Vector2(0,42),at-Vector2(0,47),color,2)
+	var progress := clampf((local_time-float(hit["at"]))/0.18,0,1) if motion else 1.0
+	var impression := at - Vector2(0,78)
+	draw_set_transform(impression,-0.24 if hit["points"] == 60 else 0.0,Vector2.ONE*(1+0.54*pow(1-progress,2)))
+	ink_disc(Vector2.ZERO,17,NIGHT)
+	ink_arc(Vector2.ZERO,15,0,TAU,20,color,2)
 	if hit["points"] > 0:
-		var progress := minf(1.0,maxf(0.0,(local_time-float(hit["at"]))/0.75)) if motion else 0.0
-		var lift := 52.0 + 28.0 * progress
-		var impression := at - Vector2(0,lift)
-		draw_set_transform(impression,0.0 if hit["points"] == 100 else -0.25)
-		ink_disc(Vector2.ZERO,16,NIGHT,true,-1,true)
-		ink_arc(Vector2.ZERO,15,0,TAU,20,color,2,true)
 		draw_rect(Rect2(-9,-6,18,12),color,false,1.3)
 		ink_path(PackedVector2Array([Vector2(-9,-6),Vector2(0,1),Vector2(9,-6)]),color,1.4,true)
-		draw_set_transform(Vector2.ZERO)
-	if motion:
-		var seed := 0.8 + fmod(animation * 3.0, 1.0)
+	else:
+		for x in [-7,0,7]:
+			ink_disc(Vector2(x,0),2,color)
+	draw_set_transform(Vector2.ZERO)
+	if progress < 1.0:
+		var seed := 0.8 + progress
 		for i in range(12):
 			var angle := PI + float(i) * PI / 11.0
 			var endpoint := at + Vector2.from_angle(angle) * (22.0 + float(i%4) * 4.0) * seed
 			var size := 2.0 + float(i%3)
-			ink_disc(endpoint, size, color, true, -1, true)
+			ink_disc(endpoint, size*(1-progress), color)

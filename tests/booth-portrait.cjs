@@ -3,15 +3,14 @@
 const assert = require("node:assert/strict");
 const { execFile, spawn } = require("node:child_process");
 const { once } = require("node:events");
-const { tmpdir } = require("node:os");
 const { promisify } = require("node:util");
 const { createHash } = require("node:crypto");
 const { mkdir, mkdtemp, readFile, realpath, rm, writeFile } = require("node:fs/promises");
 const path = require("node:path");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
-const booth = path.join(__dirname,"..","dist","gullpost-0.1.1");
-const evidence = path.join(booth,"..","evidence");
+const booth = path.join(__dirname,"..","dist","gullpost-0.2.0");
+const evidence = path.join(booth,"..","evidence-0.2.0");
 const root = "http://127.0.0.1:8765";
 const report = { cases:[],pageErrors:[],external:[] };
 const execute = promisify(execFile);
@@ -26,7 +25,7 @@ async function run() {
 	const archive = booth+"-offline.zip";
 	const zip = await readFile(archive);
 	report.releaseSha256 = createHash("sha256").update(zip).digest("hex");
-	const temporaryRoot = await realpath(tmpdir());
+	const temporaryRoot = await realpath(evidence);
 	const folder = await realpath(await mkdtemp(path.join(temporaryRoot,"gullpost-portrait-")));
 	assert.equal(path.dirname(folder),temporaryRoot);
 	assert.ok(path.basename(folder).startsWith("gullpost-portrait-"));
@@ -69,6 +68,27 @@ async function run() {
 				await control.waitFor({ state:"visible" });
 				await wait(page,() => document.documentElement.dataset.lease === "active");
 				if (kind === "mixed") {
+					const actions = page.locator("#mobile-actions");
+					const command = async (name) => actions.getByRole("button",{name,exact:true}).tap();
+					await command("Settings");
+					await command("Music on");
+					await command("Sound on");
+					await command("Music off (muted)");
+					assert.deepEqual(await page.evaluate(()=>[Gullpost.state().audio,Gullpost.state().music]),[false,true]);
+					await command("Sound off");
+					await command("Motion full");
+					await command("Standard contrast");
+					await command("Credits");
+					await wait(page,() => Gullpost.state().panel === "credits");
+					await command("Back");
+					await wait(page,() => Gullpost.state().panel === "settings");
+					await page.screenshot({path:path.join(evidence,"portrait-settings.png")});
+					await command("Back");
+					await command("How to play");
+					assert.match(await page.locator("#mobile-readout").textContent(),/100/);
+					await command("Back");
+					await wait(page,() => Gullpost.state().panel === "");
+					report.accessibility = "Master mute, independent music, motion, contrast, credits and help";
 					const box = await control.boundingBox();
 					const x = box.x + box.width/2;
 					const y = box.y + box.height/2;

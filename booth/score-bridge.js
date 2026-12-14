@@ -1,6 +1,6 @@
 (() => {
 	"use strict";
-	const VERSION = "0.1.1";
+	const VERSION = "0.2.0";
 	const COURSE = "G01";
 	const GAME = "gullpost-regatta";
 	const SCHEMA = 1;
@@ -245,7 +245,8 @@
 			const decoded = JSON.parse(payload);
 			latestState = {
 				phase: String(decoded.phase), panel: String(decoded.panel), label: String(decoded.label).slice(0, 220),
-				audio: decoded.audio === true, motion: decoded.motion === true, contrast: decoded.contrast === true
+				audio: decoded.audio === true, music: decoded.music === true,
+				motion: decoded.motion === true, contrast: decoded.contrast === true
 			};
 			document.dispatchEvent(new CustomEvent("gullpost:state", { detail: latestState }));
 		} catch {

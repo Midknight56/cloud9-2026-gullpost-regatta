@@ -1,0 +1,56 @@
+{
+  "releaseSha256": "27a1b081bae281a8b6da8b6813a9e05e29fefe275829813ecc6ec38401abdfdd",
+  "fallbackSha256": "ee68ed12dc64f648615656f100e50b25922678bf19344fa33fec2d419f9cd5f6",
+  "overlap": [
+    {
+      "stop": 1,
+      "same": 0.9576,
+      "nextClosest": 0.5088
+    },
+    {
+      "stop": 2,
+      "same": 0.9617,
+      "nextClosest": 0.5431
+    },
+    {
+      "stop": 3,
+      "same": 0.9218,
+      "nextClosest": 0.4642
+    },
+    {
+      "stop": 4,
+      "same": 0.9897,
+      "nextClosest": 0.4466
+    },
+    {
+      "stop": 5,
+      "same": 0.9901,
+      "nextClosest": 0.5506
+    },
+    {
+      "stop": 6,
+      "same": 0.9338,
+      "nextClosest": 0.4593
+    },
+    {
+      "stop": 7,
+      "same": 0.9698,
+      "nextClosest": 0.5308
+    },
+    {
+      "stop": 8,
+      "same": 0.9585,
+      "nextClosest": 0.532
+    }
+  ],
+  "fallbackHarborPixels": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

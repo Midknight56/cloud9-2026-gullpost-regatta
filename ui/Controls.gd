@@ -21,6 +21,7 @@ var animation := 0.0
 var reduce_motion := false
 var contrast := false
 var sound_enabled := true
+var music_enabled := true
 var held_sources: Dictionary = {}
 var pad := -1
 var active_run := ""
@@ -31,7 +32,9 @@ var board_note := ""
 var last_status := ""
 var last_poll := 0
 var foreground := true
-var ghost_tick := 150
+var ghost_tick := 243
+var ghost_flight: Flight
+var ghost_hit: Dictionary
 
 func _ready() -> void:
 	super()
@@ -51,6 +54,8 @@ func _ready() -> void:
 			bridge.register(web_callback)
 	_build_buttons()
 	ghost_tick = _center_tick(0)
+	ghost_flight = Course.bag(0,ghost_tick*Course.STEP)
+	ghost_hit = Course.contact(0,ghost_flight,0,1,false)
 	_changed(Regatta.Phase.ATTRACT)
 
 func _load_preferences() -> void:
@@ -58,17 +63,22 @@ func _load_preferences() -> void:
 	reduce_motion = prefs.get_value("staff", "reduced_motion", false)
 	contrast = prefs.get_value("staff", "contrast", false)
 	sound_enabled = prefs.get_value("staff", "audio", true)
+	music_enabled = prefs.get_value("staff", "music", true)
 	audio.set_enabled(sound_enabled)
+	audio.set_music(music_enabled)
 
 func _settings(action: String) -> void:
 	match action:
 		"sound": sound_enabled = not sound_enabled
+		"music": music_enabled = not music_enabled
 		"motion": reduce_motion = not reduce_motion
 		"contrast": contrast = not contrast
 	audio.set_enabled(sound_enabled)
+	audio.set_music(music_enabled)
 	prefs.set_value("staff","reduced_motion",reduce_motion)
 	prefs.set_value("staff","contrast",contrast)
 	prefs.set_value("staff","audio",sound_enabled)
+	prefs.set_value("staff","music",music_enabled)
 	prefs.save(PREFS)
 	_sync_buttons()
 	_web_update()
@@ -82,9 +92,10 @@ func _build_buttons() -> void:
 		["board", "Scoreboard", Rect2(1056,643,192,53)],
 		["pause", "Pause", Rect2(1100,643,148,53)],
 		["back", "Back", Rect2(994,522,150,55)],
-		["sound", "Sound on", Rect2(463,267,370,55)],
-		["motion", "Motion full", Rect2(463,337,370,55)],
-		["contrast", "Contrast standard", Rect2(463,407,370,55)],
+		["sound", "Sound on", Rect2(463,256,370,52)],
+		["music", "Music on", Rect2(463,319,370,52)],
+		["motion", "Motion full", Rect2(463,382,370,52)],
+		["contrast", "Contrast standard", Rect2(463,445,370,52)],
 		["credits", "Credits", Rect2(849,522,129,55)],
 		["resume", "Resume in practice", Rect2(355,407,275,57)],
 		["restart", "Fresh turn", Rect2(647,407,275,57)],
@@ -144,9 +155,10 @@ func _sync_buttons() -> void:
 		button.hide()
 	if screen == "settings":
 		buttons["sound"].text = "Sound  ·  " + ("On" if sound_enabled else "Off")
+		buttons["music"].text = "Music  ·  " + ("On" if music_enabled else "Off") + ("" if sound_enabled else "  (muted)")
 		buttons["motion"].text = "Motion  ·  " + ("Reduced" if reduce_motion else "Full")
 		buttons["contrast"].text = "Contrast  ·  " + ("High" if contrast else "Standard")
-		_show(["sound","motion","contrast","credits","back"])
+		_show(["sound","music","motion","contrast","credits","back"])
 	elif screen != "":
 		_show(["back","confirm"] if screen == "confirm" else ["back"])
 	elif clock.phase == Regatta.Phase.ATTRACT:
@@ -181,7 +193,7 @@ func _action(action: String) -> void:
 			clock.attract()
 		"back":
 			screen = "settings" if screen == "credits" else ""
-		"sound", "motion", "contrast": _settings(action)
+		"sound", "music", "motion", "contrast": _settings(action)
 		"board":
 			if bridge != null:
 				bridge.board()
@@ -225,7 +237,7 @@ func _notification(what: int) -> void:
 func _interrupt(explanation: String) -> void:
 	held_sources.clear()
 	pad = -1
-	audio.silence()
+	audio.silence(foreground)
 	clock.interrupt(Time.get_ticks_usec(),explanation)
 
 func _pad_connection(device: int, connected: bool) -> void:
@@ -367,11 +379,14 @@ func _web_event(arguments: Array) -> void:
 		"settings", "help":
 			if clock.phase == Regatta.Phase.ATTRACT or clock.phase == Regatta.Phase.RESULTS:
 				_action(str(arguments[0]))
+		"credits":
+			if screen == "settings":
+				_action("credits")
 		"pause": _action("pause")
 		"back":
 			if screen != "":
 				_action("back")
-		"sound", "motion", "contrast":
+		"sound", "music", "motion", "contrast":
 			_action(str(arguments[0]))
 
 func _changed(next: int) -> void:
@@ -382,10 +397,11 @@ func _changed(next: int) -> void:
 	match next:
 		Regatta.Phase.ATTRACT:
 			screen = ""
+			animation = 0.0
 			board_note = ""
 			active_run = ""
-			audio.silence()
-		Regatta.Phase.PAUSED: audio.silence()
+			audio.silence(true)
+		Regatta.Phase.PAUSED: audio.silence(foreground)
 		Regatta.Phase.CUE: audio.sound("bell")
 		Regatta.Phase.RESULTS:
 			audio.sound("last")
@@ -416,7 +432,8 @@ func _drop(_index: int, _tick: int) -> void:
 
 func _result(hit: Dictionary) -> void:
 	var points: int = hit["points"]
-	audio.sound("seal" if points == 100 else ("catch" if points == 60 else "miss"))
+	var impact := "seal" if points == 100 else ("catch" if points == 60 else "miss")
+	audio.sound("timeout" if hit.get("timeout",false) else impact)
 	_web_update()
 
 func _center_tick(index: int) -> int:
@@ -437,6 +454,8 @@ func _process(delta: float) -> void:
 		_poll_bridge()
 	var slot := maxi(0,clock.slot)
 	var time := clock.slot_tick * Course.STEP
+	if clock.phase == Regatta.Phase.PLAY and foreground:
+		audio.beat(slot,clock.slot_tick)
 	var held_bag := clock.flight == null and clock.outcome.is_empty()
 	var shown_bag := Vector2.ZERO
 	var outcome := clock.outcome
@@ -449,14 +468,12 @@ func _process(delta: float) -> void:
 		outcome = {}
 		is_still = false
 		held_bag = true
-		if clock.phase == Regatta.Phase.ATTRACT and time > ghost_tick * Course.STEP:
-			var demo := Course.bag(0,ghost_tick*Course.STEP)
-			var hit := Course.contact(0,demo,0,1,false)
+		if clock.phase == Regatta.Phase.ATTRACT and time >= ghost_flight.release_time:
 			held_bag = false
-			if time < float(hit["at"]):
-				shown_bag = demo.point(time-demo.release_time)
-			elif time < float(hit["at"]) + 0.75:
-				outcome = hit
+			if time < float(ghost_hit["at"]):
+				shown_bag = ghost_flight.point(time-ghost_flight.release_time)
+			elif time < float(ghost_hit["at"]) + 0.75:
+				outcome = ghost_hit
 				is_still = true
 			else:
 				held_bag = true
@@ -471,9 +488,13 @@ func _process(delta: float) -> void:
 	stage.still = is_still
 	stage.practice = clock.practice and clock.phase == Regatta.Phase.PLAY
 	stage.ghost = clock.phase == Regatta.Phase.ATTRACT
+	var released := ghost_tick if stage.ghost else clock.release_tick
+	var since := time-released*Course.STEP
+	stage.wing_fold = sin(PI*since/0.16) if stage.motion and released >= 0 and since >= 0 and since < 0.16 else 0.0
 	stage.paint()
 	postcard.visible = clock.phase == Regatta.Phase.RESULTS and screen == ""
 	if postcard.visible:
+		postcard.reduced = reduce_motion
 		postcard.ranking = ranking
 		postcard.time_left = (Regatta.PLAY_END + Regatta.OUTRO_TICKS - clock.tick) * Course.STEP
 		postcard.queue_redraw()
@@ -507,7 +528,7 @@ func _web_update() -> void:
 		message = "%d of 800 points. %d centered, %d caught. %s" % [stats["points"],stats["centered"],stats["caught"],ranking]
 	elif clock.phase == Regatta.Phase.PAUSED:
 		message = clock.reason + " Resume in practice or start a fresh turn."
-	var payload := JSON.stringify({"phase":phase_name,"panel":screen,"label":message,"audio":sound_enabled,"motion":reduce_motion,"contrast":contrast})
+	var payload := JSON.stringify({"phase":phase_name,"panel":screen,"label":message,"audio":sound_enabled,"music":music_enabled,"motion":reduce_motion,"contrast":contrast})
 	if last_status != payload:
 		last_status = payload
 		bridge.update(payload)
@@ -549,6 +570,7 @@ func _draw() -> void:
 		_draw_panel()
 
 func _draw_title() -> void:
+	postmark(animation if stage.motion else 0.0,stage.wing_fold,stage.local_time-float(ghost_hit["at"]),stage.motion)
 	surface(Rect2(36,77,388,342),Color("#162f44f5"),Color("#e3be7a"),18)
 	rule(Vector2(59,129),Vector2(399,129),Color("#e3be7a"),1)
 	label("COASTAL MAIL SERVICE",61,114,GOLD)
@@ -580,13 +602,14 @@ func _draw_run() -> void:
 	say("%d centered  ·  %d caught" % [stats["centered"],stats["caught"]],989,207,17,PAPER)
 	surface(Rect2(979,250,254,35),INK,Color.TRANSPARENT,6)
 	var wind: float = Course.STOPS[index].z
-	centered(_breeze(wind),1106,274,16,PAPER,true)
+	centered(_breeze(wind),1106 if wind == 0 else 1132,274,16,PAPER,true)
 	if wind != 0.0:
-		var start := Vector2(1106 - signf(wind) * 42,318)
-		var tip := Vector2(1106 + signf(wind) * (36 + absf(wind)*0.21),318)
-		rule(start,tip,INK,4)
-		rule(tip,tip+Vector2(-signf(wind)*12,-8),INK,4)
-		rule(tip,tip+Vector2(-signf(wind)*12,8),INK,4)
+		# Keep the direction cue above the live windsock in every breeze.
+		var vector := Vector2(signf(wind)*(10+absf(wind)*0.12),0)
+		var tip := Vector2(1016,267)+vector
+		rule(tip-vector*2,tip,GOLD,3)
+		rule(tip,tip+Vector2(-signf(wind)*8,-6),GOLD,3)
+		rule(tip,tip+Vector2(-signf(wind)*8,6),GOLD,3)
 	var hit := clock.outcome
 	var body := "Rope swing + moving deck" if hit.is_empty() else ""
 	var grade := TEAL
@@ -601,6 +624,8 @@ func _draw_run() -> void:
 		body = "Momentum carries the bag"
 	surface(Rect2(36,300,300,121),INK,Color("#c9aa76"))
 	say(_delivery_text(),53,348,25,grade,true)
+	if not hit.is_empty():
+		centered("+%d" % hit["points"] if hit["points"] > 0 else "0",290,348,20,grade,true)
 	say(body,53,384,19,PAPER)
 	if hit.is_empty() and clock.flight == null:
 		var fraction := maxf(0,1.0-clock.slot_tick/420.0)
@@ -614,7 +639,9 @@ func _draw_run() -> void:
 		var tone := TEAL if points == 60 else (GOLD if points == 100 else (RED if scored else LIGHT))
 		surface(Rect2(x,646,43,43),INK,tone,5)
 		if points > 0:
-			envelope(Vector2(x+22,667),19,tone)
+			draw_set_transform(Vector2(x+22,667),-0.24 if points == 60 else 0.0)
+			envelope(Vector2.ZERO,19,tone)
+			draw_set_transform(Vector2.ZERO)
 		elif scored:
 			for offset in [-6,0,6]:
 				ink_disc(Vector2(x+22+offset,667),1.8,tone)
@@ -631,9 +658,10 @@ func _draw_panel() -> void:
 		label("GULLPOST REGATTA",154,174,GOLD)
 		say("Settings",151,232,51,PAPER,true)
 		say("These choices stay on this kiosk.",864,222,17,TEAL)
-		say("Bell, stamps and harbor surf",153,302,20,PAPER)
-		say("Decorative motion",153,372,20,PAPER)
-		say("Bright deck markings",153,442,20,PAPER)
+		say("All sound",153,289,20,PAPER)
+		say("Plucked tune and reeds",153,352,20,PAPER)
+		say("Decorative motion",153,415,20,PAPER)
+		say("Bright deck markings",153,478,20,PAPER)
 		say("Every sound has a visual cue.",153,557,18,TEAL)
 	elif screen == "help":
 		surface(Rect2(115,123,1050,487),INK,GOLD)
@@ -651,7 +679,7 @@ func _draw_panel() -> void:
 		say("Harbor illustration, route and sound are original to Gullpost.",157,303,23,PAPER)
 		say("Built with Godot and GDScript.",157,347,23,PAPER)
 		say("Godot and the bundled type notices ship with the game.",157,391,23,PAPER)
-		say("Version 0.1.1  /  Course " + Course.ID,157,468,20,GOLD,true)
+		say("Version 0.2.0  /  Course " + Course.ID,157,468,20,GOLD,true)
 	elif screen == "confirm":
 		surface(Rect2(322,235,636,297),INK,GOLD)
 		centered("End this crossing?",640,312,35,PAPER,true)

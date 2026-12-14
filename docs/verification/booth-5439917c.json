@@ -1,0 +1,132 @@
+{
+  "turns": [
+    {
+      "started": 7115.3495,
+      "durationMs": 42050,
+      "computed": 520,
+      "outcomes": [
+        "Breakwater. Still air. Hatch sealed. 4.2 units right of the hatch.",
+        "Old Lantern. Still air. Deck catch. 59.0 units right of the hatch.",
+        "Sunward Shoal. Light eastward. Hatch sealed. 0.5 units left of the hatch.",
+        "East Lock. Light westward. Overboard. 254.7 units left of the hatch.",
+        "Salt Wharf. Steady eastward. Overboard. 212.3 units left of the hatch.",
+        "Tern Channel. Steady westward. Deck catch. 60.3 units left of the hatch.",
+        "Signal Point. Strong westward. Hatch sealed. 7.2 units left of the hatch.",
+        "Outer Light. Strong eastward. Hatch sealed. 0.3 units left of the hatch."
+      ],
+      "boardDelayMs": 61,
+      "outcome": "520 of 800 points. 4 centered, 6 caught. Daily rank #1 · Daily best"
+    },
+    {
+      "started": 53935.4561,
+      "durationMs": 42023,
+      "computed": 520,
+      "outcomes": [
+        "Breakwater. Still air. Hatch sealed. 4.2 units right of the hatch.",
+        "Old Lantern. Still air. Deck catch. 59.1 units right of the hatch.",
+        "Sunward Shoal. Light eastward. Hatch sealed. 1.2 units left of the hatch.",
+        "East Lock. Light westward. Overboard. 254.7 units left of the hatch.",
+        "Salt Wharf. Steady eastward. Overboard. 212.3 units left of the hatch.",
+        "Tern Channel. Steady westward. Deck catch. 66.4 units left of the hatch.",
+        "Signal Point. Strong westward. Hatch sealed. 3.3 units left of the hatch.",
+        "Outer Light. Strong eastward. Hatch sealed. 3.8 units right of the hatch."
+      ],
+      "boardDelayMs": 192,
+      "outcome": "520 of 800 points. 4 centered, 6 caught. Daily rank #1 · Daily best"
+    }
+  ],
+  "pageErrors": [],
+  "external": [],
+  "consoleErrors": [],
+  "resetTimes": [
+    7737
+  ],
+  "postCollectionCheckpoints": [
+    {
+      "turn": 0,
+      "documents": 1,
+      "nodes": 111,
+      "jsListeners": 90,
+      "usedHeapBytes": 9880116,
+      "backingStorageBytes": 510404
+    },
+    {
+      "turn": 1,
+      "documents": 1,
+      "nodes": 114,
+      "jsListeners": 89,
+      "usedHeapBytes": 10163052,
+      "backingStorageBytes": 6028861
+    },
+    {
+      "turn": 2,
+      "documents": 1,
+      "nodes": 114,
+      "jsListeners": 91,
+      "usedHeapBytes": 10244056,
+      "backingStorageBytes": 6028881
+    },
+    {
+      "turn": "auto reset",
+      "documents": 1,
+      "nodes": 114,
+      "jsListeners": 89,
+      "usedHeapBytes": 10242888,
+      "backingStorageBytes": 6028861
+    }
+  ],
+  "served": [
+    {
+      "file": "index.wasm",
+      "status": 200,
+      "type": "application/wasm"
+    },
+    {
+      "file": "index.pck",
+      "status": 200,
+      "type": "application/octet-stream"
+    },
+    {
+      "file": "index.js",
+      "status": 200,
+      "type": "text/javascript"
+    },
+    {
+      "file": "postmark.svg",
+      "status": 200,
+      "type": "image/svg+xml"
+    },
+    {
+      "file": "booth-guide.html",
+      "status": 200,
+      "type": "text/html"
+    },
+    {
+      "file": "board.html",
+      "status": 200,
+      "type": "text/html"
+    },
+    {
+      "file": "GODOT-NOTICES.txt",
+      "status": 200,
+      "type": "text/plain"
+    },
+    {
+      "file": "site.css",
+      "status": 200,
+      "type": "text/css"
+    }
+  ],
+  "extracted": true,
+  "browser": "158.0.8127.108",
+  "releaseSha256": "5439917c362a4c446bb8f68694d5e670c8687f608612b3eee1d844ab54469d85",
+  "manualHandoffAtMs": 46820,
+  "autoResetFromLastStartMs": 50023,
+  "hardware": "AMD Ryzen 9 9950X 16-Core Processor            ",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "frameCount": 12708,
+  "frameIntervalP95": 7.19999999999709,
+  "framesUnder20msPercent": 99.9606547056972,
+  "feedbackCount": 16,
+  "feedbackP95": 16.700000002980232
+}

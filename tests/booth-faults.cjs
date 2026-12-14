@@ -2,17 +2,29 @@
 
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
-const { mkdir, writeFile } = require("node:fs/promises");
+const { mkdir, readFile, writeFile } = require("node:fs/promises");
+const { createHash } = require("node:crypto");
 const path = require("node:path");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
-const booth = path.join(__dirname,"..","dist","gullpost-0.1.1");
-const evidence = path.join(booth,"..","evidence");
+const booth = path.join(__dirname,"..","dist","gullpost-0.2.0");
+const evidence = path.join(booth,"..","evidence-0.2.0");
 const origin = "http://127.0.0.1:8765";
-const report = { passed: [], errors: [] };
+const report = { passed: [], errors: [], external: [] };
+
+async function offline(browser,options) {
+	const profile = await browser.newContext({serviceWorkers:"block",...options});
+	await profile.route("**/*",route=>{
+		if (route.request().url().startsWith(origin+"/")) return route.continue();
+		report.external.push(route.request().url());
+		return route.abort("internetdisconnected");
+	});
+	return profile;
+}
 
 async function main() {
 	await mkdir(evidence,{ recursive: true });
+	report.releaseSha256 = createHash("sha256").update(await readFile(booth+"-offline.zip")).digest("hex");
 	const server = spawn("python",[path.join(booth,"serve.py")],{ windowsHide:true, stdio:["ignore","pipe","pipe"] });
 	let browser;
 	try {
@@ -24,7 +36,7 @@ async function main() {
 		});
 		browser = await chromium.launch({ channel:process.env.GULLPOST_CHANNEL || "chrome",args:["--enable-unsafe-swiftshader"] });
 		report.browser = browser.version();
-		const context = await browser.newContext({ serviceWorkers:"block",viewport:{ width:1280,height:775 } });
+		const context = await offline(browser,{viewport:{width:1280,height:775}});
 		await context.addInitScript(() => {
 			Object.defineProperty(window,"BroadcastChannel",{ value:undefined,configurable:true });
 			window.unhandledBoothPromises = [];
@@ -130,8 +142,33 @@ async function main() {
 		await board.getByRole("button",{ name:"Clear scores" }).click();
 		await board.waitForFunction(() => document.querySelectorAll("tbody tr").length === 0);
 		report.passed.push("Reset requires confirmation");
+		const stale = await game.evaluate(() => JSON.parse(Gullpost.start(false)));
+		await game.clock.setFixedTime(new Date(await game.evaluate(() => Date.now())+42000));
+		// Simulate an abandoned seat taken by another kiosk before finish.
+		const transfer = await game.evaluate(async (id) => {
+			await new Promise((resolve,reject) => {
+				const open = indexedDB.open("gullpost-regatta-scores");
+				open.onerror = () => reject(open.error);
+				open.onsuccess = () => {
+					const db = open.result;
+					const tx = db.transaction("state","readwrite");
+					tx.objectStore("state").put({token:"replacement",until:Date.now()+5500},"booth");
+					tx.oncomplete = () => {db.close();resolve();};
+					tx.onabort = () => {db.close();reject(tx.error);};
+				};
+			});
+			await Gullpost.finish(id,800,8,8,8);
+			return {label:Gullpost.result(id),rows:await GullpostBoard.readBoard()};
+		},stale.run);
+		assert.match(transfer.label,/Temporary score/);
+		assert.equal(transfer.rows.length,0);
+		await game.waitForFunction(()=>document.documentElement.dataset.lease === "spectator",null,{timeout:3500});
+		assert.equal(await game.evaluate(()=>JSON.parse(Gullpost.start(false)).spectator),true);
+		await game.clock.setFixedTime(new Date(await game.evaluate(()=>Date.now())+5501));
+		await game.waitForFunction(()=>document.documentElement.dataset.lease === "active",null,{timeout:3500});
+		report.passed.push("A stale finish cannot write after seat transfer and an abandoned seat recovers");
 
-		const blocked = await browser.newContext({ serviceWorkers:"block" });
+		const blocked = await offline(browser);
 		await blocked.addInitScript(() => {
 			// WebStorm flagged initialization and timer callbacks that launch async storage reads.
 			// Throw at database open to exercise those entry points and watch for unhandled rejection.
@@ -158,7 +195,7 @@ async function main() {
 		report.passed.push("Blocked storage keeps game playable and board polling shows recovery without unhandled rejections");
 		await blocked.close();
 
-		const channelFailure = await browser.newContext({ serviceWorkers:"block",viewport:{width:1280,height:720} });
+		const channelFailure = await offline(browser,{viewport:{width:1280,height:720}});
 		await channelFailure.addInitScript(() => {
 			const RealChannel = window.BroadcastChannel;
 			window.BroadcastChannel = class extends RealChannel {
@@ -189,6 +226,27 @@ async function main() {
 		assert.equal(await roster.locator("#status").textContent(),"1 completed mail run today");
 		report.passed.push("Closed BroadcastChannel preserves truthful saved rank, polling update and singular count");
 
+		const equal = await sender.evaluate(() => JSON.parse(Gullpost.start(false)));
+		await sender.clock.setFixedTime(new Date(2026,10,20,12,1,24));
+		await sender.waitForTimeout(1350);
+		const tie = await sender.evaluate(async (id) => {
+			await Gullpost.finish(id,800,8,8,8);
+			return (await GullpostBoard.readBoard()).map(row=>[row.rank,row.id]);
+		},equal.run);
+		assert.deepEqual(tie,[[1,wrote.run],[1,equal.run]]);
+		await roster.waitForFunction(() => document.querySelectorAll("tbody tr").length === 2);
+		await roster.screenshot({path:path.join(evidence,"12-tied-layout-fixture.png")});
+		report.passed.push("Equal results share rank one in completion order");
+		const late = await channelFailure.newPage();
+		let missing = 0;
+		await late.route("**/postmark.svg",route=>{ missing++; return route.abort("failed"); });
+		await late.goto(origin+"/board.html");
+		await late.waitForFunction(()=>document.querySelectorAll("tbody tr").length === 2);
+		assert.ok(missing>0);
+		assert.deepEqual(await late.locator("tbody tr td:first-child").allTextContents(),["1","1"]);
+		await late.close();
+		report.passed.push("A second display joins late without the static seal");
+
 		await roster.evaluate(() => new Promise((resolve,reject) => {
 			const open = indexedDB.open("gullpost-regatta-scores");
 			open.onerror = () => reject(open.error);
@@ -197,7 +255,7 @@ async function main() {
 				const tx = db.transaction("runs","readwrite");
 				const store = tx.objectStore("runs");
 				const day = GullpostBoard.localDay();
-				const scores = [[700,7,7],[660,6,7],[600,6,6],[560,5,6],[500,5,5],[460,4,5],[400,4,4],[360,3,4],[300,3,3]];
+				const scores = [[700,7,7],[660,6,7],[600,6,6],[560,5,6],[500,5,5],[460,4,5],[400,4,4],[360,3,4]];
 				for (const [index,[points,centered,caught]] of scores.entries()) {
 					store.add({ game:"gullpost-regatta",version:GullpostBoard.VERSION,
 						course:GullpostBoard.COURSE,day,id:"fixture/"+index,alias:"Sandpiper "+(101+index),
@@ -217,6 +275,13 @@ async function main() {
 		)),"Caught column fits at 320 px");
 		await roster.screenshot({path:path.join(evidence,"13-narrow-board-layout-fixture.png")});
 		report.passed.push("All ten ranks fit a 720p display and Caught fits at 320 px");
+		await roster.clock.setFixedTime(new Date(2026,11,3,12,0,0));
+		await roster.evaluate(()=>GullpostBoard.expire());
+		assert.equal(await roster.evaluate(async()=>(await GullpostBoard.readBoard("2026-11-20")).length),10);
+		await roster.clock.setFixedTime(new Date(2026,11,4,12,0,0));
+		await roster.evaluate(()=>GullpostBoard.expire());
+		assert.equal(await roster.evaluate(async()=>(await GullpostBoard.readBoard("2026-11-20")).length),0);
+		report.passed.push("Retention keeps day 13 and removes day 14");
 
 		await roster.evaluate(() => new Promise((resolve,reject) => {
 			const deletion = indexedDB.deleteDatabase("gullpost-regatta-scores");
@@ -228,6 +293,33 @@ async function main() {
 		assert.deepEqual(await roster.evaluate(() => GullpostBoard.readBoard()),[]);
 		report.passed.push("Board reopens after the disposable database connection is closed");
 		await channelFailure.close();
+		const unsupported = await offline(browser);
+		await unsupported.addInitScript(() => {
+			if (!sessionStorage.retry) {
+				const get = HTMLCanvasElement.prototype.getContext;
+				HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+					if (type.includes("webgl")) return null;
+					return get.call(this,type,...args);
+				};
+				sessionStorage.retry = "1";
+			}
+			Object.defineProperty(window,"AudioContext",{value:undefined,configurable:true});
+			Object.defineProperty(window,"webkitAudioContext",{value:undefined,configurable:true});
+		});
+		const retry = await unsupported.newPage();
+		retry.on("pageerror",error=>report.errors.push(error.message));
+		await retry.goto(origin+"/");
+		await retry.locator("#recovery").waitFor({state:"visible",timeout:5000});
+		await retry.getByRole("link",{name:"Retry"}).click();
+		await retry.waitForFunction(()=>document.documentElement.dataset.lease === "active",null,{timeout:15000});
+		await retry.locator("#canvas").focus();
+		await retry.keyboard.press("Space");
+		await retry.waitForFunction(()=>Gullpost.state().phase === "play",null,{timeout:4000});
+		await retry.keyboard.press("Space");
+		await retry.waitForFunction(()=>/sealed|catch|Overboard/.test(Gullpost.state().label),null,{timeout:1600});
+		report.passed.push("Unsupported WebGL shows Retry and a recovered browser can play without AudioContext");
+		await unsupported.close();
+		assert.deepEqual(report.external,[]);
 		assert.deepEqual(report.errors,[]);
 	} finally {
 		await writeFile(path.join(evidence,"booth-faults.json"),JSON.stringify(report,null,2)+"\n");

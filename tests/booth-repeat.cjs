@@ -7,8 +7,8 @@ const { mkdir, readFile, writeFile } = require("node:fs/promises");
 const path = require("node:path");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
-const booth = path.join(__dirname, "..", "dist", "gullpost-0.1.1");
-const evidence = path.join(booth, "..", "evidence");
+const booth = path.join(__dirname, "..", "dist", "gullpost-0.2.0");
+const evidence = path.join(booth, "..", "evidence-0.2.0");
 const origin = "http://127.0.0.1:8765";
 const target = Number(process.env.GULLPOST_TURNS || 100);
 const report = { turns: [], blockedRemote: [], errors: [], checkpoints: [] };
@@ -54,6 +54,9 @@ async function run() {
 		await game.bringToFront();
 		await game.locator("#canvas").waitFor({ state: "visible", timeout: 25000 });
 		await game.waitForFunction(() => document.documentElement.dataset.lease === "active");
+		await game.evaluate(() => { if (Gullpost.state().audio) Gullpost.receive("sound"); });
+		assert.equal(await game.evaluate(() => Gullpost.state().audio),false);
+		report.muted = true;
 		const ahead = new Date(await game.evaluate(() => Date.now()) + 500);
 		await game.clock.pauseAt(ahead);
 		const cdp = await context.newCDPSession(game);

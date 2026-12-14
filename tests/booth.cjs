@@ -2,22 +2,45 @@
 
 const assert = require("node:assert/strict");
 const { createHash } = require("node:crypto");
-const { spawn } = require("node:child_process");
+const { spawn, execFileSync } = require("node:child_process");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { performance } = require("node:perf_hooks");
 const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
-const repo = path.join(__dirname, "..");
-const evidence = path.join(repo, "dist", "evidence");
-const booth = path.join(repo, "dist", "gullpost-0.1.1");
+const fallback = process.env.GULLPOST_NO_ATLAS === "1";
+const repo = path.join(__dirname, "..", fallback ? "dist/fallback-0.2.0" : "");
+const instrumented = process.env.GULLPOST_PROBES === "1";
+const evidence = path.join(repo, "dist", "evidence-0.2.0", instrumented ? "output" : "");
+const booth = path.join(repo, "dist", "extract-0.2.0");
+const zip = path.join(repo,"dist","gullpost-0.2.0-offline.zip");
 const root = "http://127.0.0.1:8765";
 const turns = Number(process.env.GULLPOST_TURNS || 2);
 const quick = process.env.GULLPOST_QUICK === "1";
 const picturesOnly = process.env.GULLPOST_PICTURES === "1";
 
+// Measure the actual composited HUD. Timestamp receipt before PNG decoding.
+// There is no dependency on the game's phase event to decide when a pixel changed.
+async function countdown(page,session) {
+	const requested = performance.now();
+	const shot = await session.send("Page.captureScreenshot",{
+		format:"png", fromSurface:true, clip:{x:56,y:395,width:16,height:12,scale:1}
+	});
+	const received = performance.now();
+	const rgba = await page.evaluate(async data => {
+		const bytes = Uint8Array.from(atob(data), c=>c.charCodeAt(0));
+		const bitmap = await createImageBitmap(new Blob([bytes],{type:"image/png"}));
+		const sample = new OffscreenCanvas(bitmap.width,bitmap.height).getContext("2d");
+		sample.drawImage(bitmap,0,0);
+		bitmap.close();
+		return [...sample.getImageData(4,6,1,1).data];
+	},shot.data);
+	return {requested,received,rgba,png:shot.data};
+}
+
 async function main() {
+	execFileSync("python",["-B",path.join(repo,"tests","package_check.py"),"--extract"],{windowsHide:true});
 	await fs.mkdir(evidence, { recursive: true });
 	const server = spawn("python", [path.join(booth, "serve.py")], { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
 	let browser;
@@ -29,11 +52,20 @@ async function main() {
 			server.stdout.once("data", resolve);
 			server.stderr.once("data", (data) => reject(Error(String(data))));
 		});
-		const response = await fetch(root + "/index.wasm", { method: "HEAD" });
-		assert.equal(response.headers.get("content-type"), "application/wasm");
+		for (const [file,type] of Object.entries({
+			"index.wasm":"application/wasm","index.pck":"application/octet-stream","index.js":"text/javascript",
+			"postmark.svg":"image/svg+xml","booth-guide.html":"text/html","board.html":"text/html",
+			"GODOT-NOTICES.txt":"text/plain","site.css":"text/css"
+		})) {
+			const response = await fetch(root + "/" + file, { method: "HEAD" });
+			assert.equal(response.status,200);
+			assert.equal(response.headers.get("content-type").split(";")[0],type);
+			(report.served ||= []).push({file,status:response.status,type});
+		}
+		report.extracted = true;
 		browser = await chromium.launch({ channel: process.env.GULLPOST_CHANNEL || "chrome", args: ["--enable-unsafe-swiftshader"] });
 		report.browser = browser.version();
-		report.releaseSha256 = createHash("sha256").update(await fs.readFile(booth+"-offline.zip")).digest("hex");
+		report.releaseSha256 = createHash("sha256").update(await fs.readFile(zip)).digest("hex");
 		const context = await browser.newContext({ viewport: { width: 1280, height: 775 }, serviceWorkers: "block" });
 		await context.route("**/*", (route) => {
 			if (route.request().url().startsWith(root + "/")) return route.continue();
@@ -41,6 +73,7 @@ async function main() {
 			return route.abort("internetdisconnected");
 		});
 		const game = await context.newPage();
+		if (instrumented) await game.addInitScript(require("./output-probes.cjs"));
 		await game.addInitScript(() => {
 			let phase = "";
 			let lastFrame = 0;
@@ -84,19 +117,25 @@ async function main() {
 			});
 		}
 		await board.goto(root + "/board.html");
+		await board.waitForFunction(() => document.querySelector("#status").textContent === "No completed mail runs today.");
 		await game.goto(root + "/");
 		await game.bringToFront();
 		await game.locator("#canvas").waitFor({ state: "visible", timeout: 25000 });
 		await game.waitForFunction(() => document.documentElement.dataset.lease === "active", { timeout: 8000 });
 		await game.screenshot({ path: path.join(evidence, "01-attract.png") });
+		await game.mouse.click(812,670);
+		await game.waitForFunction(() => Gullpost.state().panel === "help");
+		await game.screenshot({ path:path.join(evidence,"01-help.png") });
+		await game.keyboard.press("Escape");
+		await game.waitForFunction(() => Gullpost.state().panel === "");
 		await game.mouse.click(1153,672);
 		await game.waitForFunction(() => document.activeElement.id === "board-link",null,{timeout:1500});
 		await game.screenshot({ path: path.join(evidence, "10-scoreboard-link.png") });
 		await game.locator("#canvas").focus();
 		await game.mouse.click(960, 671);
-		await game.waitForFunction(() => Gullpost.state().panel === "settings", { timeout: 3500 });
+		await game.waitForFunction(() => Gullpost.state().panel === "settings", null, { timeout: 3500 });
 		await game.screenshot({ path: path.join(evidence, "02-settings.png") });
-		for (const [y, option] of [[294,"audio"],[365,"motion"],[436,"contrast"]]) {
+		for (const [y, option] of [[282,"audio"],[345,"music"],[408,"motion"],[471,"contrast"]]) {
 			const before = await game.evaluate((name) => Gullpost.state()[name],option);
 			await game.mouse.click(640,y);
 			await game.waitForFunction(({name,value}) => Gullpost.state()[name] !== value,{name:option,value:before},{timeout:1000});
@@ -106,14 +145,19 @@ async function main() {
 		await game.keyboard.press("Escape");
 		await game.waitForFunction(() => Gullpost.state().panel === "");
 		const cdp = await context.newCDPSession(game);
+		const pixels = [];
 		async function memoryCheckpoint(turn) {
 			await cdp.send("HeapProfiler.collectGarbage");
 			const dom = await cdp.send("Memory.getDOMCounters");
 			const heap = await cdp.send("Runtime.getHeapUsage");
-			report.postCollectionCheckpoints.push({ turn, documents:dom.documents, nodes:dom.nodes,
+			report.postCollectionCheckpoints.push({ turn, documents:dom.documents, nodes:dom.nodes, jsListeners:dom.jsEventListeners,
 				usedHeapBytes:heap.usedSize, backingStorageBytes:heap.backingStorageSize });
 		}
 		await memoryCheckpoint(0);
+		if (instrumented) {
+			await delay(2700);
+			await game.screenshot({path:path.join(evidence,"01-ghost-stamp.png")});
+		}
 		if (picturesOnly) {
 			report.pictureOnly = true;
 			return;
@@ -121,15 +165,41 @@ async function main() {
 		const stopNames = ["Breakwater","Old Lantern","Sunward Shoal","East Lock","Salt Wharf","Tern Channel","Signal Point","Outer Light"];
 		for (let index = 0; index < turns; index += 1) {
 			const started = performance.now();
+			if (index === 1) report.manualHandoffAtMs = Math.round(started-report.turns[0].started);
 			await game.keyboard.press("Space");
 			await game.waitForFunction(() => Gullpost.state().phase === "cue", null, { timeout: 3500 });
+			if (!index) await game.screenshot({ path:path.join(evidence,"02-ready.png") });
+			let computed = 0;
+			const outcomes = [];
 			for (const [stop, name] of stopNames.entries()) {
 				await game.waitForFunction((name) => Gullpost.state().label.startsWith(name), name, { timeout: 6500 });
-				await delay([525, 1650, 500, 950, 630, 250, 2950, 1950][stop]);
+				const stopAt = performance.now();
+				if (instrumented) await delay(100);
+				const before = instrumented ? await countdown(game,cdp) : undefined;
+				await delay([2000,750,2460,950,635,3100,2190,2210][stop]-(performance.now()-stopAt));
+				const pressed = performance.now();
 				await game.keyboard.press("Space");
+				if (instrumented) {
+					const captures = [];
+					let after;
+					do {
+						after = await countdown(game,cdp);
+						captures.push(after);
+					} while (after.rgba[0] > 100 && performance.now()-pressed < 380);
+					const elapsed = after.received-pressed;
+					const interval = after.received-(captures.at(-2)?.received || pressed);
+					pixels.push({pressed,elapsed,interval,before,captures});
+					await fs.writeFile(path.join(evidence,"pixels.json"),JSON.stringify(pixels));
+					assert.ok(before.rgba[0]>190 && before.rgba[1]>135 && before.rgba[2]<160,JSON.stringify(before.rgba));
+					assert.ok(after.rgba[0]>=10 && after.rgba[0]<50 && after.rgba[2]>48,JSON.stringify(after.rgba));
+				}
 				await game.waitForFunction(() => !Gullpost.state().label.endsWith("Tap to drop"), null, { timeout: 1000 });
 				await game.waitForFunction(() => /sealed|catch|Overboard/.test(Gullpost.state().label), null, { timeout: 1600 });
-				if (index === 0 && [0,3,7].includes(stop)) {
+				const outcome = await game.evaluate(() => Gullpost.state().label);
+				computed += outcome.includes("Hatch sealed") ? 100 : outcome.includes("Deck catch") ? 60 : 0;
+				outcomes.push(outcome);
+				if (index === 0) {
+					await delay(210);
 					await game.screenshot({ path: path.join(evidence, "03-stop-" + (stop + 1) + ".png") });
 				}
 				if (index === 0 && stop === 3) {
@@ -147,9 +217,16 @@ async function main() {
 			const boardAt = performance.now();
 			const count = await board.locator("#status").textContent();
 			assert.equal(count, index === 0 ? "1 completed mail run today" : (index + 1) + " completed mail runs today");
-			report.turns.push({ started, durationMs: Math.round(resultsAt - started),
+			const latest = await board.evaluate(async () => (await GullpostBoard.readBoard()).sort((a,b) => b.finished-a.finished)[0]);
+			assert.equal(latest.points,computed);
+			assert.equal(await game.evaluate(() => Number(Gullpost.state().label.split(" ")[0])),computed);
+			report.turns.push({ started, durationMs: Math.round(resultsAt - started),computed,outcomes,
 				boardDelayMs: Math.round(boardAt - resultsAt), outcome: await game.locator("#game-status").textContent() });
-			if (index === 0) await game.screenshot({ path: path.join(evidence, "04-postcard.png") });
+			if (index === 0) {
+				await delay(300);
+				await game.screenshot({ path: path.join(evidence, "04-postcard.png") });
+				if (turns > 1) await delay(4250);
+			}
 			await memoryCheckpoint(index+1);
 		}
 		if (!quick) {
@@ -158,6 +235,7 @@ async function main() {
 			const returnedAt = performance.now();
 			report.resetTimes.push(Math.round(returnedAt - resetStarted));
 			report.autoResetFromLastStartMs = Math.round(returnedAt - report.turns.at(-1).started);
+			await memoryCheckpoint("auto reset");
 			await board.reload();
 			await board.waitForFunction((turns) => document.querySelectorAll("tbody tr").length === Math.min(turns, 10), turns);
 			await board.screenshot({ path: path.join(evidence, "05-board.png") });
@@ -175,6 +253,7 @@ async function main() {
 			await game.evaluate(() => window.dispatchEvent(new Event("blur")));
 			await game.waitForFunction(() => Gullpost.state().phase === "paused");
 			await game.screenshot({ path: path.join(evidence, "08-paused.png") });
+			if (instrumented) await delay(740);
 			await game.evaluate(() => window.dispatchEvent(new Event("focus")));
 			await game.getByRole("button",{ name:"Resume practice" }).click();
 			await game.waitForFunction(() => Gullpost.state().phase === "play",null,{ timeout:4000 });
@@ -184,6 +263,15 @@ async function main() {
 			await game.waitForFunction(() => Gullpost.state().label.includes("Too late"),null,{ timeout:10000 });
 			await game.setViewportSize({ width:1280,height:775 });
 			await game.screenshot({ path: path.join(evidence, "11-timeout.png") });
+			if (instrumented) {
+				// Exercise the same preference callbacks mid-practice. Results above
+				// are a separate, untouched two-visitor session.
+				await delay(480);
+				await game.evaluate(()=>Gullpost.receive("music"));
+				await delay(2300);
+				await game.evaluate(()=>Gullpost.receive("sound"));
+				await delay(1600);
+			}
 		}
 		const metrics = await game.evaluate(() => window.gullpostMetrics());
 		const percentile = (samples, fraction) => {
@@ -197,6 +285,49 @@ async function main() {
 		report.framesUnder20msPercent = 100 * metrics.intervals.filter((interval) => interval <= 20).length / metrics.intervals.length;
 		report.feedbackCount = metrics.feedback.length;
 		report.feedbackP95 = percentile(metrics.feedback,0.95);
+		if (instrumented) {
+			const data = await game.evaluate(() => window.outputMetrics());
+			await fs.writeFile(path.join(evidence,"samples.json"),JSON.stringify(data));
+			const parts = [];
+			for(let n=0;n<data.blocks;n+=100) {
+				parts.push(Buffer.from(await game.evaluate(([start,end]) => window.waveBlock(start,end),[n,Math.min(n+100,data.blocks)]),"base64"));
+			}
+			const pcm = Buffer.concat(parts);
+			const header = Buffer.alloc(44);
+			header.write("RIFF"); header.writeUInt32LE(36+pcm.length,4); header.write("WAVEfmt ",8);
+			header.writeUInt32LE(16,16); header.writeUInt16LE(1,20); header.writeUInt16LE(1,22);
+			header.writeUInt32LE(data.audio.rate,24); header.writeUInt32LE(data.audio.rate*2,28);
+			header.writeUInt16LE(2,32); header.writeUInt16LE(16,34); header.write("data",36);
+			header.writeUInt32LE(pcm.length,40);
+			await fs.writeFile(path.join(evidence,"game.wav"),Buffer.concat([header,pcm]));
+			report.audio = {peak:data.audio.peak,clipping:data.audio.clipping,frames:data.audio.frames,
+				rate:data.audio.rate,voices:data.voices};
+			assert.equal(data.audio.frames*2,pcm.length);
+			assert.equal(data.voices.started,data.voices.ended,"No active sample sources after master mute");
+			const peak = (from,to) => Math.max(...data.audio.blocks.filter(b=>b.t>=from && b.t<to).map(b=>b.peak));
+			const cues = data.events.filter(e=>e.phase==="cue");
+			const paused = data.events.find(e=>e.phase==="paused");
+			const reset = data.events.find(e=>e.t>cues[1].t && e.phase==="attract");
+			const end = data.audio.blocks.at(-1).t;
+			const effects = data.events.find(e=>e.phase==="play" && !e.music && e.audio);
+			const mute = data.events.find(e=>e.phase==="play" && !e.audio);
+			const timedOut = data.events.find(e=>e.label.includes("Too late"));
+			report.audio.windows = {
+				title:peak(0,cues[0].t-100),first:peak(cues[0].t,cues[1].t),second:peak(cues[1].t,reset.t),
+				reset:peak(reset.t+450,cues[2].t-100),pause:peak(paused.t+340,cues[3].t-80),
+				timeout:peak(timedOut.t,timedOut.t+450),effects:peak(effects.t+300,mute.t-100),mute:peak(mute.t+400,end)
+			};
+			for (const name of ["title","reset","pause","mute"]) assert.equal(report.audio.windows[name],0,name);
+			for (const name of ["first","second","effects","timeout"]) assert.ok(report.audio.windows[name]>0.01,name);
+			report.visible = {count:pixels.length,p95:percentile(pixels.map(p=>p.elapsed),0.95),
+				intervalP95:percentile(pixels.map(p=>p.interval),0.95),
+				samples:pixels.map(p=>({ms:p.elapsed,interval:p.interval,captures:p.captures.length,
+					before:p.before.rgba,after:p.captures.at(-1).rgba})),
+				clock:"Host monotonic ms before key injection through first returned changed PNG, includes capture and transport."};
+			assert.equal(report.visible.count,turns*8);
+			assert.ok(report.visible.p95 <= 100);
+			assert.ok(report.audio.peak > 0.01 && report.audio.clipping === 0);
+		}
 		assert.ok(report.feedbackCount >= turns*8,"Each injected drop must receive immediate feedback");
 		assert.ok(report.feedbackP95 <= 100,"At least 95% of feedback should arrive within 100 ms");
 		assert.ok(report.framesUnder20msPercent >= 95,"At least 95% of play frames should arrive within 20 ms");

@@ -1,5 +1,53 @@
 # Gullpost Regatta verification
 
+## 0.2.0 offline booth · December 13, 2026
+
+Release archive `dist/gullpost-0.2.0-offline.zip` has SHA-256 `5439917c362a4c446bb8f68694d5e670c8687f608612b3eee1d844ab54469d85`. All 19 files in the [manifest](verification/manifest-5439917c.json) passed verification. The ZIP weighs 10,545,396 bytes. Unzip it and run `python serve.py` from that folder. Open the game and board in the same browser profile as described in the [guide](../booth/booth-guide.html).
+
+**Why the loader changed.** In the [stock comparison](verification/booth-memory-27a1b081.json), 15 seconds of title animation consumed 12,663 additional WebGL IDs. The second live turn alone consumed another 43,009 while the number of live objects stayed flat. The loader kept filling lookup tables with empty entries for those IDs. The [packaging adjustment](../tools/gl-pool.cjs) returns valid released IDs to their own table after deletion, leaving unused names and all other tables on the standard counter. The [binding test](../tests/gl-pool.cjs) exercises 150,000 cycles, simultaneous live objects, invalid and duplicate deletions, a thrown deletion, and a stale slot. A SHA-256 check rejects any change to the expected stock script.
+
+**Memory after the change.** The [new measurements](verification/booth-memory-5439917c.json) used a disposable browser session with a read-only view of the loader's WebGL registry. Garbage collection preceded each measurement. The counter stayed at 1,476 throughout 15 seconds of title animation. It reached 1,525 and 1,529 after the two real-time runs. Both runs ended with 381 live buffers, 235 vertex arrays, four syncs and 59 textures. Each accelerated test used its own clock driver. From turn 3 through turn 12 the entire observed registry stayed identical, including a counter of 1,529. Both held 101 game document nodes and 86 listeners, with no detached trees.
+
+| Game JavaScript heap after collection | Previous loader | Release loader |
+| --- | ---: | ---: |
+| Title, warmed | 9,690,532 B | 9,689,212 B |
+| After 15 seconds | 9,958,632 B | 9,816,108 B |
+| First full-speed turn | 11,153,836 B | 9,982,764 B |
+| Second full-speed turn | 11,627,984 B | 10,008,900 B |
+| Change from first to second turn | +474,148 B | +26,136 B |
+
+**100 turns.** The [muted test](verification/booth-repeat-5439917c.json) used the ordinary loader with no observer. It advanced time in steps of up to 200 ms. Each turn took 42.2 virtual seconds to the sampled result. All 100 turns scored 200 points. The board stored each of the 100 unique finish IDs once. The final turn returned automatically. Zero page errors or attempted remote requests were recorded. Game renderer counts stayed at 110 nodes in one document. Its JavaScript heap measured 9,932,908 B at turn 1, 10,151,412 B at turn 50, 10,187,116 B at turn 90 and 10,187,908 B at turn 100. The final ten turns added 792 B. The board held ten visible rows after turn 10. Memory figures cover browser counters on this machine. They do not establish a fixed lifetime limit or measure all GPU memory.
+
+**Scoring and input.** Godot 4.7.2 passed 57,697 [model checks](../tests/run.gd). Replaying all 3,360 legal releases at 30, 60 and 120 frames per second produced 10,080 matching grades against a separate bisection calculation. A cheaper end-of-frame sample would change 19 grades. East Lock illustrates why a release only 0.224 units from the moving hatch can land 249.047 units away. The controller, illustration and audio suite passed 401 checks. The browser host passed 19 input tests.
+
+**Missing atlas.** The [isolated comparison](verification/booth-fallback-bd6912cc.json) used a second 19-file ZIP with SHA-256 `bd6912ccab386a662b62f4b94db848b24c125b477689f37178880f32eb80f164`. With the atlas absent, the original roofline returned. Eight drops yielded 520 points. Results appeared at 42.049 s and the board updated in 95 ms. That copy passed 57,697 model checks and 385 control checks. The sixteen atlas geometry checks apply only to the illustrated copy.
+
+**Rendered landmarks.** The [comparison](verification/landmarks-5439917c.json) sampled each shoreline image on the same 36 × 36 grid as the postcard. Each of the eight most closely matched its own stamp. The intersection of solid ink pixels divided by their union reached at least 92.18% for all eight matching pairs. No other pairing exceeded 55.06%. The fallback harbor had zero matching ink pixels across all eight captures.
+
+**Two real-time automated turns.** [Chrome evidence](verification/booth-5439917c.json) comes from an extraction on Windows, Chrome 158.0.8127.108, Ryzen 9 9950X and RTX 5070 Ti. The game ran at 1280 × 720 in a 1280 × 775 viewport with a short resize during play. The test drove the game and board in one isolated profile, blocked other origins and checked the WebAssembly, scripts, pack, board, guide, notices, icon and CSS. Both visitors earned 520 points. Four centered deliveries and two deck catches gave each visitor first place. Both sums matched their postcards and the stored scores. Both entries were visible after reloading the board.
+
+| Observation | First visitor | Second visitor |
+| --- | ---: | ---: |
+| Start to results | 42.050 s | 42.023 s |
+| Results to observed board update | 61 ms | 192 ms |
+| Start to next start or automatic return | 46.820 s manual | 50.023 s automatic |
+
+Manual handoff uses the difference between the recorded start timestamps. Of 12,708 play-frame intervals, 12,703 (99.96%) took at most 20 ms. This includes the short practice check after the second turn. Frame interval p95 was 7.2 ms. The state notification p95 was 16.7 ms over 16 Space presses. The listener count returned to 89 at reset, matching the settled first postcard. Pixel and audio measurements use a separate instrumented session.
+
+**Visible response.** The [instrumented two-turn run](verification/booth-output-5439917c.json) measured the countdown at game pixel (60,401) before and after every drop. Chrome returned the first post-press PNG with the bar already changed from gold to navy in all 16 trials. The interval from immediately before key injection to first changed screenshot receipt ranged from 25.91 to 50.05 ms. The 95th percentile was 50.05 ms using the nearest rank. Each interval is an upper bound on the observed change, including capture and transport on the same monotonic host clock. Actual onset falls somewhere inside the interval. The monitor and physical controller were outside the test.
+
+**Browser mix.** The [audio monitor](../tests/output-probes.cjs) copied the game’s stereo Web Audio output before the device. It captured 5,726,208 frames at 48 kHz in 2,048-frame blocks. All 191 started sample sources ended. At most four played together. [Waveform checks](verification/booth-mix-5439917c.json) found a maximum absolute sample of 0.2319, zero clipped frames and zero signal in the measured title, pause, reset and master-mute windows. The effects-only window peaked at 0.2042. Both turns showed the plucked 370 Hz note and its lower 185 Hz reed answer. An automated listening check covered 18.15 seconds of mono excerpts, including the dry tap, lower catch, bright seal, splash and overlapping cue. The recording and screenshot buffers belong to the measurement harness. Use the separate memory run to judge retained resources.
+
+**Storage and recovery.** All [16 fault checks](verification/booth-faults-5439917c.json) passed, including an expired seat, duplicate finish, missing board seal, tied ranks, ten-row fixture, blocked audio, unsupported graphics and retry, quota, abort, midnight, operator recovery, and expiry after 14 booth days. The board layout fixtures contain test records. All [six fresh-extraction portrait cases](verification/portrait-input-5439917c.json) required release before a fresh drop. The portrait test exercised master mute, independent music, motion, contrast, credits and help.
+
+**Artwork and sound.** The local build uses the vector [landmark atlas](../art/landmarks.svg), [mast seal](../booth/postmark.svg), procedural gull, original skyline, quay and launch. The [audio code](../audio/HarborAudio.gd) synthesizes every note and sound. No painted plates or recorded samples are included. The optional `art/bay.png`, `art/quay.png` and `art/hull.png` paths require 1920 × 648, 912 × 240 and 1120 × 256 respectively. New plates require their own visual review, rights record and new release tests.
+
+**Scope.** All input and window checks here were automated. Physical controller, venue display, device listening and human play are unverified. Earlier film and publicity belong to prior builds.
+
+### Earlier comparison using the stock WebGL registry
+
+The comparison ZIP weighs 10,545,055 bytes. SHA-256 `27a1b081bae281a8b6da8b6813a9e05e29fefe275829813ecc6ec38401abdfdd`. Seventeen entries match the release byte for byte, including the game pack and WebAssembly binary. Only the WebGL registry in the exported loader and its notice changed. The [previous 100-turn test](verification/booth-repeat-27a1b081.json) ended at 12,210,884 B of JavaScript heap. Its [real-time](verification/booth-27a1b081.json), [output](verification/booth-output-27a1b081.json), [mix](verification/booth-mix-27a1b081.json), [failure](verification/booth-faults-27a1b081.json), [portrait](verification/portrait-input-27a1b081.json), [landmark](verification/landmarks-27a1b081.json) and [fallback](verification/booth-fallback-ee68ed12.json) results remain separate.
+
 ## Judging review of 8764bc0
 
 Holding the visible start button could bypass the release check when a second input arrived. All 18 combinations of six buttons and three input types reproduced the problem before the fix. A second review found that Enter on portrait actions and controller Start on resume could still bypass the release rule. The booth now waits for those inputs to lift as well. The Godot run passed 36,244 model checks and 121 control checks. Nineteen host input checks also passed.

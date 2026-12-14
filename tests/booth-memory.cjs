@@ -9,9 +9,9 @@ const { performance } = require("node:perf_hooks");
 const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
-const version = process.env.GULLPOST_MEMORY_VERSION || "0.1.1";
+const version = process.env.GULLPOST_MEMORY_VERSION || "0.2.0";
 const booth = path.join(__dirname,"..","dist","gullpost-"+version);
-const evidence = path.join(booth,"..","evidence");
+const evidence = path.join(booth,"..","evidence-0.2.0");
 const reportPath = path.join(evidence,"booth-memory-"+version+".json");
 const origin = "http://127.0.0.1:8765";
 const mode = process.env.GULLPOST_MEMORY_MODE || "all";
@@ -106,9 +106,10 @@ async function compare(browser, style) {
 			if (instrumentGL && url === origin+"/index.js") {
 				const response = await route.fetch();
 				const body = await response.text();
-				const marker = "getNewId:table=>{var ret=GL.counter++";
+				const { marker,verify } = require("../tools/gl-pool.cjs");
+				verify(body);
 				assert.ok(body.includes(marker),"GL registry observer targets the pinned Godot template");
-				const observer = "getNewId:table=>{globalThis.gullpostMemoryGL=GL;var ret=GL.counter++";
+				const observer = marker+"globalThis.gullpostMemoryGL=GL;";
 				return route.fulfill({ response, body:body.replace(marker,observer) });
 			}
 			if (url.startsWith(origin+"/")) return route.continue();
@@ -129,6 +130,11 @@ async function compare(browser, style) {
 		await game.bringToFront();
 		await game.locator("#canvas").waitFor({ state:"visible" });
 		await ready(game,() => document.documentElement.dataset.lease === "active");
+		if (style !== "wall") {
+			await game.evaluate(() => { if (Gullpost.state().audio) Gullpost.receive("sound"); });
+			assert.equal(await game.evaluate(() => Gullpost.state().audio),false);
+		}
+		comparison.muted = style !== "wall";
 		const display = await context.newCDPSession(board);
 		const canvas = await context.newCDPSession(game);
 		if (style !== "wall") await game.clock.pauseAt(new Date(await game.evaluate(() => Date.now())+300));

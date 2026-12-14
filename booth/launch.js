@@ -68,7 +68,6 @@
 		const phaseLabels = { attract: "Tap to play", cue: "Ferry approaching", play: "Drop mailbag",
 			results: "Next guest", paused: "Paused" };
 		mobileReadout.textContent = state.label;
-		document.getElementById("game-status").textContent = state.label;
 		mobileTap.textContent = phaseLabels[state.phase];
 		mobileTap.disabled = state.phase === "paused" || state.panel !== "";
 		// Match the game's input reset when a turn ends or is interrupted.
@@ -77,10 +76,13 @@
 			mobileReadout.textContent = "Release the start control. Tap again to drop the swinging bag. Lead the moving hatch. The hatch earns 100, the deck 60.";
 		}
 		if (state.panel === "settings") {
+			mobileReadout.textContent = "Sound controls all audio. Turn off Music for effects only.";
 			buttons([[state.audio ? "Sound on" : "Sound off", "sound"],
+				[(state.music ? "Music on" : "Music off") + (state.audio ? "" : " (muted)"), "music"],
 				[state.motion ? "Motion reduced" : "Motion full", "motion"],
-				[state.contrast ? "High contrast" : "Standard contrast", "contrast"], ["Back", "back"]]);
+				[state.contrast ? "High contrast" : "Standard contrast", "contrast"], ["Credits", "credits"], ["Back", "back"]]);
 		} else if (state.panel) {
+			if (state.panel === "credits") mobileReadout.textContent = "Original art, music and harbor cues. Built in Godot. See the booth guide for credits.";
 			buttons([["Back", "back"]]);
 		} else if (state.phase === "attract" || state.phase === "results") {
 			buttons([["Practice", "practice"], ["How to play", "help"], ["Settings", "settings"]]);
@@ -89,6 +91,7 @@
 		} else {
 			buttons([["Pause", "pause"]]);
 		}
+		document.getElementById("game-status").textContent = mobileReadout.textContent;
 	});
 
 	function press(input, command = "down") {

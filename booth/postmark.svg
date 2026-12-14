@@ -1,1 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#162f44"/><circle cx="32" cy="32" r="24" fill="none" stroke="#f5c072" stroke-width="2"/><path d="M17 22h30v21H17zM17 23l15 12 15-12" fill="none" stroke="#fff4d4" stroke-width="3" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 64 64">
+  <title>Gullpost folded wing</title>
+  <circle r="31" fill="#fff4d4"/>
+  <g fill="none" stroke="#bb4432">
+    <circle r="28" stroke-width="1.4"/>
+    <circle r="25" stroke-width="1.7" pathLength="80" stroke-dasharray="9 1"/>
+  </g>
+  <!-- Static left-facing version of StageInk.mail_gull. -->
+  <g transform="translate(0 2) scale(-1 1)" fill="#fff4d4" stroke="#162f44" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M-8 7L-9 14H-5M6 7L5 14H9" stroke="#bc432d"/>
+    <path d="M-26-2L-13-5L3-6A9 9 0 1 1 18-5L12 5L5 9H-8L-16 5H-25L-21 2Z"/>
+    <path d="M17-10L28-6L17-4Z" fill="#f5c072" stroke-width="1.1"/>
+    <circle cx="13" cy="-10.5" r="2" fill="#162f44" stroke="none"/>
+    <circle cx="12.5" cy="-11.1" r=".75" fill="white" stroke="none"/>
+    <circle cx="8" cy="-5" r="1.8" fill="#f2ac75" stroke="none"/>
+    <path d="M-18-5L5-7L6 3L-13 5Z" fill="#9cd6c6"/>
+    <path d="M-18-5L-5 1L5-7Z" stroke-width="1.2"/>
+    <circle cx="-5" cy="1" r="2.8" fill="#f5c072" stroke-width="1"/>
+    <path d="M-9 1H-1M-7-2.5L-3 4.5M-7 4.5L-3-2.5" stroke="#bc432d" stroke-width=".8"/>
+  </g>
+</svg>

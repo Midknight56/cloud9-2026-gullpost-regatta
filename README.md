@@ -5,23 +5,23 @@
 | Criterion | Where to look |
 | --- | --- |
 | Technological Implementation | The 120 Hz flight model and [3,360-release audit](tests/run.gd). Three [WebStorm findings](AI_SHOWCASE.md) led to a test of what both screens show when the browser blocks score storage. |
-| Design | The harbor, one-press controls, crossed-distance feedback and eight-stamp postcard. |
+| Design | Match each of eight harbor landmarks to its postcard stamp. Distance, shape and text explain each landing, even in silence. |
 | Potential Impact | A 42-second ranked round, automatic return at 50 seconds and a local spectator display. |
 | Quality of the Idea | Carry the bag's momentum while predicting an independently moving ferry and a steady breeze. |
 | Presentation | The running booth export, optional practice dots and a genuine score arriving on the second display. |
 
 ## In short
 
-Gullpost Regatta is a one-button booth game for visitors waiting for their next match. Time eight crane drops, stamp an illustrated harbor postcard and see your daily rank. The game runs in Godot 4.7.2 with GDScript and WebGL 2. The companion board uses browser-local IndexedDB. It reads results while the booth is offline.
+Gullpost Regatta 0.2.0 is a one-button booth game for visitors waiting for their next match. Time eight crane drops, stamp an illustrated harbor postcard and see your daily rank. The game runs in Godot 4.7.2 with GDScript and WebGL 2. The companion board uses browser-local IndexedDB. It reads results while the booth is offline.
 
 ## Play in one minute
 
 1. Open the game. Press **Space**, **Enter**, the bottom controller face button or tap the harbor. Release to arm the controls.
-2. On each of eight crossings, press once to drop the swinging bag. Lead the hatch. A hatch hit earns 100 points. The padded deck earns 60.
-3. Check the signed distance after landing. Positive is right of the hatch. Negative is left. The postcard records all eight crossings and your daily rank.
+2. Press once in the first 3.5 seconds of each crossing. Lead the amber hatch. A centered envelope earns 100. A tilted envelope earns 60 for the padded deck. Three dots mean zero for a miss or late drop.
+3. Check the signed distance after landing. Positive is right of the hatch. Negative is left. The postcard records all eight crossings and your daily rank. A played zero counts. Idle turns stay off the board.
 4. Start the next visitor with a new press. The title returns after eight seconds without input.
 
-**Practice** draws the flight arc and the ferry's projected deck edges. **Settings** carries sound, contrast and decorative motion preferences across turns. Pause, focus loss, a controller disconnect or a long frame suspends the attempt. Resume within ten seconds in practice or start a fresh ranked run.
+**Practice** draws the flight arc and the ferry's projected deck edges. In **Settings**, switch off Music for effects only or Sound for silence. High contrast strengthens the rail. Reduced motion keeps the final impression and skips the wing fold and stamp animation. Pause, focus loss, a controller disconnect or a long frame suspends the attempt. Resume within ten seconds in practice or start a fresh ranked run.
 
 ## Technological Implementation
 
@@ -33,7 +33,9 @@ The booth exports a single-threaded Compatibility build. The [versioned bridge](
 
 ## Design
 
-The coastal post office uses original vector illustrations in blue, amber and mint. A clockwork gull sits above the crane. The foreground tide marker, water trails and distant sail drift on separate cadences. Colors, written outcomes and shape changes show catches and misses. The rectangular mail slot, steady deck boundary and directional breeze arrow remain visible under reduced motion.
+The folded wing and wheel on the crane gull repeat in the title and scoreboard seal. Each shoreline silhouette comes from one of [eight vector masks](art/landmarks.svg). Look for the same shape on the postcard. The deck line stays fixed while the hull rocks. A silent demonstration drops on tick 243. The title receives its cancellation once the bag reaches the hatch.
+
+The [original music](audio/HarborAudio.gd) spans 16 bars at 96 BPM. A plucked D major pentatonic phrase gets a lower reed reply, thins on stops five and six, then settles on D. It follows only the crossing clock. Impacts briefly lower the music. A missed delivery splashes and a late one earns a dry tap.
 
 ## Potential Impact
 
@@ -51,16 +53,18 @@ Open the board in a second window before playing. Keep the game window active. W
 
 Install Python 3 before running the offline booth, and use a browser with WebGL 2. On Windows, unzip the release folder and open `Start-Booth.cmd`. It opens your default browser. Press Ctrl+C in the server terminal to stop.
 
-Use Godot **4.7.2.stable** with its matching Web export templates to build from source. Windows PowerShell packages the versioned release.
+Use Godot **4.7.2.stable**, the matching Web export templates, Node 24 and Python 3. Windows PowerShell packages the versioned release. The [WebGL adjustment](tools/gl-pool.cjs) checks the stock loader by SHA-256 and reuses released buffer, vertex array and sync IDs in the exported copy. A different template stops the build for review. Neither the installed engine nor the WebAssembly file changes. Packaging tests 150,000 release and reuse cycles.
 
 ```powershell
+godot --headless --path . --import
 godot --headless --path . --script res://tests/run.gd
 godot --headless --path . --script res://tests/controls.gd
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/package.ps1
-python dist/gullpost-0.1.1/serve.py
+python -B tests/package_check.py --manifest
+python dist/gullpost-0.2.0/serve.py
 ```
 
-Open [the game](http://127.0.0.1:8765/) and [the board](http://127.0.0.1:8765/board.html). Press Ctrl+C in the server terminal to stop. Open both links in the same browser profile. The offline ZIP goes to `dist/gullpost-0.1.1-offline.zip`.
+Open [the game](http://127.0.0.1:8765/) and [the board](http://127.0.0.1:8765/board.html). Press Ctrl+C in the server terminal to stop. Open both links in the same browser profile. The offline ZIP goes to `dist/gullpost-0.2.0-offline.zip`. Packaging checks all 19 files and matches the ZIP contents against the served release.
 
 For browser automation, use Node 24 and the Playwright package declared in [package.json](tests/package.json). The runners launch an isolated, headless Chrome session and own their own loopback server. Stop an existing booth server before running them.
 
@@ -71,13 +75,27 @@ node tests/booth-portrait.cjs
 node tests/booth.cjs
 node tests/booth-faults.cjs
 node tests/booth-repeat.cjs
+$env:GULLPOST_MEMORY_GL = '1'
+node tests/booth-memory.cjs
+node tests/gl-pool.cjs --memory
+$env:GULLPOST_MEMORY_GL = $null
+$env:GULLPOST_PROBES = '1'
+node tests/booth.cjs
+python -B tests/mix_check.py
+$env:GULLPOST_PROBES = $null
 ```
 
-`node tests/booth-repeat.cjs` advances the game browser's virtual clock for 100 consecutive runs. The browser smoke check uses wall time. Both exercise the packaged Godot game, not the headless model. Use a shorter virtual diagnostic with `$env:GULLPOST_TURNS = '2'` and clear it afterward with `Remove-Item Env:GULLPOST_TURNS`.
+Leave `GULLPOST_TURNS` unset for the standard run. The repeat test advances the browser clock through 100 muted turns. The real-time test extracts the ZIP and compares the sum of each visitor's eight deliveries with the saved score. Its regular feedback figure measures the state event. The separate probe records the first changed countdown pixels, the browser mix and timing evidence under `dist/evidence-0.2.0/output`.
+
+The optional GL observer adds a registry reference to the Godot script in a disposable browser session. It leaves the package on disk intact. Omit `GULLPOST_MEMORY_GL` and the separate `--memory` check for a memory run with the ordinary script.
+
+To test recovery without the landmark texture, run `powershell -NoProfile -ExecutionPolicy Bypass -File tools/fallback.ps1` once. It creates an isolated project under `dist/fallback-0.2.0`, reruns both Godot suites and packages that copy. Run `node tests/booth.cjs` with `$env:GULLPOST_NO_ATLAS = '1'` to play the fallback. Clear that variable afterward. Neither step changes the main package.
+
+With both sets of screenshots present, `python -B tests/landmark_check.py` uses Pillow to compare the eight rendered shoreline masks against every postcard stamp. This optional image check has no role in running the game.
 
 See the [license](LICENSE) and [asset notices](THIRD-PARTY-NOTICES.md).
 
 
 ## Future visual work
 
-The [art direction brief](docs/ART-DIRECTION.md) covers proposed artwork and the checks it must pass. The playable build and recorded run use the existing art.
+The [art direction brief](docs/ART-DIRECTION.md) describes the vector artwork in 0.2.0 and the checks for any future painted additions. The earlier film shows 0.1.1.

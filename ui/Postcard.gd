@@ -13,10 +13,12 @@ var alias_text := ""
 var day := ""
 var ranking := ""
 var time_left := 8.0
+var reduced := false
 
 func _draw() -> void:
 	if summary.is_empty():
 		return
+	position.y = 0.0 if reduced else 32.0*pow(clampf((time_left-7.76)/0.24,0,1),2)
 	draw_rect(Rect2(0,0,1280,629),Color("#132a425d"))
 	surface(Rect2(150,82,994,512),Color("#132a426f"),Color.TRANSPARENT,22)
 	surface(Rect2(140,72,994,512),PAPER,Color("#d6bb83"),16)
@@ -66,6 +68,9 @@ func stamp(bounds: Rect2, index: int, record: Dictionary) -> void:
 	var y := bounds.position.y
 	centered("%02d" % (index+1),cx,y+26,16,shade,true)
 	var center := Vector2(cx,y+60)
+	if landmarks():
+		landmark(index,Rect2(bounds.position+Vector2(11,42),Vector2(36,36)),shade)
+		center.x += 22
 	ink_arc(center,21,0,TAU,36,shade,1.5,true)
 	if points > 0:
 		if points == 60:
