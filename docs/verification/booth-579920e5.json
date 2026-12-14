@@ -1,0 +1,55 @@
+{
+  "turns": [
+    {
+      "started": 9454.0767,
+      "durationMs": 42070,
+      "boardDelayMs": 303,
+      "outcome": "260 of 800 points. 2 centered, 3 caught. Daily rank #1 · Daily best"
+    },
+    {
+      "started": 52048.5095,
+      "durationMs": 42034,
+      "boardDelayMs": 71,
+      "outcome": "260 of 800 points. 2 centered, 3 caught. Daily rank #1 · Daily best"
+    }
+  ],
+  "pageErrors": [],
+  "external": [],
+  "consoleErrors": [],
+  "resetTimes": [
+    7842
+  ],
+  "postCollectionCheckpoints": [
+    {
+      "turn": 0,
+      "documents": 1,
+      "nodes": 106,
+      "usedHeapBytes": 9891216,
+      "backingStorageBytes": 429767
+    },
+    {
+      "turn": 1,
+      "documents": 1,
+      "nodes": 109,
+      "usedHeapBytes": 10960804,
+      "backingStorageBytes": 2561660
+    },
+    {
+      "turn": 2,
+      "documents": 1,
+      "nodes": 109,
+      "usedHeapBytes": 11787876,
+      "backingStorageBytes": 2561660
+    }
+  ],
+  "browser": "158.0.8127.108",
+  "releaseSha256": "579920e5513a1ff0abc56651d13c267ddc46a2b69088ee185b09452638fc85aa",
+  "autoResetFromLastStartMs": 50028,
+  "hardware": "AMD Ryzen 9 9950X 16-Core Processor            ",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "frameCount": 9040,
+  "frameIntervalP95": 16.700000000000728,
+  "framesUnder20msPercent": 99.64601769911505,
+  "feedbackCount": 16,
+  "feedbackP95": 17.200000002980232
+}

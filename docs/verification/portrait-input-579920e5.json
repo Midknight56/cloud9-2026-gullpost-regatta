@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "input": "mixed",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    },
+    {
+      "input": "Enter",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    },
+    {
+      "input": "Space",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    },
+    {
+      "input": "restart",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    },
+    {
+      "input": "resume",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    },
+    {
+      "input": "practice",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    }
+  ],
+  "pageErrors": [],
+  "external": [],
+  "releaseSha256": "579920e5513a1ff0abc56651d13c267ddc46a2b69088ee185b09452638fc85aa",
+  "freshExtraction": true,
+  "browser": "158.0.8127.108",
+  "temporaryFolderRemoved": true
+}

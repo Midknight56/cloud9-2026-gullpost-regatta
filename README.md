@@ -4,7 +4,7 @@
 
 | Criterion | Where to look |
 | --- | --- |
-| Technological Implementation | The 120 Hz flight and contact model. The 3,360-release [route audit](tests/run.gd). |
+| Technological Implementation | The 120 Hz flight model and [3,360-release audit](tests/run.gd). Three [WebStorm findings](AI_SHOWCASE.md) led to a test of what both screens show when the browser blocks score storage. |
 | Design | The harbor, one-press controls, crossed-distance feedback and eight-stamp postcard. |
 | Potential Impact | A 42-second ranked round, automatic return at 50 seconds and a local spectator display. |
 | Quality of the Idea | Carry the bag's momentum while predicting an independently moving ferry and a steady breeze. |
@@ -76,3 +76,8 @@ node tests/booth-repeat.cjs
 `node tests/booth-repeat.cjs` advances the game browser's virtual clock for 100 consecutive runs. The browser smoke check uses wall time. Both exercise the packaged Godot game, not the headless model. Use a shorter virtual diagnostic with `$env:GULLPOST_TURNS = '2'` and clear it afterward with `Remove-Item Env:GULLPOST_TURNS`.
 
 See the [license](LICENSE) and [asset notices](THIRD-PARTY-NOTICES.md).
+
+
+## Future visual work
+
+The [art direction brief](docs/ART-DIRECTION.md) covers proposed artwork and the checks it must pass. The playable build and recorded run use the existing art.

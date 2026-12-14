@@ -12,7 +12,7 @@ function fixture() {
 	const button = Object.assign(new EventTarget(), { setPointerCapture() {} });
 	const window = new EventTarget();
 	const document = new EventTarget();
-	const commandsRow = { dataset:{}, replaceChildren() {} };
+	const commandsRow = { dataset:{}, replaceChildren(...buttons) { this.buttons = buttons; } };
 	document.getElementById = (id) => {
 		if (id === "mobile-tap") return button;
 		if (id === "mobile-actions") return commandsRow;
@@ -30,6 +30,8 @@ function fixture() {
 	}
 	return {
 		commands, window,
+		action:(label) => commandsRow.buttons.find((item) => item.textContent === label),
+		event,
 		pointer:(type,id) => event(button,type,{ pointerId:id,button:0 }),
 		key:(type,key,repeat = false) => event(type === "keydown" ? button : window,type,{
 			key, code:key === " " ? "Space" : "Enter", repeat
@@ -90,6 +92,33 @@ for (const keyName of ["Enter"," "]) {
 		key("keydown",keyName);
 		key("keyup",keyName);
 		assert.deepEqual(commands,["down","up","down","up"]);
+	}]);
+}
+for (const [label,command,state] of [
+	["Fresh turn","restart","paused"], ["Resume practice","resume","paused"], ["Practice","practice","attract"]
+]) {
+	for (const keyName of ["Enter"," "]) {
+		tests.push([label + " held " + (keyName === " " ? "Space" : keyName), ({action,event,phase,pointer,key,commands}) => {
+			phase(state);
+			const button = action(label);
+			const input = { key:keyName, code:keyName === " " ? "Space" : "Enter" };
+			// Enter normally generates a click before keyup, even if the button then disappears.
+			if (!event(button,"keydown",input).defaultPrevented && keyName === "Enter") event(button,"click",{ detail:0 });
+			phase("cue");
+			phase("play");
+			pointer("pointerdown",2);
+			pointer("pointerup",2);
+			assert.deepEqual(commands,[command+"-down"]);
+			key("keyup",keyName);
+			pointer("pointerdown",3);
+			pointer("pointerup",3);
+			assert.deepEqual(commands,[command+"-down","up","down","up"]);
+		}]);
+	}
+	tests.push([label + " click-only activation", ({action,event,phase,commands}) => {
+		phase(state);
+		event(action(label),"click",{ detail:0 });
+		assert.deepEqual(commands,[command]);
 	}]);
 }
 for (const state of ["blur","attract","paused","results"]) {

@@ -52,7 +52,8 @@ async function run() {
 		});
 		browser = await chromium.launch({ channel:"chrome",args:["--enable-unsafe-swiftshader"] });
 		report.browser = browser.version();
-		for (const kind of ["mixed","Enter","Space"]) {
+		const actions = { restart:"Fresh turn", resume:"Resume practice", practice:"Practice" };
+		for (const kind of ["mixed","Enter","Space",...Object.keys(actions)]) {
 			const context = await browser.newContext({ viewport:{ width:390,height:844 },hasTouch:true,serviceWorkers:"block" });
 			try {
 				await context.route("**/*",(route) => {
@@ -81,6 +82,23 @@ async function run() {
 					assert.match(await page.locator("#mobile-readout").textContent(),/Tap to drop/);
 					await page.mouse.up();
 					await page.touchscreen.tap(x,y);
+				} else if (actions[kind]) {
+					const row = page.locator("#mobile-actions");
+					if (kind !== "practice") {
+						await control.tap();
+						await wait(page,() => Gullpost.state().phase === "cue");
+						await row.getByRole("button",{ name:"Pause",exact:true }).tap();
+						await wait(page,() => Gullpost.state().phase === "paused");
+					}
+					await row.getByRole("button",{ name:actions[kind],exact:true }).focus();
+					await page.keyboard.down("Enter");
+					await wait(page,() => Gullpost.state().phase === "cue");
+					await wait(page,() => Gullpost.state().phase === "play");
+					await control.tap();
+					await page.waitForTimeout(180);
+					assert.match(await page.locator("#mobile-readout").textContent(),/Tap to drop/);
+					await page.keyboard.up("Enter");
+					await control.tap();
 				} else {
 					await control.focus();
 					await page.keyboard.down(kind);

@@ -101,6 +101,8 @@ func _build_buttons() -> void:
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.add_theme_font_size_override("font_size", 20)
 		button.add_theme_font_override("font", heavy)
+		if detail[0] in ["play","practice","restart","resume"]:
+			button.gui_input.connect(_hold_start_input)
 		button.pressed.connect(_action.bind(detail[0]))
 		add_child(button)
 		buttons[detail[0]] = button
@@ -230,6 +232,28 @@ func _pad_connection(device: int, connected: bool) -> void:
 	if not connected and pad == device:
 		_interrupt("The active controller disconnected.")
 
+func _source(event: InputEvent) -> String:
+	# A touch and its emulated mouse event are one physical press.
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return ""
+	if event is InputEventKey:
+		const KEYS := [KEY_SPACE,KEY_ENTER,KEY_KP_ENTER]
+		if event.physical_keycode in KEYS or event.keycode in KEYS:
+			return "key-%d" % (event.physical_keycode if event.physical_keycode != 0 else event.keycode)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		return "mouse"
+	elif event is InputEventScreenTouch:
+		return "touch-%d" % event.index
+	return ""
+
+func _hold_start_input(event: InputEvent) -> void:
+	# Starting hides the button. Its release still reaches _input, even off-button.
+	if event is InputEventKey and not event.is_action_pressed("ui_accept",false,true):
+		return
+	var source := _source(event)
+	if event.is_pressed() and not source.is_empty():
+		held_sources[source] = true
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and (event.physical_keycode == KEY_ESCAPE or event.keycode == KEY_ESCAPE) and event.pressed and not event.echo:
 		if screen != "":
@@ -238,23 +262,18 @@ func _input(event: InputEvent) -> void:
 			_interrupt("The turn was paused.")
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and not event.echo:
-		if not [KEY_SPACE,KEY_ENTER,KEY_KP_ENTER].has(event.physical_keycode) and not [KEY_SPACE,KEY_ENTER,KEY_KP_ENTER].has(event.keycode):
-			return
-		var source := "key-%d" % (event.physical_keycode if event.physical_keycode != 0 else event.keycode)
-		if not event.pressed:
-			held_sources.erase(source)
-		if get_viewport().gui_get_focus_owner() != null:
-			return
+	if event is InputEventJoypadButton:
+		_gamepad_input(event)
+		return
+	var source := _source(event)
+	if source.is_empty() or event.is_echo():
+		return
+	if not event.is_pressed():
+		held_sources.erase(source)
+	if event is InputEventKey and get_viewport().gui_get_focus_owner() == null:
 		if event.pressed:
 			_press_source(source)
 		get_viewport().set_input_as_handled()
-	elif event is InputEventJoypadButton:
-		_gamepad_input(event)
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-		held_sources.erase("mouse")
-	elif event is InputEventScreenTouch and not event.pressed:
-		held_sources.erase("touch-%d" % event.index)
 
 func _gamepad_input(event: InputEventJoypadButton) -> void:
 	var source := "pad-%d" % event.device
@@ -281,10 +300,15 @@ func _gamepad_input(event: InputEventJoypadButton) -> void:
 			var direction := -1 if [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_UP].has(event.button_index) else 1
 			shown[0 if before < 0 else posmod(before+direction,shown.size())].grab_focus()
 			get_viewport().set_input_as_handled()
-	elif event.pressed and event.button_index == JOY_BUTTON_START:
-		if clock.phase == Regatta.Phase.PAUSED and screen == "" and foreground:
+	elif event.button_index == JOY_BUTTON_START:
+		var start_source := "pad-start-%d" % event.device
+		if not event.pressed:
+			held_sources.erase(start_source)
+		elif clock.phase == Regatta.Phase.PAUSED and screen == "" and foreground:
 			_action("resume")
-			pad = event.device
+			if clock.phase in [Regatta.Phase.CUE,Regatta.Phase.PLAY]:
+				pad = event.device
+				held_sources[start_source] = true
 		else:
 			_interrupt("The turn was paused.")
 		get_viewport().set_input_as_handled()
@@ -293,11 +317,13 @@ func _gamepad_input(event: InputEventJoypadButton) -> void:
 		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT) or event is InputEventScreenTouch:
-		if event.pressed:
-			if event.position.y < 624:
-				_press_source("touch-%d" % event.index if event is InputEventScreenTouch else "mouse")
-			get_viewport().set_input_as_handled()
+	if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
+		var source := _source(event)
+		if source.is_empty():
+			return
+		if event.position.y < 624:
+			_press_source(source)
+		get_viewport().set_input_as_handled()
 
 func _press_source(source: String) -> bool:
 	var was_released := held_sources.is_empty()
@@ -328,9 +354,16 @@ func _web_event(arguments: Array) -> void:
 		"focus": foreground = true
 		"lease":
 			_interrupt("Another window took the booth controls.")
-		"practice":
-			if clock.phase == Regatta.Phase.ATTRACT or clock.phase == Regatta.Phase.RESULTS:
-				_action("practice")
+		"practice", "resume", "restart", "practice-down", "resume-down", "restart-down":
+			var command := str(arguments[0])
+			var action := command.trim_suffix("-down")
+			var allowed := clock.phase == Regatta.Phase.PAUSED
+			if action == "practice":
+				allowed = clock.phase in [Regatta.Phase.ATTRACT,Regatta.Phase.RESULTS]
+			if allowed and foreground:
+				_action(action)
+				if command.ends_with("-down") and clock.phase in [Regatta.Phase.CUE,Regatta.Phase.PLAY]:
+					held_sources["web"] = true
 		"settings", "help":
 			if clock.phase == Regatta.Phase.ATTRACT or clock.phase == Regatta.Phase.RESULTS:
 				_action(str(arguments[0]))
@@ -340,9 +373,6 @@ func _web_event(arguments: Array) -> void:
 				_action("back")
 		"sound", "motion", "contrast":
 			_action(str(arguments[0]))
-		"resume", "restart":
-			if clock.phase == Regatta.Phase.PAUSED and foreground:
-				_action(str(arguments[0]))
 
 func _changed(next: int) -> void:
 	if [Regatta.Phase.ATTRACT,Regatta.Phase.RESULTS,Regatta.Phase.PAUSED].has(next):

@@ -1,5 +1,17 @@
 # Gullpost Regatta verification
 
+## Judging review of 8764bc0
+
+Holding the visible start button could bypass the release check when a second input arrived. All 18 combinations of six buttons and three input types reproduced the problem before the fix. A second review found that Enter on portrait actions and controller Start on resume could still bypass the release rule. The booth now waits for those inputs to lift as well. The Godot run passed 36,244 model checks and 121 control checks. Nineteen host input checks also passed.
+
+Tested offline ZIP SHA-256 `579920e5513a1ff0abc56651d13c267ddc46a2b69088ee185b09452638fc85aa`. The film shows an earlier 0.1.1 build and the same course.
+
+- [Real-time test](verification/booth-579920e5.json). The two runs reached results in 42.070 and 42.034 seconds. The return to the title came 50.028 seconds from the second start. The scoreboard updated in 303 and 71 milliseconds. Of 9,040 measured frame intervals, 99.65% were at most 20 milliseconds. The 95th percentile was 16.7 milliseconds between frames and 17.2 milliseconds for drop feedback.
+- [100 accelerated turns](verification/booth-repeat-579920e5.json) produced one saved score per turn. Both sessions reported zero external requests and zero page errors.
+- [11 fault and layout checks](verification/booth-faults-579920e5.json) and [six portrait input checks](verification/portrait-input-579920e5.json) passed.
+
+Earlier packages and timings follow for comparison.
+
 ## Independent review of `0495ff6` and follow-up tests
 
 The next guest now gets the title screen even when the previous guest left a menu open on the results screen. A long stall counts toward the ten-second interruption limit. Clearing a board requires the displayed date, the confirmation date and the date at the point of deletion to agree. The checks cover both the instant before the board refreshes and a dialog left open at midnight.

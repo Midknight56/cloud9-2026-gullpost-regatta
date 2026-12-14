@@ -54,7 +54,12 @@
 			const button = document.createElement("button");
 			button.type = "button";
 			button.textContent = label;
-			button.addEventListener("click", () => Gullpost.receive(command));
+			const startsTurn = ["practice","resume","restart"].includes(command);
+			if (startsTurn) bindStartKey(button,command + "-down");
+			button.addEventListener("click", () => {
+				// Pointer clicks arrive after release. Click-only activation needs no keyup.
+				if (!startsTurn || !heldInputs.size) Gullpost.receive(command);
+			});
 			return button;
 		}));
 	}
@@ -86,10 +91,10 @@
 		}
 	});
 
-	function press(input) {
+	function press(input, command = "down") {
 		if (heldInputs.has(input)) return;
 		heldInputs.add(input);
-		if (heldInputs.size === 1) Gullpost.receive("down");
+		if (heldInputs.size === 1) Gullpost.receive(command);
 	}
 
 	function release(input) {
@@ -104,11 +109,15 @@
 	for (const kind of ["pointerup", "pointercancel", "lostpointercapture"]) {
 		mobileTap.addEventListener(kind, (event) => release(event.pointerId));
 	}
-	mobileTap.addEventListener("keydown", (event) => {
-		if (event.key !== "Enter" && event.key !== " ") return;
-		event.preventDefault();
-		if (!event.repeat) press(event.code || event.key);
-	});
+	function bindStartKey(button, command) {
+		button.addEventListener("keydown", (event) => {
+			if (event.key !== "Enter" && event.key !== " ") return;
+			event.preventDefault();
+			if (!event.repeat) press(event.code || event.key,command);
+		});
+	}
+	bindStartKey(mobileTap,"down");
+	// The action row is replaced when a turn starts, so keyup can land elsewhere.
 	window.addEventListener("keyup", (event) => release(event.code || event.key));
 	mobileTap.addEventListener("click", (event) => {
 		// Retain click-only activation for assistive technology.
