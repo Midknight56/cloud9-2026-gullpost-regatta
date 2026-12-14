@@ -218,12 +218,15 @@
 	}
 
 	async function clearDay(day) {
-		await transact("runs", "readwrite", async (tx) => {
+		const cleared = await transact("runs", "readwrite", async (tx) => {
 			const store = tx.objectStore("runs");
 			const ids = await request(store.index("daily").getAllKeys([GAME, VERSION, COURSE, day]));
+			if (day !== localDay()) return false;
 			for (const id of ids) store.delete(id);
+			return true;
 		});
-		announce(day);
+		if (cleared) announce(day);
+		return cleared;
 	}
 
 	async function expire() {

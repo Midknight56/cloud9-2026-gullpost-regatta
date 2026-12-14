@@ -83,6 +83,21 @@ func _run() -> void:
 	game.clock.frame(11251000)
 	check(game.clock.phase == Regatta.Phase.ATTRACT and game.screen.is_empty(),"discard dialog expires with the paused turn")
 
+	for panel in ["settings", "credits", "help"]:
+		game.clock.begin(0)
+		for tick in range(1,421):
+			game.clock.frame(tick * 100000)
+		if panel == "credits":
+			game._action("settings")
+		game._action(panel)
+		check(game.screen == panel and not game.buttons["play"].visible,"results open " + panel)
+		game.clock.frame(50000000)
+		check(game.clock.phase == Regatta.Phase.ATTRACT and game.screen.is_empty() and game.buttons["play"].visible,"idle reset closes " + panel)
+		game._input(key(KEY_SPACE))
+		check(game.clock.phase == Regatta.Phase.CUE,"fresh start after " + panel)
+		game._input(key(KEY_SPACE,false))
+		game.clock.attract()
+
 	game.clock.begin(0)
 	for tick in range(1,420):
 		game.clock.frame(tick*100000)

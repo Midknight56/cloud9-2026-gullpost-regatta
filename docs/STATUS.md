@@ -1,6 +1,17 @@
 # Gullpost Regatta verification
 
-## Final 0.1.1 candidate
+## Independent review of `0495ff6` and follow-up tests
+
+The next guest now gets the title screen even when the previous guest left a menu open on the results screen. A long stall counts toward the ten-second interruption limit. Clearing a board requires the displayed date, the confirmation date and the date at the point of deletion to agree. The checks cover both the instant before the board refreshes and a dialog left open at midnight.
+
+The Godot 4.7.2 run passed 36,244 model checks and 31 injected control checks. The exact local 0.1.1 archive has SHA-256 `f91b145d19f67c903a096a5e17f1f8f4065ba905aa6f50201f3bf97200f613be`. The recorded film shows the prior revision.
+
+- [Two real-time turns](verification/booth-f91b145d.json) took 42.078 and 42.037 seconds. The board updated within 272 ms. The automatic reset took 50.024 seconds from the last start.
+- 99.97% of active frame intervals were at most 20 ms. The 95th percentile was 8.5 ms between frames and 13.2 ms for feedback.
+- [100 accelerated turns](verification/booth-repeat-f91b145d.json) produced 100 stored scores. Both runs reported zero remote requests or browser errors.
+- [11 recovery and layout checks](verification/booth-faults-f91b145d.json) and [three packaged portrait checks](verification/portrait-input-f91b145d.json) passed. The ten input simulations passed separately.
+
+## Previous 0.1.1 candidate
 
 Source `96a2c0a16d96eb85d5d6b229747a16e17625645f` plus evidence and documentation. Offline ZIP SHA-256 `E45CB0C3A977B71B23B06493F519E1545D031E0EE718FDC6CE64E9BDF1ED60B7`, 10,249,835 bytes. The prior 0.1.1 archive was preserved before the portrait release-guard and singular label fixes. The final and measured pre-fix archives differ in `launch.js` and `board.js`. The game PCK, Wasm and seventeen other entries match byte for byte. The film uses that preserved game pack. [Archive comparison](verification/host-release-diff-e45cb0.json) · [Clean archive launch](verification/zip-preflight-e45cb0.json)
 

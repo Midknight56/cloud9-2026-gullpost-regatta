@@ -351,8 +351,7 @@ func _changed(next: int) -> void:
 	postcard.visible = next == Regatta.Phase.RESULTS and screen == ""
 	match next:
 		Regatta.Phase.ATTRACT:
-			if screen == "confirm":
-				screen = ""
+			screen = ""
 			board_note = ""
 			active_run = ""
 			audio.silence()

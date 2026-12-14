@@ -97,6 +97,32 @@ async function main() {
 		}
 		report.passed.push("Quota and aborted transaction fail visibly without partial score");
 
+		await board.clock.setFixedTime(new Date(2026,10,18,23,59,59));
+		await board.waitForFunction(() => document.getElementById("day").textContent === "2026-11-18");
+		await board.evaluate(() => {
+			// Force the click in the same task as the date change, before the next poll.
+			const NativeDate = Date;
+			window.Date = class extends NativeDate {
+				constructor(...args) { super(...(args.length ? args : [2026,10,19,0,0,1])); }
+			};
+			try { document.getElementById("reset").click(); }
+			finally { window.Date = NativeDate; }
+		});
+		assert.equal(await board.locator("#confirm").evaluate(d => d.open), false);
+		await board.locator("#reset-note").waitFor({ state: "visible" });
+		report.passed.push("Stale standings cannot open a reset on a new day");
+		await board.locator("#reset").click();
+		await board.clock.setFixedTime(new Date(2026,10,19,0,0,1));
+		await board.getByRole("button",{ name:"Clear scores" }).click();
+		await board.locator("#reset-note").waitFor({ state: "visible" });
+		assert.match(await board.locator("#reset-note").textContent(),/day changed/);
+		assert.equal(await board.evaluate(() => GullpostBoard.clearDay("2026-11-18")),false);
+		assert.deepEqual(await board.evaluate(async () => [
+			(await GullpostBoard.readBoard("2026-11-18")).length,
+			(await GullpostBoard.readBoard("2026-11-19")).length
+		]),[1,1]);
+		report.passed.push("Reset across midnight keeps both days and asks for fresh confirmation");
+
 		await board.locator("#reset").click();
 		await board.getByRole("button",{ name:"Cancel" }).click();
 		assert.equal(await board.locator("tbody tr").count(),1);

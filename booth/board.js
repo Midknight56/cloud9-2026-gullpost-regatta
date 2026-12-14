@@ -5,6 +5,7 @@
 	const status = document.getElementById("status");
 	const confirm = document.getElementById("confirm");
 	let renderKey = "";
+	let renderedDay;
 	let pending = false;
 	let resetDay;
 	const tableCell = (value) => {
@@ -17,9 +18,9 @@
 		if (pending) return;
 		pending = true;
 		const day = GullpostBoard.localDay();
-		dayLabel.textContent = day;
 		try {
 			const rows = await GullpostBoard.readBoard(day);
+			if (day !== GullpostBoard.localDay()) return;
 			const top = rows.slice(0,10);
 			const key = JSON.stringify(top);
 			if (renderKey !== key) {
@@ -30,11 +31,15 @@
 					return item;
 				}));
 			}
+			dayLabel.textContent = day;
+			renderedDay = day;
 			status.className = "";
 			const note = rows.length === 1 ? "1 completed mail run today"
 				: rows.length ? rows.length + " completed mail runs today" : "No completed mail runs today.";
 			if (status.textContent !== note) status.textContent = note;
 		} catch {
+			renderedDay = undefined;
+			dayLabel.textContent = "—";
 			renderKey = "";
 			body.replaceChildren();
 			status.className = "error";
@@ -45,20 +50,33 @@
 	}
 
 	const reset = document.getElementById("reset");
+	const resetNote = document.getElementById("reset-note");
+	function askAgain() {
+		resetNote.textContent = "The booth day changed. Review the new standings and reset again if needed.";
+		resetNote.hidden = false;
+	}
 	reset.hidden = new URLSearchParams(location.search).get("operator") !== "1";
 	reset.addEventListener("click", () => {
-		resetDay = GullpostBoard.localDay();
+		if (renderedDay !== GullpostBoard.localDay()) {
+			if (renderedDay) askAgain();
+			void refresh();
+			return;
+		}
+		resetNote.hidden = true;
+		resetDay = renderedDay;
 		confirm.returnValue = "";
 		confirm.showModal();
 	});
 	confirm.addEventListener("close", async () => {
 		if (confirm.returnValue !== "reset") return;
 		try {
-			await GullpostBoard.clearDay(resetDay);
+			if (resetDay !== GullpostBoard.localDay() || !(await GullpostBoard.clearDay(resetDay))) {
+				askAgain();
+			}
 			await refresh();
 		} catch {
-			status.className = "error";
-			status.textContent = "The board could not be cleared.";
+			resetNote.textContent = "The board could not be cleared.";
+			resetNote.hidden = false;
 		}
 	});
 	document.getElementById("route").textContent = GullpostBoard.COURSE;

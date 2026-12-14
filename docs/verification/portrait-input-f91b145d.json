@@ -1,0 +1,25 @@
+{
+  "cases": [
+    {
+      "input": "mixed",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    },
+    {
+      "input": "Enter",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    },
+    {
+      "input": "Space",
+      "heldPressReleased": false,
+      "freshPressReleased": true
+    }
+  ],
+  "pageErrors": [],
+  "external": [],
+  "releaseSha256": "f91b145d19f67c903a096a5e17f1f8f4065ba905aa6f50201f3bf97200f613be",
+  "freshExtraction": true,
+  "browser": "158.0.8127.108",
+  "temporaryFolderRemoved": true
+}

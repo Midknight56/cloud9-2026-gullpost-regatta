@@ -71,7 +71,10 @@ func frame(now_us: int) -> void:
 	if phase == Phase.ATTRACT:
 		return
 	if now_us - last_frame_us > MAX_FRAME_US and phase != Phase.RESULTS:
-		interrupt(now_us, "A long frame interrupted this run.")
+		# Include the time spent suspended, even when the window never lost focus.
+		interrupt(last_frame_us, "A long frame interrupted this run.")
+		if now_us - last_frame_us >= INTERRUPT_US:
+			attract()
 		return
 	last_frame_us = now_us
 	@warning_ignore("integer_division")

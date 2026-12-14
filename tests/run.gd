@@ -169,6 +169,14 @@ func clock_checks() -> void:
 			game.interrupt(interval+1000000,"lost focus")
 			game.frame(interval+11000000)
 			check(game.phase == Regatta.Phase.ATTRACT,"expired pause")
+	for slept: int in [9999999,10000000,11000000]:
+		var stalled := Regatta.new()
+		stalled.begin(4000000)
+		stalled.frame(4000000 + slept)
+		var expected := Regatta.Phase.PAUSED if slept < Regatta.INTERRUPT_US else Regatta.Phase.ATTRACT
+		check(stalled.phase == expected and not stalled.eligible,"unfocused timer after sleep %s" % slept)
+		stalled.resume(14000000)
+		check(stalled.phase == Regatta.Phase.ATTRACT,"a ten-second stall ends this guest's turn")
 	var game := Regatta.new()
 	game.begin(0)
 	feed_until(game,2500000,20000)
