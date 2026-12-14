@@ -1,6 +1,6 @@
 (() => {
 	"use strict";
-	const VERSION = "0.2.0";
+	const VERSION = "0.3.0";
 	const COURSE = "G01";
 	const GAME = "gullpost-regatta";
 	const SCHEMA = 1;

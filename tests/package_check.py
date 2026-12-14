@@ -35,7 +35,14 @@ with ZipFile(archive) as package:
     assert package.read("index.wasm").startswith(b"\0asm")
     pack = package.read("index.pck")
     assert pack.startswith(b"GDPC")
-    assert (b"landmarks.svg" in pack) == (root / "art/landmarks.svg").exists()
+    prints = ("gull", "wing", "bay", "quay", "piles", "hull", "landmarks")
+    for print_name in prints:
+        filename = print_name + ".svg"
+        present = (root / "art" / filename).exists()
+        assert (filename.encode() in pack) == present, filename
+        if not present:
+            assert root.name in {"fallback-" + version, "bare-" + version}, filename
+    assert not any(tag in pack for tag in (b"_00001_.png", b"workflow_sha256", b"art-20261213"))
     for excluded in (b"private/", b"node_modules/", b"tests/", b"submission/", b"dist/"):
         assert excluded not in pack, excluded
     if sys.argv[1:] == ["--extract"]:

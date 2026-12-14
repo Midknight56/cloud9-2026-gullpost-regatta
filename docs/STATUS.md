@@ -1,5 +1,39 @@
 # Gullpost Regatta verification
 
+## 0.3.0 illustrated harbor · December 13, 2026
+
+The [19-file manifest](verification/manifest-48b7625e.json) covers `dist/gullpost-0.3.0-offline.zip`. Its SHA-256 is `48b7625e544d7e68f84e875849a77da3a31537b43e5bb8d2b39e1d28c0af473b`. The ZIP weighs 10,639,992 bytes, 94,596 bytes more than 0.2.0. Unzip it, run `python serve.py` there and use the two local links in the [booth guide](../booth/booth-guide.html) in the same browser profile. The previous ZIP and its receipts remain separate.
+
+**Art and rules.** This version has six SVG layers and a simplified board seal. The finished artwork keeps the bird's eye, wing, brass wheel, stop, wind, sea, crane, landing rail and hatch separate. A preview showed ripples over the pier. The final build draws the water and wake behind the posts and darkens the pier end beside the amber hatch. The course, 120 Hz simulation and audio code are unchanged from 0.2.0.
+
+**Headless checks.** Godot 4.7.2 passed 57,697 model and 431 control, audio and art checks. The comparison with a separate bisection calculation covered every one of the 3,360 release ticks at 30, 60 and 120 frames per second. All 10,080 grades agreed. The model found the same 19 incorrect results from using end-of-frame positions instead. Nineteen host checks and 150,000 WebGL name recycling cases passed.
+
+**Fallbacks.** Two disposable copies passed the same 57,697 model checks and their own packing checks. The copy without the landmark sheet passed 415 control checks. The copy with all seven SVG textures removed passed 393. The full build also exercised each missing bird and pier layer independently. Both pairs switch to complete earlier drawings if either part is missing.
+
+**Two visitors.** An automated player finished [two consecutive rounds](verification/booth-48b7625e.json) from an extraction in headless Chrome 158.0.8127.108 on Windows, Ryzen 9 9950X and RTX 5070 Ti. A separate board window shared the game’s isolated profile. The test blocked outside origins and verified the local game, pack, WebAssembly, board, guide, seal, notices, scripts and styles. The game ran at 1280 × 720 in a 1280 × 775 viewport, with a short live resize. The test also captured the 1920-wide title and portrait controls.
+
+| Measurement | Visitor 1 | Visitor 2 |
+| --- | ---: | ---: |
+| Centered, deck, missed | 4, 2, 2 | 4, 2, 2 |
+| Independently totaled, saved and displayed | 520 | 520 |
+| Start to postcard | 42.060 s | 42.031 s |
+| Postcard to observed board update | 271 ms | 247 ms |
+| Start to next start or automatic return | 47.072 s manual | 50.026 s automatic |
+
+Four sealed bags earned 400 points. Two other catches earned 120. The misses at East Lock and Salt Wharf earned zero. Both entries shared first place after the board reloaded. No browser errors or outside requests appeared. All 10,623 active frame intervals took at most 20 ms, including the practice check. The 95th percentile was 8.5 ms. The 16 Space presses produced a state notification within 13.9 ms at the 95th percentile. That measures the software event. The separate screen capture measures visible feedback.
+
+**100 turns.** The [muted endurance run](verification/booth-repeat-48b7625e.json) started its virtual clock at local noon and advanced in steps of up to 200 ms. All 100 rounds reached the sampled result in 42.2 virtual seconds and earned 200 points each. Every finish had a unique ID. Exactly 100 results were saved, and the board displayed ten rows from the tenth turn onward. The final automatic reset passed. There were no page errors or attempted remote requests.
+
+After garbage collection the game held 110 nodes in one document at each checkpoint. Its JavaScript heap measured 9,905,308 B on turn 1, 10,120,808 B on turn 50, 10,155,060 B on turn 90 and 10,159,988 B on turn 100. Over the last ten turns the game heap grew by 4,928 B and the board heap by 120 B. The ordinary release loader was used for this measurement.
+
+**Visible response.** The [separate capture session](verification/booth-output-48b7625e.json) measured the countdown at game pixel (60,401) from just before Space injection to receipt of the first changed PNG on the same monotonic clock. Gold changed to navy in the first post-press capture on all 16 trials. The observed intervals ranged from 25.97 to 64.12 ms. The nearest-rank 95th percentile was 64.12 ms. Each interval bounds the change from above and includes capture and transport. Physical display and button delays remain unmeasured.
+
+Both capture rounds scored 520, with observed board updates after 312 and 221 ms. Of 11,015 frame intervals, 24 exceeded 20 ms during capture. The slowest was 58.3 ms. The remaining 99.78% met the target. The clean run above had zero intervals over 20 ms. Use its figures for ordinary play.
+
+**Audio.** The [game-only waveform check](verification/booth-mix-48b7625e.json) covered 5,775,360 frames at 48 kHz in 2,048-frame blocks, a total of 120.32 seconds. It sampled Web Audio before device playback. All 191 sample sources ended and at most four played together. Peak amplitude was 0.2319 with no clipping. The measured title, pause, reset and mute windows were silent. Effects alone peaked at 0.2042. Both rounds contained the 370 Hz pluck and the 185 Hz reed response. An automated listening check of 18.15 seconds of mono excerpts distinguished the melody, lower reply, overlapping release and bell, bright seal, lower catch, splash and dry timeout tap.
+
+**Memory and live objects.** The [observer run](verification/booth-memory-48b7625e.json) exposed the loader's registry in a disposable browser. It left the ZIP unchanged. The next WebGL ID stayed at 980 through 15 seconds of title animation and at 1,029 after both full-speed rounds with sound. Each round ended with 72 live buffers, 38 vertex arrays, four syncs, 65 textures, 101 live game nodes, 89 listeners and zero detached trees. The collected game heap changed from 9,975,268 B to 9,971,448 B. Both rounds held 6,276,241 B of backing storage. Two separate 12-round accelerated runs also showed the same registry from turn 3 through 12 and 86 listeners each. These observations cover the sampled sessions and browser counters on this PC.
+
 ## 0.2.0 offline booth · December 13, 2026
 
 Release archive `dist/gullpost-0.2.0-offline.zip` has SHA-256 `5439917c362a4c446bb8f68694d5e670c8687f608612b3eee1d844ab54469d85`. All 19 files in the [manifest](verification/manifest-5439917c.json) passed verification. The ZIP weighs 10,545,396 bytes. Unzip it and run `python serve.py` from that folder. Open the game and board in the same browser profile as described in the [guide](../booth/booth-guide.html).

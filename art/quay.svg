@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="240" viewBox="0 0 456 120">
+  <path fill="#223c4a" d="M0 17H430L455 29 452 46 433 50H0Z"/>
+  <path fill="#efb064" d="M0 18H429L450 29H0Z"/>
+  <path fill="#ffdc8e" d="M0 19H428L432 21H0ZM0 22H327L325 26H0ZM398 23H436L448 28H399Z"/>
+  <path fill="#fad09a" d="M0 22H75L72 29H0ZM87 21H139L137 28H85ZM146 19H205L202 28H144ZM230 20H282L283 28H230Z"/>
+  <g stroke="#965331" stroke-width="1.4">
+    <path d="M13 18L5 29M32 18L25 29M53 18L46 29M75 18L68 29M96 18L90 29M117 18L111 29M138 18L133 29M159 18L154 29M179 18L175 29M200 18L197 29M221 18L219 29M242 18L241 29M263 18V29M282 18L284 29M302 18L305 29M322 18L326 29M343 18L347 29M363 18L369 29M384 18L391 29M404 18L413 29M421 18L432 29"/>
+  </g>
+  <path fill="#9e5535" d="M0 31H453L450 44 433 47H0Z"/>
+  <path fill="#db833e" d="M0 34H439L437 44H0Z"/>
+  <path fill="#f3b158" d="M0 35H79L91 38 109 37H182L211 35H274L287 37 317 36 413 37 429 35H449L447 42 433 45H0Z"/>
+  <path fill="#fbe0a3" d="M0 42L14 40 26 45H0ZM98 44H130L136 42 143 43 147 45H98ZM167 39H180L194 42 203 41 195 45H167ZM245 44L249 41 279 40 286 44ZM392 44L421 40 430 44Z"/>
+  <g fill="none" stroke="#884933" stroke-width="1.2" stroke-linecap="round">
+    <path d="M10 36L31 37M49 40H76M97 40H114M145 37H157M182 38H218M236 39H262M268 37H285M414 38H431"/>
+    <path d="M85 32V46M221 32V46M357 32V46"/>
+  </g>
+  <g fill="#243948">
+    <circle cx="18" cy="38" r="1.6"/><circle cx="80" cy="38" r="1.6"/><circle cx="90" cy="38" r="1.6"/>
+    <circle cx="154" cy="40" r="1.6"/><circle cx="216" cy="41" r="1.6"/><circle cx="226" cy="41" r="1.6"/>
+    <circle cx="289" cy="40" r="1.6"/><circle cx="425" cy="39" r="1.6"/>
+  </g>
+  <path fill="#314c50" d="M279 44L304 30H452L450 45 432 49H279Z"/>
+  <path fill="#425c5c" d="M397 33L449 32 447 40 398 43Z"/>
+  <path fill="#253d48" d="M412 30H421V48H412ZM433 29H440V47H433Z"/>
+  <circle cx="416.5" cy="36" r="1.5" fill="#9cb0a1"/>
+  <circle cx="436.5" cy="36" r="1.5" fill="#9cb0a1"/>
+  <!-- One rope coil sits well left of the crane and the playable crossing. -->
+  <g stroke="#623e31" stroke-width="1.4" stroke-linecap="round">
+    <path d="M21 21Q21 16 24 14C31 8 69 9 75 14Q80 17 78 22C73 28 31 28 21 21Z" fill="#bd7238"/>
+    <ellipse cx="50" cy="16" rx="26" ry="6.5" fill="#ebae68"/>
+    <ellipse cx="50" cy="16" rx="18" ry="3.5" fill="#ac733e"/>
+    <ellipse cx="50" cy="16" rx="11" ry="1.8" fill="#563b31"/>
+    <path d="M25 20Q36 27 71 22L111 25" fill="none" stroke="#ffce86" stroke-width="2.1"/>
+    <path d="M27 20L25 22M33 22L31 24M39 23L37 25M45 23L43 25M51 23L49 25M57 23L55 25M63 23L61 25M69 22L67 24M74 21L72 23M78 23L116 25" fill="none"/>
+  </g>
+</svg>

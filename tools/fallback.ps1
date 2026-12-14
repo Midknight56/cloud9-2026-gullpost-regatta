@@ -1,8 +1,9 @@
-# Build a separate disposable booth without the landmark sheet. Never rename
-# source art or regenerate a reviewed archive to exercise the fallback.
+# Omit one atlas by default. -Bare removes every optional art plate.
+# Neither case renames source files or regenerates the reviewed archive.
+param([switch]$Bare)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$target = Join-Path $repo 'dist/fallback-0.2.0'
+$target = Join-Path $repo $(if ($Bare) {'dist/bare-0.3.0'} else {'dist/fallback-0.3.0'})
 if (Test-Path -LiteralPath $target) {
     throw "Existing fallback comparison at $target. Preserve it before preparing a new one."
 }
@@ -18,15 +19,18 @@ foreach ($folder in @('art','audio','sim','ui','booth')) {
     $destination = Join-Path $target $folder
     New-Item -ItemType Directory -Path $destination | Out-Null
     Get-ChildItem -LiteralPath (Join-Path $repo $folder) -File |
-        Where-Object { $_.Name -notlike 'landmarks.svg*' } |
+        Where-Object { $_.Name -notlike 'landmarks.svg*' -and
+            -not ($Bare -and $folder -eq 'art' -and $_.Name -like '*.svg*') } |
         Copy-Item -Destination $destination
 }
 if (Test-Path -LiteralPath (Join-Path $target 'art/landmarks.svg')) { throw 'Unexpected atlas' }
 Push-Location $target
 $previous = $env:GULLPOST_NO_ATLAS
+$previousBare = $env:GULLPOST_BARE
 $profilePath = $env:APPDATA
 try {
     $env:GULLPOST_NO_ATLAS = '1'
+    $env:GULLPOST_BARE = if ($Bare) {'1'} else {$null}
     $env:APPDATA = (New-Item -ItemType Directory -Force -Path (Join-Path $target 'dist/local')).FullName
     New-Item -ItemType File -Force -Path (Join-Path $target 'dist/.gdignore') | Out-Null
     godot --headless --path . --import
@@ -40,5 +44,6 @@ try {
 } finally {
     $env:APPDATA = $profilePath
     $env:GULLPOST_NO_ATLAS = $previous
+    $env:GULLPOST_BARE = $previousBare
     Pop-Location
 }

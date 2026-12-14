@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="256" viewBox="0 0 1120 256">
+  <!-- Printed through the existing keel polygon. The outer 23% on each side
+       stays rigid. All marks that affect play are drawn above this layer. -->
+  <defs>
+    <linearGradient id="lacquer" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#a62923"/>
+      <stop offset=".26" stop-color="#dd4634"/>
+      <stop offset=".65" stop-color="#cb362a"/>
+      <stop offset="1" stop-color="#9d2723"/>
+    </linearGradient>
+  </defs>
+  <path fill="#142f49" d="M0 0H1120V256H0Z"/>
+  <path fill="url(#lacquer)" d="M12 0H1107L1031 180Q920 210 562 211Q218 210 80 161Z"/>
+  <path fill="#9f2925" d="M26 56Q168 114 258 181L62 169ZM1067 53Q961 86 897 197L1030 169Z"/>
+  <path fill="#ed6940" d="M40 68L153 87 107 90ZM928 89L1079 42 1045 67Z"/>
+  <path fill="#8a2929" d="M4 13Q132 35 258 36H862Q987 35 1116 13L1100 50Q1013 61 862 65H258Q101 62 20 45Z"/>
+  <path fill="#eab76b" d="M13 21Q148 39 258 39H862Q969 38 1108 20L1104 32Q978 50 862 50H258Q147 50 17 32Z"/>
+  <path fill="#ffe9a2" d="M942 38Q1032 32 1106 20L1102 26Z"/>
+  <path fill="#152e49" d="M54 133Q169 181 562 181Q886 181 1069 136L1050 211 1025 256H69Z"/>
+  <path fill="#284860" d="M108 157Q251 186 560 188Q904 185 1034 154Q896 216 572 218Q304 218 108 157Z"/>
+  <path fill="#294c61" d="M953 230L997 183 1048 158 1020 193 986 226Z"/>
+  <path fill="#c9432f" d="M993 124L1045 89 1024 128 963 145Z"/>
+  <path fill="none" stroke="#fa8556" stroke-width="4" d="M976 124L1019 96 1037 90M145 108L191 135"/>
+  <path fill="#812824" d="M91 67L152 98 140 100ZM957 125L1011 70 1020 69Z"/>
+</svg>

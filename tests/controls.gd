@@ -2,6 +2,7 @@ extends SceneTree
 
 const Main = preload("res://ui/Main.tscn")
 const Regatta = preload("res://sim/Regatta.gd")
+const Ink = preload("res://art/StageInk.gd")
 
 var checks := 0
 var failures: Array[String] = []
@@ -130,6 +131,7 @@ func _run() -> void:
 	var game = Main.instantiate()
 	root.add_child(game)
 	check_postmarks(game)
+	check_prints()
 	check_sound(game)
 	game.audio.set_enabled(false)
 	await process_frame
@@ -255,6 +257,33 @@ func check_postmarks(game) -> void:
 			check(bounds.size.x > 300 and bounds.size.y > 300,"stop %d is visible" % (cell+1))
 			check(bounds.end.y == 480 and bounds.position.x > 0 and bounds.end.x < 512,
 				"stop %d has a shared baseline and clear margins" % (cell+1))
+
+func check_prints() -> void:
+	var bare := OS.get_environment("GULLPOST_BARE") == "1"
+	var sizes := {"gull":Vector2(1024,768),"wing":Vector2(608,384),
+		"bay":Vector2(1920,648),"piles":Vector2(912,240),"quay":Vector2(912,240),
+		"hull":Vector2(1120,256)}
+	for part: String in sizes:
+		var file := "res://art/"+part+".svg"
+		var texture := Ink.plate(file,sizes[part])
+		check((texture == null) == bare,part+" availability and dimensions")
+		if not texture:
+			continue
+		var image := texture.get_image()
+		check(image.has_mipmaps(),part+" samples are filtered at booth size")
+		var bounds := image.get_used_rect()
+		check(bounds.get_area() > 10000,part+" has painted pixels")
+		if part in ["bay","hull"]:
+			check(bounds.size == image.get_size() and image.get_pixel(0,0).a > 0.99,part+" full bleed")
+		else:
+			check(image.get_pixel(0,0).a == 0 and image.get_pixel(image.get_width()-1,0).a == 0,part+" clear matte")
+		if part in ["gull","wing","quay","piles"]:
+			Ink.plates[file] = null
+			check(not Ink.printed_gull() if part in ["gull","wing"] else not Ink.printed_quay(),
+				"missing "+part+" uses complete drawn fallback")
+			Ink.plates[file] = texture
+	check(Ink.printed_gull() != bare,"gull and wing load together")
+	check(Ink.printed_quay() != bare,"deck and posts load together")
 
 func check_sound(game) -> void:
 	var sound = game.audio

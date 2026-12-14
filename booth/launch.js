@@ -82,7 +82,7 @@
 				[state.motion ? "Motion reduced" : "Motion full", "motion"],
 				[state.contrast ? "High contrast" : "Standard contrast", "contrast"], ["Credits", "credits"], ["Back", "back"]]);
 		} else if (state.panel) {
-			if (state.panel === "credits") mobileReadout.textContent = "Original art, music and harbor cues. Built in Godot. See the booth guide for credits.";
+			if (state.panel === "credits") mobileReadout.textContent = "Original music and cues. The vector art was drawn for this game. See the booth guide for credits.";
 			buttons([["Back", "back"]]);
 		} else if (state.phase === "attract" || state.phase === "results") {
 			buttons([["Practice", "practice"], ["How to play", "help"], ["Settings", "settings"]]);

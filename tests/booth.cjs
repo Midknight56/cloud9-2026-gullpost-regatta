@@ -10,15 +10,16 @@ const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
 const fallback = process.env.GULLPOST_NO_ATLAS === "1";
-const repo = path.join(__dirname, "..", fallback ? "dist/fallback-0.2.0" : "");
+const bare = process.env.GULLPOST_BARE === "1";
+const repo = path.join(__dirname, "..", bare ? "dist/bare-0.3.0" : fallback ? "dist/fallback-0.3.0" : "");
 const instrumented = process.env.GULLPOST_PROBES === "1";
-const evidence = path.join(repo, "dist", "evidence-0.2.0", instrumented ? "output" : "");
-const booth = path.join(repo, "dist", "extract-0.2.0");
-const zip = path.join(repo,"dist","gullpost-0.2.0-offline.zip");
+const picturesOnly = process.env.GULLPOST_PICTURES === "1";
+const evidence = path.join(repo, "dist", "evidence-0.3.0", picturesOnly ? "preview" : instrumented ? "output" : "");
+const booth = path.join(repo, "dist", "extract-0.3.0");
+const zip = path.join(repo,"dist","gullpost-0.3.0-offline.zip");
 const root = "http://127.0.0.1:8765";
 const turns = Number(process.env.GULLPOST_TURNS || 2);
 const quick = process.env.GULLPOST_QUICK === "1";
-const picturesOnly = process.env.GULLPOST_PICTURES === "1";
 
 // Measure the actual composited HUD. Timestamp receipt before PNG decoding.
 // There is no dependency on the game's phase event to decide when a pixel changed.
@@ -135,6 +136,11 @@ async function main() {
 		await game.mouse.click(960, 671);
 		await game.waitForFunction(() => Gullpost.state().panel === "settings", null, { timeout: 3500 });
 		await game.screenshot({ path: path.join(evidence, "02-settings.png") });
+		await game.mouse.click(911,548);
+		await game.waitForFunction(()=>Gullpost.state().panel === "credits");
+		await game.screenshot({ path:path.join(evidence,"02-credits.png") });
+		await game.keyboard.press("Escape");
+		await game.waitForFunction(()=>Gullpost.state().panel === "settings");
 		for (const [y, option] of [[282,"audio"],[345,"music"],[408,"motion"],[471,"contrast"]]) {
 			const before = await game.evaluate((name) => Gullpost.state()[name],option);
 			await game.mouse.click(640,y);
@@ -160,6 +166,16 @@ async function main() {
 		}
 		if (picturesOnly) {
 			report.pictureOnly = true;
+			await game.keyboard.press("Space");
+			await game.waitForFunction(()=>Gullpost.state().phase==="play");
+			await game.screenshot({path:path.join(evidence,"perch.png")});
+			await game.keyboard.press("Space");
+			await delay(65);
+			await game.screenshot({path:path.join(evidence,"flight.png")});
+			await game.waitForFunction(()=>/sealed|catch|Overboard/.test(Gullpost.state().label));
+			await delay(220);
+			await game.screenshot({path:path.join(evidence,"landing.png")});
+			assert.deepEqual([...report.pageErrors,...report.consoleErrors,...report.external],[]);
 			return;
 		}
 		const stopNames = ["Breakwater","Old Lantern","Sunward Shoal","East Lock","Salt Wharf","Tern Channel","Signal Point","Outer Light"];
@@ -283,6 +299,7 @@ async function main() {
 		report.frameCount = metrics.intervals.length;
 		report.frameIntervalP95 = percentile(metrics.intervals,0.95);
 		report.framesUnder20msPercent = 100 * metrics.intervals.filter((interval) => interval <= 20).length / metrics.intervals.length;
+		report.slowIntervalsMs = metrics.intervals.filter(interval=>interval>20).map(ms=>Number(ms.toFixed(2)));
 		report.feedbackCount = metrics.feedback.length;
 		report.feedbackP95 = percentile(metrics.feedback,0.95);
 		if (instrumented) {

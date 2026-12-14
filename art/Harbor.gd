@@ -36,6 +36,13 @@ func _draw() -> void:
 	if still and outcome.has("ferry"):
 		ferry_x = outcome["ferry"]
 	water()
+	ferry_wake(ferry_x)
+	# The tide and wake run behind both rows of timbers. The live deck
+	# stays in front of them even at the leftmost end of its crossing.
+	if printed_quay():
+		var pier_rect := Rect2(0,496,456,120)
+		draw_texture_rect(plate("res://art/piles.svg",Vector2(912,240)),pier_rect,false)
+		draw_texture_rect(plate("res://art/quay.svg",Vector2(912,240)),pier_rect,false)
 	# The bottom 32 px of each cell are transparent so the painted base
 	# can sit exactly at y=440 with no overlap onto the jetty.
 	landmark(slot,Rect2(954,350,96,96),NIGHT if contrast else Color("#30555c"))
@@ -96,6 +103,8 @@ func tide_marker() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 func crane() -> void:
+	draw_rect(Rect2(304,523,100,18),Color("#37534d"))
+	draw_rect(Rect2(312,520,85,8),Color("#d7a75e"))
 	ink_polygon([Vector2(320,527),Vector2(345,54),Vector2(391,54),Vector2(397,527),Vector2(375,527),Vector2(368,97),Vector2(343,527)],DEEP)
 	ink_polygon([Vector2(344,59),Vector2(520,18),Vector2(651,50),Vector2(660,66),Vector2(344,79)],DEEP)
 	ink_polygon([Vector2(355,60),Vector2(520,27),Vector2(625,51),Vector2(355,70)], Color("#db944c"))
@@ -164,21 +173,24 @@ func painted_hull(paint: Texture2D, half: float) -> void:
 	hull_strip(paint,[a,b,c,e],right,b.x,0.77,1)
 	hull_strip(paint,[e,c,d],right,b.x,0.77,1)
 
-func ferry(x: float) -> void:
+func ferry_wake(x: float) -> void:
 	var half := Course.PRACTICE_HALF if practice else Course.DECK_HALF
-	var tick := Vector2(x,Flight.DECK_Y)
 	var wake := sin(animation * 10.2) * 5 if motion else 0.0
 	for index in range(4):
 		var y := 582.0 + index * 11.0
 		var reach := half + 33.0 + index * 11.0
 		line(Vector2(x-reach-wake,y),Vector2(x+reach+wake,y),Color("#b0d8c38e"),2.5)
+
+func ferry(x: float) -> void:
+	var half := Course.PRACTICE_HALF if practice else Course.DECK_HALF
+	var tick := Vector2(x,Flight.DECK_Y)
 	var hull_angle := sin(animation*2.9) * 0.016 if motion and not still else 0.0
 	draw_set_transform(tick,hull_angle)
 	ink_polygon([Vector2(-half-34,9),Vector2(half+34,9),Vector2(half+9,59),Vector2(half-12,68),Vector2(-half+10,68),Vector2(-half-14,51)],NIGHT)
 	ink_polygon([Vector2(-half-30,14),Vector2(half+28,14),Vector2(half+9,48),Vector2(-half-13,48)],Color("#ac4a3b"))
 	ink_polygon([Vector2(-half-25,25),Vector2(half+22,25),Vector2(half+13,41),Vector2(-half-16,41)],Color("#e68355"))
 	line(Vector2(-half-15,49),Vector2(half+11,49),GOLD,2)
-	var paint := plate("res://art/hull.png",Vector2(1120,256))
+	var paint := plate("res://art/hull.svg",Vector2(1120,256))
 	if paint:
 		painted_hull(paint,half)
 	else:

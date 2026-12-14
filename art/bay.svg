@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="648" viewBox="0 0 1280 432">
+  <!-- A 1296-unit panorama cropped by eight units on both sides.
+       Only background ink lives here. Sun, water and signal are in the game. -->
+  <defs>
+    <linearGradient id="paper" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#a6d6d6"/>
+      <stop offset=".48" stop-color="#e7f0db"/>
+      <stop offset="1" stop-color="#ffddb3"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" x2=".25" y1="0" y2="1">
+      <stop stop-color="#adc7b8"/>
+      <stop offset="1" stop-color="#e0dfbc"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" x2=".33" y1="0" y2="1">
+      <stop stop-color="#658f8a"/>
+      <stop offset="1" stop-color="#92b59e"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(-8 0)">
+    <path fill="url(#paper)" d="M0 0H1296V432H0Z"/>
+    <!-- Overlapping washes, like the edge of a second printing plate. -->
+    <path fill="#fff8d9" opacity=".27" d="M0 160Q174 153 312 165T609 179Q837 179 944 170T1296 159V316Q938 335 634 316Q345 292 0 331Z"/>
+    <path fill="#fffce6" opacity=".52" d="M0 309Q183 305 430 329T781 340Q1116 303 1296 317V388H0Z"/>
+    <g fill="#fff9df" opacity=".68">
+      <path d="M446 116L504 110 536 99 565 102 601 115 676 120 579 122 525 120 505 118Z"/>
+      <path d="M464 125L546 125 520 128 473 127ZM593 130L666 128 687 132Z"/>
+      <path d="M771 69L834 64 855 56 874 56 897 62 927 66 968 70 903 72 858 71Z"/>
+      <path d="M769 75L822 74 808 76 765 77ZM901 78H938L970 81Z"/>
+      <path d="M0 244L78 229 108 236 137 237 160 242 197 244 165 248 38 247Z"/>
+    </g>
+    <!-- Distant folded hills are kept pale behind the stop and windsock. -->
+    <path fill="url(#mist)" d="M0 388C117 379 227 344 315 345C382 343 456 358 516 366Q743 336 886 322Q958 326 1005 333Q1162 353 1296 353V432H0Z"/>
+    <path fill="#e7e9cd" opacity=".61" d="M519 366Q676 344 886 322L838 343 723 367 667 391Z"/>
+    <path fill="#c2d0b6" d="M0 348Q61 340 116 347Q307 369 451 389L536 398 736 432H0Z"/>
+    <path fill="#a2beb3" d="M0 361L74 352C166 353 283 374 423 380C467 374 484 370 516 366L655 381 845 390 1126 432H0Z"/>
+    <path fill="#e2e6c9" opacity=".7" d="M510 368L655 381 845 390 797 397 666 391Z"/>
+    <path fill="#8dac9e" d="M0 354Q59 342 127 355C219 372 290 390 405 406C483 414 542 399 594 402L786 432H0Z"/>
+    <path fill="#b9c4a2" d="M0 355Q75 346 134 358Q177 365 225 377Q113 365 0 372Z"/>
+    <path fill="#a2b8a0" d="M1296 391C1225 391 1186 390 1082 401L957 416 778 432H1296Z"/>
+    <path fill="#85a69a" d="M1296 400Q1232 395 1192 398L1050 425 973 432H1296Z"/>
+    <path fill="url(#near)" d="M0 381C108 384 197 411 308 409Q368 409 427 418Q512 428 581 433H0Z"/>
+    <path fill="#597f80" d="M0 404L121 410 210 424 278 432H0Z"/>
+    <!-- Three tiny slate roofs tucked into the far-left ridge. -->
+    <g fill="#fbdfad">
+      <path d="M74 339H88V347H74ZM94 337H116V348H94ZM130 342H142V350H130Z"/>
+    </g>
+    <path fill="#627d80" d="M71 340L80 334 90 338 91 341ZM91 338L101 330 111 333 117 338ZM127 343L135 338 144 342 145 344Z"/>
+    <path fill="#78938a" d="M76 341H80V347H76ZM96 338L102 332 106 338V347H96ZM130 343H135V350H130Z"/>
+    <path fill="#d28557" d="M108 330H111V335H108ZM85 335H87V338H85ZM136 344H139V349H136Z"/>
+    <g fill="none" stroke-linecap="round" stroke-width="1.1">
+      <path stroke="#f3efcc" opacity=".73" d="M1 352Q90 339 184 363M493 369L551 364M566 362L628 354M821 330L883 323M1170 395L1252 391"/>
+      <path stroke="#668d84" opacity=".68" d="M117 368L160 371M175 375L229 380M290 394L318 398M329 400L370 405M434 414L461 417M1235 410L1277 407"/>
+      <path stroke="#cedbbb" opacity=".56" d="M6 393L76 394M92 396L121 399M146 402L187 409M204 410L239 414M1158 421L1210 408M1217 407L1239 404"/>
+    </g>
+  </g>
+</svg>

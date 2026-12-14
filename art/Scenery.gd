@@ -10,7 +10,7 @@ func poly(coords: Array, color: Color) -> void:
 	draw_colored_polygon(pixels, color)
 
 func _draw() -> void:
-	var bay := plate("res://art/bay.png",Vector2(1920,648))
+	var bay := plate("res://art/bay.svg",Vector2(1920,648))
 	if bay:
 		draw_texture_rect(bay,Rect2(0,0,1280,432),false)
 	if not bay:
@@ -23,8 +23,8 @@ func _draw() -> void:
 		cloud(838,97,0.88)
 		cloud(50,259,1.0)
 		cloud(991,195,1.15)
-	draw_circle(Vector2(1067, 261), 105, Color("#ffe9b04d"), true, -1.0, true)
-	draw_circle(Vector2(1067, 261), 74, Color("#ffebbc"), true, -1.0, true)
+	draw_circle(Vector2(1067, 261), 105, Color("#fbbb5840") if bay else Color("#ffe9b04d"), true, -1.0, true)
+	draw_circle(Vector2(1067, 261), 74, Color("#ffdc8e") if bay else Color("#ffebbc"), true, -1.0, true)
 	draw_circle(Vector2(1067, 261), 65, Color("#fff0c3"), true, -1.0, true)
 	if not bay:
 		var clouds := RandomNumberGenerator.new()
@@ -59,13 +59,8 @@ func _draw() -> void:
 	for x in range(961, 1270, 29):
 		draw_line(Vector2(x, 451), Vector2(x - 1, 461), Color("#4b6d6b"), 4, true)
 	lighthouse(1150, 354)
-	var quay := plate("res://art/quay.png",Vector2(912,240))
-	if quay:
-		draw_texture_rect(quay,Rect2(0,496,456,120),false)
-	else:
+	if not printed_quay():
 		wharf()
-	draw_rect(Rect2(304, 523, 100, 18),Color("#37534d"))
-	draw_rect(Rect2(312, 520, 85, 8),Color("#d7a75e"))
 
 func cloud(x: float, y: float, scale_by: float) -> void:
 	draw_set_transform(Vector2(x,y),0,Vector2.ONE*scale_by)

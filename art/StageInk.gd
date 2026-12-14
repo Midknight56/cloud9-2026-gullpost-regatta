@@ -3,6 +3,9 @@ extends Node2D
 static var disc_texture: ImageTexture
 static var plates := {}
 
+func _init() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
 # Optional art is replaceable as individual files. A missing or wrongly sized
 # plate must leave the existing drawn scenery, cues and score geometry intact.
 static func plate(path: String, expected: Vector2) -> Texture2D:
@@ -19,9 +22,53 @@ func landmark(index: int, bounds: Rect2, tint: Color) -> void:
 		var cell := Rect2((index%4)*512, floori(index/4.0)*512,512,512)
 		draw_texture_rect_region(landmarks(),bounds,cell,tint)
 
-# The wheel and crease share a pivot with the folded envelope wing. Keep the
-# highlight on the sunward side when the title illustration faces left.
+# These pairs switch together. A failed import can never leave a bare bird or
+# a floating deck. Each fallback uses the original geometry below.
+static func gull_body() -> Texture2D:
+	return plate("res://art/gull.svg",Vector2(1024,768))
+
+static func envelope_wing() -> Texture2D:
+	return plate("res://art/wing.svg",Vector2(608,384))
+
+static func printed_gull() -> bool:
+	return gull_body() != null and envelope_wing() != null
+
+static func printed_quay() -> bool:
+	return plate("res://art/quay.svg",Vector2(912,240)) != null and plate("res://art/piles.svg",Vector2(912,240)) != null
+
 func mail_gull(at: Vector2, size: float, mirror: bool, fold: float, seconds: float) -> void:
+	if not printed_gull():
+		plain_gull(at,size,mirror,fold,seconds)
+		return
+	const NAVY := Color("#142f49")
+	var direction := -1.0 if mirror else 1.0
+	var scale_xy := Vector2(direction*size,size)
+	draw_set_transform(at,0,scale_xy)
+	draw_texture_rect(gull_body(),Rect2(-31,-26,64,48),false)
+	# The highlight stays on the sunward side even in the left-facing seal.
+	var eye := Vector2(13.2,-13.3)
+	if fmod(seconds,3.7) > 3.58:
+		draw_line(eye-Vector2(2,0),eye+Vector2(2,0),NAVY,1.15,true)
+	else:
+		ink_disc(eye,1.65,NAVY)
+		ink_disc(eye+Vector2(direction*0.47,-0.55),0.55,Color.WHITE)
+	draw_set_transform(at,-direction*fold*0.24,scale_xy)
+	draw_texture_rect(envelope_wing(),Rect2(-23,-12,38,24),false)
+	clockwork(Vector2(-4.2,3),seconds)
+	draw_set_transform(Vector2.ZERO)
+
+func clockwork(pin: Vector2, seconds: float) -> void:
+	const NAVY := Color("#142f49")
+	ink_disc(pin,3.25,NAVY)
+	ink_disc(pin,2.79,Color("#fab94a"))
+	for index in range(6):
+		var spoke := Vector2.from_angle(float(index)*TAU/6.0+seconds*0.28)
+		draw_line(pin+spoke,pin+spoke*2.65,Color("#9a4d2c"),0.65,true)
+		ink_disc(pin+spoke*3,0.49,NAVY)
+	ink_disc(pin,1.36,NAVY)
+	ink_disc(pin,0.7,Color("#fff0ac"))
+
+func plain_gull(at: Vector2, size: float, mirror: bool, fold: float, seconds: float) -> void:
 	const NAVY := Color("#162f44")
 	const FEATHER := Color("#fff4d4")
 	const BRASS := Color("#f5c072")

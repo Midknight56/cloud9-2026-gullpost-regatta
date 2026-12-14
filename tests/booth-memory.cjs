@@ -9,9 +9,9 @@ const { performance } = require("node:perf_hooks");
 const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
-const version = process.env.GULLPOST_MEMORY_VERSION || "0.2.0";
+const version = process.env.GULLPOST_MEMORY_VERSION || "0.3.0";
 const booth = path.join(__dirname,"..","dist","gullpost-"+version);
-const evidence = path.join(booth,"..","evidence-0.2.0");
+const evidence = path.join(booth,"..","evidence-0.3.0");
 const reportPath = path.join(evidence,"booth-memory-"+version+".json");
 const origin = "http://127.0.0.1:8765";
 const mode = process.env.GULLPOST_MEMORY_MODE || "all";

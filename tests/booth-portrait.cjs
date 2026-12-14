@@ -9,8 +9,8 @@ const { mkdir, mkdtemp, readFile, realpath, rm, writeFile } = require("node:fs/p
 const path = require("node:path");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
-const booth = path.join(__dirname,"..","dist","gullpost-0.2.0");
-const evidence = path.join(booth,"..","evidence-0.2.0");
+const booth = path.join(__dirname,"..","dist","gullpost-0.3.0");
+const evidence = path.join(booth,"..","evidence-0.3.0");
 const root = "http://127.0.0.1:8765";
 const report = { cases:[],pageErrors:[],external:[] };
 const execute = promisify(execFile);
@@ -100,6 +100,7 @@ async function run() {
 					await page.touchscreen.tap(x,y);
 					await page.waitForTimeout(180);
 					assert.match(await page.locator("#mobile-readout").textContent(),/Tap to drop/);
+					await page.screenshot({path:path.join(evidence,"portrait-high-contrast.png")});
 					await page.mouse.up();
 					await page.touchscreen.tap(x,y);
 				} else if (actions[kind]) {

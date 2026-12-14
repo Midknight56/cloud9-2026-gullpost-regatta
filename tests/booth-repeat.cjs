@@ -7,8 +7,8 @@ const { mkdir, readFile, writeFile } = require("node:fs/promises");
 const path = require("node:path");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
-const booth = path.join(__dirname, "..", "dist", "gullpost-0.2.0");
-const evidence = path.join(booth, "..", "evidence-0.2.0");
+const booth = path.join(__dirname, "..", "dist", "gullpost-0.3.0");
+const evidence = path.join(booth, "..", "evidence-0.3.0");
 const origin = "http://127.0.0.1:8765";
 const target = Number(process.env.GULLPOST_TURNS || 100);
 const report = { turns: [], blockedRemote: [], errors: [], checkpoints: [] };
