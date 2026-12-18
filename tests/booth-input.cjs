@@ -16,12 +16,15 @@ function fixture() {
 	document.getElementById = (id) => {
 		if (id === "mobile-tap") return button;
 		if (id === "mobile-actions") return commandsRow;
+		// The initials bar is a form with an input and buttons. A bare event target is enough for this fixture.
+		if (id === "initials" || id === "initials-input" || id === "initials-skip") return Object.assign(new EventTarget(), { hidden:true, value:"", contains:() => false });
 		return {};
 	};
 	document.createElement = () => new EventTarget();
 	vm.runInNewContext(source, {
+		Element: class Element {}, GullpostLogic:{ cleanInitials:(value) => String(value) }, GullpostBoard:{}, performance, setTimeout, clearTimeout, setInterval, clearInterval,
 		window, document, location:{ protocol:"file:" },
-		Gullpost:{ receive:(command) => commands.push(command) }
+		Gullpost:{ receive:(command) => commands.push(command), state:() => ({ phase:"", run:"" }) }
 	});
 	function event(target,type,properties = {}) {
 		const input = Object.assign(new Event(type,{ cancelable:true }),properties);

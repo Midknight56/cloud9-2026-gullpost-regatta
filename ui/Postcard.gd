@@ -53,8 +53,10 @@ func _draw() -> void:
 	var footer := booth_name
 	if score_to_beat >= 0:
 		footer += "   Score to beat %d" % score_to_beat
-	var footer_fit := _fit_line(footer,370,13)
-	say(footer_fit["text"],177,558,int(footer_fit["size"]),booth_accent)
+	# The accent colour marks the line. The words stay dark so they read on the cream paper.
+	var footer_fit := _fit_line(footer,350,13)
+	draw_rect(Rect2(177,548,10,10),booth_accent)
+	say(footer_fit["text"],195,558,int(footer_fit["size"]),BLUE,true)
 	label("EIGHT STOPS  /  DELIVERY RECORD",598,126,BLUE)
 	var bounds_list := stamp_rects()
 	for i in range(bounds_list.size()):

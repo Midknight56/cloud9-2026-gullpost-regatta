@@ -104,6 +104,11 @@ async function main() {
 		await game.goto(origin + "/");
 		await game.locator("#canvas").waitFor({ state: "visible", timeout: 30000 });
 		await game.waitForFunction(() => document.documentElement.dataset.lease === "active", null, { timeout: 8000 });
+		if (process.env.GULLPOST_SHOTS) {
+			await fs.mkdir(process.env.GULLPOST_SHOTS, { recursive: true });
+			await game.waitForTimeout(1200);
+			await game.screenshot({ path: path.join(process.env.GULLPOST_SHOTS, "title.png") });
+		}
 		assert.equal(await game.evaluate(() => typeof Gullpost.config), "function");
 		assert.equal(await game.evaluate(() => JSON.parse(Gullpost.config()).name), "Test Booth");
 		assert.equal(await game.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--gold").trim()), "#ff8800");
