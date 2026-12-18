@@ -4,3 +4,5 @@
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-18 11:40 | Junie task (Junie Lite) | gp-01-difficulty | task/difficulty | finished | 4 |
 | 2026-12-18 11:45 | Junie review (Junie Lite) | gp-01-review | task/difficulty | finished | 3 |
+| 2026-12-18 11:50 | Junie task (Junie Lite) | gp-02-booth-logic | task/booth-logic | finished | 4 |
+| 2026-12-18 11:53 | Junie review (Junie Lite) | gp-02-review | task/booth-logic | finished | 2.2 |
