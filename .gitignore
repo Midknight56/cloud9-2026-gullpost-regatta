@@ -22,3 +22,4 @@ private/
 test-results/
 playwright-report/
 .idea/doctool/
+docs/e2e-*.png
