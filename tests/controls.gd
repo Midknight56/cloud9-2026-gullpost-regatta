@@ -309,6 +309,13 @@ func check_booth_bridge(game) -> void:
 	game._poll_bridge()
 	check(game.alias_text == "AF" and game.postcard.alias_text == "AF","bridge alias updates the postcard")
 	check(game.postcard.qr_rows == ["101","010","111"],"bridge QR rows reach the postcard")
+	fake.qr_value = ""
+	var has_qr_decoder: bool = game.has_method("_decode_qr_rows")
+	check(has_qr_decoder,"bridge exposes a QR decoder for the empty response")
+	if has_qr_decoder:
+		var waiting_rows = game.call("_decode_qr_rows",fake.qr_value)
+		check(waiting_rows == [],"empty QR response waits without parsing")
+	fake.qr_value = "{\"rows\":[\"101\",\"010\",\"111\"]}"
 	check(game.postcard.booth_name == "Test Booth" and game.postcard.score_to_beat == 42,
 		"booth details reach the postcard")
 	game.bridge = null
