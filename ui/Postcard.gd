@@ -6,10 +6,16 @@ const LINE = Color("#af8767")
 const PALE = Color("#f3dfad")
 const GOOD = Color("#286451")
 const MISSED = Color("#a2372b")
+const QR_MODULE := 3.0
+const QR_QUIET := 12.0
 
 var summary: Dictionary = {}
 var records: Array[Dictionary] = []
 var alias_text := ""
+var booth_name := "Cloud9 x JetBrains booth"
+var booth_accent := Color("#f5c072")
+var score_to_beat := -1
+var qr_rows: Array[String] = []
 var day := ""
 var ranking := ""
 var time_left := 8.0
@@ -37,18 +43,65 @@ func _draw() -> void:
 	var nearest := float(summary["nearest"])
 	say("%d centered   ·   %d caught" % [summary["centered"],summary["caught"]],177,391,22,INK)
 	if is_finite(nearest):
-		say("Nearest miss  %.1f units" % nearest,177,422,17,BLUE)
+		say("Nearest miss  %.1f units" % nearest,177,419,17,BLUE)
+	say("Precision  %.1f" % float(summary.get("distance",0.0)),177,443,18,INK,true)
+	say("lower wins ties",177,463,14,BLUE)
 	var font_size := 19 if heavy.get_string_size(ranking,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x <= 370 else 16
-	say(ranking,177,479,font_size,BLUE,true)
-	say("READY FOR THE NEXT GUEST",177,539,16,BLUE,true)
+	say(ranking,177,493,font_size,BLUE,true)
+	say("READY FOR THE NEXT GUEST",177,524,16,BLUE,true)
+	var footer := booth_name
+	if score_to_beat >= 0:
+		footer += "   Score to beat %d" % score_to_beat
+	var footer_fit := _fit_line(footer,370,13)
+	say(footer_fit["text"],177,558,int(footer_fit["size"]),booth_accent)
 	label("EIGHT STOPS  /  DELIVERY RECORD",598,126,BLUE)
-	for i in range(8):
-		var origin := Vector2(597 + (i % 4) * 121, 151 + floori(i / 4.0) * 162)
+	var bounds_list := stamp_rects()
+	for i in range(bounds_list.size()):
 		var record := records[i] if i < records.size() else {}
-		stamp(Rect2(origin,Vector2(108,137)),i,record)
-	rule(Vector2(598,510),Vector2(1079,510),LINE,1)
-	say("Tap to sail again",599,539,19,INK,true)
-	say("Resets in %ds" % maxi(1,ceili(time_left)),925,539,17,BLUE)
+		stamp(bounds_list[i],i,record)
+	draw_qr()
+	rule(Vector2(598,545),Vector2(1079,545),LINE,1)
+	say("Tap to sail again",599,565,18,INK,true)
+	say("Resets in %ds" % maxi(1,ceili(time_left)),925,565,16,BLUE)
+
+func qr_box(row_count: int) -> Rect2:
+	var size := maxf(0.0,float(maxi(0,row_count))*QR_MODULE + QR_QUIET*2.0)
+	return Rect2(Vector2(838.5-size*0.5,369),Vector2(size,size))
+
+func stamp_rects() -> Array[Rect2]:
+	var bounds: Array[Rect2] = []
+	for index in range(8):
+		var origin := Vector2(598 + (index % 4) * 120,139 + floori(index / 4.0) * 114)
+		bounds.append(Rect2(origin,Vector2(96,112)))
+	return bounds
+
+func draw_qr() -> void:
+	if qr_rows.is_empty():
+		return
+	var count := qr_rows.size()
+	for row in qr_rows:
+		if row.length() != count:
+			return
+		for column in range(count):
+			if row.substr(column,1) not in ["0","1"]:
+				return
+	var bounds := qr_box(count)
+	draw_rect(bounds,Color.WHITE)
+	for row_index in range(count):
+		for column in range(count):
+			if qr_rows[row_index].substr(column,1) == "1":
+				var origin := bounds.position + Vector2(QR_QUIET+column*QR_MODULE,QR_QUIET+row_index*QR_MODULE)
+				draw_rect(Rect2(origin,Vector2(QR_MODULE,QR_MODULE)),Color.BLACK)
+
+func _fit_line(value: String, max_width: float, start_size: int) -> Dictionary:
+	var text := value
+	var size := start_size
+	var font: Font = heavy if heavy != null else ThemeDB.fallback_font
+	while size > 1 and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > max_width:
+		size -= 1
+	while not text.is_empty() and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > max_width:
+		text = text.left(text.length()-1)
+	return {"text":text,"size":size}
 
 func stamp(bounds: Rect2, index: int, record: Dictionary) -> void:
 	var points: int = int(record.get("points", 0))
@@ -56,32 +109,32 @@ func stamp(bounds: Rect2, index: int, record: Dictionary) -> void:
 	var inside := bounds.grow(-5)
 	surface(bounds, PALE, LINE, 5)
 	for hole in range(7):
-		var x := bounds.position.x + 9.0 + hole * 15.0
+		var x := bounds.position.x + 8.0 + hole * 13.0
 		ink_disc(Vector2(x,bounds.position.y),2.3,PAPER,true,-1,true)
 		ink_disc(Vector2(x,bounds.end.y),2.3,PAPER,true,-1,true)
-	for hole in range(10):
-		var y := bounds.position.y + 8.0 + hole * 13.0
+	for hole in range(9):
+		var y := bounds.position.y + 6.0 + hole * 12.0
 		ink_disc(Vector2(bounds.position.x,y),2.3,PAPER,true,-1,true)
 		ink_disc(Vector2(bounds.end.x,y),2.3,PAPER,true,-1,true)
 	draw_rect(inside,shade,false,1.0)
 	var cx := bounds.get_center().x
 	var y := bounds.position.y
-	centered("%02d" % (index+1),cx,y+26,16,shade,true)
-	var center := Vector2(cx,y+60)
+	centered("%02d" % (index+1),cx,y+22,15,shade,true)
+	var center := Vector2(cx,y+51)
 	if landmarks():
-		landmark(index,Rect2(bounds.position+Vector2(11,42),Vector2(36,36)),shade)
-		center.x += 22
-	ink_arc(center,21,0,TAU,36,shade,1.5,true)
+		landmark(index,Rect2(bounds.position+Vector2(9,35),Vector2(30,30)),shade)
+		center.x += 18
+	ink_arc(center,18,0,TAU,36,shade,1.5,true)
 	if points > 0:
 		if points == 60:
 			draw_set_transform(center, -0.24)
-			envelope(Vector2.ZERO,24,shade)
+			envelope(Vector2.ZERO,21,shade)
 			draw_set_transform(Vector2.ZERO)
 		else:
-			envelope(center,24,shade)
+			envelope(center,21,shade)
 	else:
-		for offset in [-10,0,10]:
+		for offset in [-8,0,8]:
 			ink_disc(center+Vector2(offset,0),2,shade,true,-1,true)
 	var status := "SEALED" if points == 100 else ("CAUGHT" if points == 60 else "MISSED")
-	centered(status,cx,y+100,14,shade,true)
-	centered(Course.NAMES[index],cx,y+120,13,INK)
+	centered(status,cx,y+83,12,shade,true)
+	centered(Course.NAMES[index],cx,y+101,12,INK)

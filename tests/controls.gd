@@ -4,6 +4,43 @@ const Main = preload("res://ui/Main.tscn")
 const Regatta = preload("res://sim/Regatta.gd")
 const Ink = preload("res://art/StageInk.gd")
 
+class FakeBridge:
+	extends RefCounted
+
+	var finish_args: Array = []
+	var qr_value := "{\"rows\":[\"101\",\"010\",\"111\"]}"
+	var alias_value := "AF"
+	var config_calls := 0
+	var config_value := "{\"name\":\"Test Booth\",\"accent\":\"#12ab34\",\"scoreToBeat\":42}"
+
+	func config() -> String:
+		config_calls += 1
+		return config_value
+
+	func finish(run: String, points: int, centered: int, caught: int, accepted: int, distance: float, stamps: String) -> void:
+		finish_args = [run,points,centered,caught,accepted,distance,stamps]
+
+	func qr(_run: String) -> String:
+		return qr_value
+
+	func alias(_run: String) -> String:
+		return alias_value
+
+	func register(_callback: Variant) -> void:
+		pass
+
+	func start(_practice: bool) -> String:
+		return "{\"run\":\"test-run\",\"alias\":\"Guest\",\"day\":\"Today\"}"
+
+	func result(_run: String) -> String:
+		return "Score saved"
+
+	func update(_payload: String) -> void:
+		pass
+
+	func board() -> void:
+		pass
+
 var checks := 0
 var failures: Array[String] = []
 
@@ -220,10 +257,65 @@ func _run() -> void:
 	check(game.clock.phase == Regatta.Phase.RESULTS and game.held_sources.is_empty() and game.pad == -1,"results clear previous controls")
 	game._input(key(KEY_ENTER))
 	check(game.clock.phase == Regatta.Phase.CUE and game.held_sources.has("key-%d" % KEY_ENTER),"next guest starts with a fresh press")
+	check_booth_bridge(game)
 	print("%d injected control checks, %d failures" % [checks,failures.size()])
 	for detail in failures:
 		printerr(detail)
 	quit(0 if failures.is_empty() else 1)
+
+func check_booth_bridge(game) -> void:
+	check(game.has_method("title_copy"),"title draw data is exposed for booth checks")
+	if game.has_method("title_copy"):
+		var title: Dictionary = game.title_copy()
+		check(title.get("skill","") == "Lead the target. The same timing as a skillshot.","title includes the skill line")
+		check(title.get("booth","") == "Cloud9 x JetBrains booth","default booth name is in title draw data")
+		var skill_lines: Array = game._wrap_panel_text(title["skill"],352,22)
+		check(skill_lines.size() == 2 and " ".join(skill_lines) == title["skill"],"title skill wraps to two complete lines")
+		for line in skill_lines:
+			check(game.heavy.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,22).x <= 352,"title skill line fits the panel")
+	check(game.has_method("_bridge_has"),"bridge method guard is available for the fake bridge")
+	if not game.has_method("_bridge_has"):
+		return
+	var fake := FakeBridge.new()
+	game.bridge = fake
+	game._read_booth_config()
+	check(game.booth_name == "Test Booth" and game.booth_accent == Color("#12ab34") and game.score_to_beat == 42,
+		"booth config values are read: %s %s %d" % [game.booth_name,game.booth_accent.to_html(),game.score_to_beat])
+	fake.config_value = "{\"name\":17,\"accent\":\"bad\",\"scoreToBeat\":42.5}"
+	game._read_booth_config()
+	check(game.booth_name == "Test Booth" and game.booth_accent == Color("#12ab34") and game.score_to_beat == 42,
+		"invalid booth config values are ignored")
+	fake.config_value = "{\"name\":\"Test Booth\",\"accent\":\"#12ab34\",\"scoreToBeat\":42}"
+	if game.has_method("title_copy"):
+		var configured_title: Dictionary = game.title_copy()
+		check(configured_title.get("booth","") == "Test Booth","configured booth name appears in title draw data")
+	game.postcard.qr_rows.append("old")
+	game._begin(false)
+	check(fake.config_calls == 3 and game.postcard.qr_rows.is_empty(),"new turns reread config and reset QR rows")
+	game.active_run = "test-run"
+	game.alias_text = "Guest"
+	game.clock.slots.clear()
+	game.clock.slots.append({"points":60,"error":2.3456,"at":0.0})
+	game.clock.accepted = 1
+	game.clock.practice = false
+	game.clock.eligible = true
+	game.clock.phase = Regatta.Phase.RESULTS
+	game._changed(Regatta.Phase.RESULTS)
+	check(fake.finish_args.size() == 7,"finish receives seven arguments")
+	if fake.finish_args.size() == 7:
+		check(fake.finish_args[0] == "test-run" and fake.finish_args[1] == 60,"finish preserves the run and score")
+		check(is_equal_approx(float(fake.finish_args[5]),2.346),"finish sends rounded distance")
+		check(fake.finish_args[6] == "60,0,0,0,0,0,0,0","finish sends all eight stamps")
+	game._poll_bridge()
+	check(game.alias_text == "AF" and game.postcard.alias_text == "AF","bridge alias updates the postcard")
+	check(game.postcard.qr_rows == ["101","010","111"],"bridge QR rows reach the postcard")
+	check(game.postcard.booth_name == "Test Booth" and game.postcard.score_to_beat == 42,
+		"booth details reach the postcard")
+	game.bridge = null
+	game.clock.attract()
+	game.clock.slots.clear()
+	game.clock.accepted = 0
+	game.postcard.qr_rows.clear()
 
 func check_postmarks(game) -> void:
 	check(game.ghost_tick == 243,"demonstration release matches G01")

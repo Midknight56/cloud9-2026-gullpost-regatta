@@ -1,0 +1,78 @@
+extends SceneTree
+
+const Regatta = preload("res://sim/Regatta.gd")
+const Postcard = preload("res://ui/Postcard.gd")
+
+var checks := 0
+var failures: Array[String] = []
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func check(value: bool, detail: String) -> void:
+	checks += 1
+	if not value:
+		failures.append(detail)
+
+func _run() -> void:
+	check_score()
+	check_qr_layout()
+	print("%d checks, %d failures" % [checks,failures.size()])
+	for detail in failures:
+		printerr(detail)
+	quit(0 if failures.is_empty() else 1)
+
+func check_score() -> void:
+	var game := Regatta.new()
+	game.begin(0)
+	var records: Array[Dictionary] = [
+		{"points":100,"error":1.23456},
+		{"points":60,"error":-2.22222},
+		{"points":0,"error":-4.56789},
+		{"points":0,"timeout":true},
+		{"points":100,"error":0.0004},
+		{"points":60,"error":-0.0356},
+		{"points":0,"error":10.1123},
+		{"points":0,"timeout":true}
+	]
+	for index in range(records.size()):
+		game.slot = index
+		game._deliver(records[index].duplicate())
+	var summary: Dictionary = game.score()
+	check(summary.has("distance"),"score includes distance")
+	check(summary.has("stamps"),"score includes stamps")
+	if summary.has("distance"):
+		check(is_equal_approx(float(summary["distance"]),1018.173),"distance sums absolute errors and 500 unit timeouts")
+	if summary.has("stamps"):
+		var expected: Array[int] = [100,60,0,0,100,60,0,0]
+		var stamps: Array = summary["stamps"]
+		check(stamps == expected,"stamps preserve per slot points")
+		check(stamps.size() == 8,"stamps always has eight entries")
+		var stamp_total := 0
+		for points in stamps:
+			stamp_total += int(points)
+		check(stamp_total == summary["points"],"points still equals the sum of stamps")
+	var empty := Regatta.new()
+	empty.begin(0)
+	var empty_summary: Dictionary = empty.score()
+	check(empty_summary.has("distance") and empty_summary.has("stamps"),"unplayed score includes both new keys")
+	if empty_summary.has("distance"):
+		check(float(empty_summary["distance"]) == 0.0,"unplayed score has zero distance")
+	if empty_summary.has("stamps"):
+		check(empty_summary["stamps"] == [0,0,0,0,0,0,0,0],"unplayed score has eight zero stamps")
+
+func check_qr_layout() -> void:
+	var postcard = Postcard.new()
+	check(postcard.has_method("qr_box"),"postcard exposes QR bounds")
+	check(postcard.has_method("stamp_rects"),"postcard exposes stamp bounds")
+	if not postcard.has_method("qr_box") or not postcard.has_method("stamp_rects"):
+		return
+	var qr: Rect2 = postcard.qr_box(49)
+	var paper := Rect2(140,72,994,512)
+	check(qr.position.x >= paper.position.x and qr.position.y >= paper.position.y and
+		qr.end.x <= paper.end.x and qr.end.y <= paper.end.y,"QR box stays inside the paper")
+	var stamps: Array = postcard.stamp_rects()
+	check(stamps.size() == 8,"postcard exposes eight stamp rectangles")
+	for bounds in stamps:
+		check(not qr.intersects(bounds),"QR box does not overlap a stamp")
+	postcard.free()
