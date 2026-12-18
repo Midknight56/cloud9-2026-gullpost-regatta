@@ -115,7 +115,7 @@
 
 	function validPostcard(card) {
 		if (!card || typeof card !== "object" || !validDay(card.day) || !validAlias(card.alias) ||
-			!validScore({ ...card, accepted: 8 }) || card.distance >= 10000) return false;
+			!validScore({ ...card, accepted: 8 })) return false;
 		if (!Array.isArray(card.stamps) || card.stamps.length !== 8 ||
 			!card.stamps.every((stamp) => Number.isInteger(stamp) && [0, 60, 100].includes(stamp))) return false;
 		const centered = card.stamps.filter((stamp) => stamp === 100).length;

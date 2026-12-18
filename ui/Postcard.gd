@@ -8,6 +8,7 @@ const GOOD = Color("#286451")
 const MISSED = Color("#a2372b")
 const QR_MODULE := 3.0
 const QR_QUIET := 12.0
+const QR_ROOM := 176.0
 
 var summary: Dictionary = {}
 var records: Array[Dictionary] = []
@@ -64,8 +65,12 @@ func _draw() -> void:
 	say("Tap to sail again",599,565,18,INK,true)
 	say("Resets in %ds" % maxi(1,ceili(time_left)),925,565,16,BLUE)
 
+# 3 px per module, or 2 px when a long link makes a bigger code that would cross the footer rule.
+func qr_module(row_count: int) -> float:
+	return QR_MODULE if float(maxi(0,row_count))*QR_MODULE + QR_QUIET*2.0 <= QR_ROOM else 2.0
+
 func qr_box(row_count: int) -> Rect2:
-	var size := maxf(0.0,float(maxi(0,row_count))*QR_MODULE + QR_QUIET*2.0)
+	var size := maxf(0.0,float(maxi(0,row_count))*qr_module(row_count) + QR_QUIET*2.0)
 	return Rect2(Vector2(838.5-size*0.5,369),Vector2(size,size))
 
 func stamp_rects() -> Array[Rect2]:
@@ -86,12 +91,13 @@ func draw_qr() -> void:
 			if row.substr(column,1) not in ["0","1"]:
 				return
 	var bounds := qr_box(count)
+	var module := qr_module(count)
 	draw_rect(bounds,Color.WHITE)
 	for row_index in range(count):
 		for column in range(count):
 			if qr_rows[row_index].substr(column,1) == "1":
-				var origin := bounds.position + Vector2(QR_QUIET+column*QR_MODULE,QR_QUIET+row_index*QR_MODULE)
-				draw_rect(Rect2(origin,Vector2(QR_MODULE,QR_MODULE)),Color.BLACK)
+				var origin := bounds.position + Vector2(QR_QUIET+column*module,QR_QUIET+row_index*module)
+				draw_rect(Rect2(origin,Vector2(module,module)),Color.BLACK)
 
 func _fit_line(value: String, max_width: float, start_size: int) -> Dictionary:
 	var text := value

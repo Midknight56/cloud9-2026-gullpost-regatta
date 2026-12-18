@@ -32,6 +32,11 @@ async function rankedTurn(page) {
 		await page.keyboard.press("Space");
 		await page.waitForFunction(() => !Gullpost.state().label.endsWith("Tap to drop"), null, { timeout: 1200 });
 		await page.waitForFunction(() => /sealed|catch|Overboard|Too late/.test(Gullpost.state().label), null, { timeout: 1800 });
+		if (process.env.GULLPOST_SHOTS && stop < 4) {
+			await delay(160);
+			await fs.mkdir(process.env.GULLPOST_SHOTS, { recursive: true });
+			await page.screenshot({ path: path.join(process.env.GULLPOST_SHOTS, "landing-" + (stop + 1) + ".png") });
+		}
 	}
 	await page.waitForFunction(() => Gullpost.state().phase === "results", null, { timeout: 6500 });
 	await page.waitForFunction(() => /Daily rank/.test(Gullpost.state().label), null, { timeout: 2000 });

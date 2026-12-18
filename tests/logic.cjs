@@ -153,7 +153,7 @@ check("postcard decoder rejects invalid, missing, duplicate and extra fields", (
 		encoded.replace("s=100,100,60,0,100,60,100,0", "s=100,100,50,0,100,60,100,0"),
 		encoded.replace("a=Tern%20123", "a=%3Cbad%3E"),
 		encoded.replace("m=87.4", "m=NaN"),
-		encoded.replace("m=87.4", "m=10000"),
+		encoded.replace("m=87.4", "m=10241"),
 		encoded.replace("m=87.4", "m=1.0001"),
 		encoded.replace("d=2026-12-18", "d=2026-02-30"),
 		encoded.replace("a=Tern%20123", "a=%ZZ")
