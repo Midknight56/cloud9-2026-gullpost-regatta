@@ -8,3 +8,7 @@
 - Godot 4.7.2 is MIT-licensed. Run `godot --headless --path . --script res://tools/export_notices.gd` to regenerate the notices from the exact installed engine when changing versions.
 - Packaging adapts the bundled WebGL object registry in `index.js` to reuse released names within each of the buffer, vertex array and sync tables. The source adjustment is in `tools/gl-pool.cjs`. The engine installation and WebAssembly binary are unchanged.
 - The optional Playwright automation uses a separate development dependency. Playwright and its browser binaries are outside the delivered game folder.
+
+## QR code encoder
+
+- `booth/qrcodegen.js` is the QR Code generator library by Project Nayuki, version from the public repository `nayuki/QR-Code-generator` (`typescript-javascript/qrcodegen.ts`), compiled to plain JavaScript with TypeScript 5.9.3 and no other change. Licence: MIT. Copyright (c) Project Nayuki. The full licence text is the header of that file. It runs in the browser with no network call.
