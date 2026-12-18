@@ -1,0 +1,160 @@
+"""Builds the Gullpost Regatta film from the takes made by capture.mjs.
+
+    python docs/film/assemble.py <films folder>
+
+Cuts between the recorded pages (game, second screen board, postcard page, the repo files), burns in captions and
+writes the exact .srt from the same times. The game's own sound is kept. The voice is added afterwards by
+voice.py. Run from the repo root.
+"""
+import bisect
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+OUT = Path(sys.argv[1] if len(sys.argv) > 1 else r"films\gullpost-regatta")
+REPO = Path(__file__).resolve().parents[2]
+FFMPEG = r"ffmpeg"
+FPS = 30
+marks = json.loads((OUT / "marks.json").read_text())
+T0 = marks["t0"]
+M = marks["mark"]
+END = M["end-game"]
+
+
+def run(*args):
+    subprocess.run([FFMPEG, "-v", "error", "-y", *map(str, args)], check=True)
+
+
+def frames(name):
+    data = json.loads((OUT / f"{name}.frames.json").read_text())["frames"]
+    return [t for t, _ in data], [f for _, f in data]
+
+
+def clip(name, start_abs, seconds, label):
+    """A constant 30 per second clip of one recorded page, from absolute time start_abs."""
+    times, files = frames(name)
+    folder = OUT / "frames" / name
+    listing = OUT / f"{label}.txt"
+    lines = []
+    ticks = round(seconds * FPS)
+    for i in range(ticks):
+        at = start_abs + i / FPS
+        k = max(0, bisect.bisect_right(times, at) - 1)
+        lines.append(f"file '{(folder / files[k]).as_posix()}'\nduration {1 / FPS:.6f}")
+    lines.append(f"file '{(folder / files[max(0, bisect.bisect_right(times, start_abs + seconds) - 1)]).as_posix()}'")
+    listing.write_text("\n".join(lines))
+    target = OUT / f"{label}.mp4"
+    if os.environ.get("REUSE") and target.exists():
+        return target
+    run("-f", "concat", "-safe", "0", "-i", listing, "-vf", f"fps={FPS},scale=1920:1080,format=yuv420p",
+        "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", "-an", target)
+    listing.unlink()
+    return target
+
+
+segments = []  # (label, name, start_abs, seconds)
+
+
+def game_cut(label, source, a, b):
+    """Part of the first take: a to b seconds after the take began."""
+    segments.append((label, source, T0 + a, b - a))
+
+
+# the first take, always continuous in time, so the game sound stays in step
+game_cut("s01", "game", 0.0, 46.5)
+game_cut("s02", "board", 46.5, 50.136)
+game_cut("s03", "card", 50.136, 56.0)
+game_cut("s04", "game", 56.0, 100.5)
+game_cut("s05", "board", 100.5, 104.5)
+game_cut("s06", "game", 104.5, END)
+viewer = [("v-e2e", 9), ("v-state", 5), ("v-outside", 6), ("v-task", 5.5), ("v-log", 5), ("v-guidelines", 4), ("v-rider", 5.5)]
+for name, seconds in viewer:
+    times, _ = frames(name)
+    segments.append((name, name, times[0] + 0.15, seconds))
+segments.append(("s99", "game", T0 + 0.0, 5.5))  # the close: the product, working, from the first take
+
+parts = []
+for label, source, start, seconds in segments:
+    parts.append(clip(source, start, seconds, label))
+silent = OUT / "silent.mp4"
+(OUT / "concat.txt").write_text("\n".join(f"file '{p.as_posix()}'" for p in parts))
+run("-f", "concat", "-safe", "0", "-i", OUT / "concat.txt", "-c", "copy", silent)
+total = sum(s for *_, s in segments)
+
+log = (REPO / "docs" / "JETBRAINS-LOG.md").read_text(encoding="utf-8")
+tasks = len(re.findall(r"Junie task", log))
+reviews = len(re.findall(r"Junie review", log))
+rider = "584"
+cum = {}
+pos = 0.0
+for label, _, _, seconds in segments:
+    cum[label] = (pos, pos + seconds)
+    pos += seconds
+
+captions = [
+    (0.0, 4.6, "Gullpost Regatta: a one tap mail drop game for a Cloud9 booth."),
+    (4.6, 9.6, "Tap once. The bag swings, so lead the moving ferry."),
+    (9.6, 15.6, "A booth game must teach itself in seconds, then hand over to the next guest."),
+    (15.6, 22.0, "Cloud9 calls its booth game offline capable, with a leaderboard. Source: Cloud9 case study."),
+    (22.0, 28.0, "Lead the target. The same timing as a skillshot."),
+    (28.0, 34.5, "Eight ferries, one tap each. The breeze flag shows where the wind pushes the bag."),
+    (34.5, 40.5, "A direct hit on the hatch scores 100. The rest of the deck scores 60."),
+    (40.5, 46.5, "The postcard shows points, total miss and a QR code. Top ten guests add initials."),
+    (46.5, 50.1, "The second screen board updates by itself."),
+    (50.1, 56.0, "Scan the code and the same postcard opens on the guest's phone."),
+    (56.0, 62.0, "Next guest. A second visitor starts at once, with nothing carried over."),
+    (62.0, 69.0, "Each ferry has its own path and breeze. A run takes about 45 seconds."),
+    (69.0, 76.0, "On the Booth setting the last four ferries have a wider deck, so late ferries stay winnable."),
+    (76.0, 83.0, "Everything runs offline from the booth PC. The tests block every network request."),
+    (83.0, 92.5, "Every landing shows its distance from the hatch, in plain units."),
+    (92.5, 100.5, "Second visitor done: points, total miss and a new QR code."),
+    (100.5, 104.5, "The board now ranks both guests by points, then total miss."),
+    (104.5, 110.5, "After eight seconds the score screen resets by itself for the next guest."),
+    (110.5, END, "Practice shows the projected path. It never touches the board."),
+    (cum["v-e2e"][0], cum["v-e2e"][1], "We tested the packaged build end to end: 36 of 36 checks pass at 1280 by 720 and 1920 by 1080."),
+    (cum["v-state"][0], cum["v-state"][1], "All 57,697 model checks pass."),
+    (cum["v-outside"][0], cum["v-outside"][1], "The QR encoder matches a public capacity table, 10 of 10."),
+    (cum["v-task"][0], cum["v-task"][1], "JetBrains Junie wrote each change from a task file like this one."),
+    (cum["v-log"][0], cum["v-log"][1], f"Every Junie run is logged: {tasks} tasks and {reviews} reviews."),
+    (cum["v-guidelines"][0], cum["v-guidelines"][1], "Junie's guidelines keep commits clean and tests first."),
+    (cum["v-rider"][0], cum["v-rider"][1], f"Rider checked the Godot project: {rider} reports, triaged."),
+    (cum["s99"][0], cum["s99"][1], "Gullpost Regatta. Open source and ready for the booth."),
+]
+
+
+def stamp(t):
+    h, rest = divmod(t, 3600)
+    m, s = divmod(rest, 60)
+    return f"{int(h):02d}:{int(m):02d}:{int(s):02d},{int(round((s - int(s)) * 1000)):03d}".replace(",1000", ",999")
+
+
+srt = OUT / "film.srt"
+srt.write_text("\n\n".join(f"{i}\n{stamp(a)} --> {stamp(b - 0.05)}\n{text}" for i, (a, b, text) in enumerate(captions, 1)) + "\n", encoding="utf-8")
+
+# the game sound: normalised, padded with silence to the film length
+audio = OUT / "sound.wav"
+run("-i", OUT / "game.webm", "-af", f"loudnorm=I=-20:TP=-2:LRA=9,apad=whole_dur={total:.3f}", "-ar", "48000", "-ac", "2", "-t", f"{total:.3f}", audio)
+
+film = OUT / "gullpost-regatta-silent-voice.mp4"
+
+
+def ass_time(t):
+    h, rest = divmod(t, 3600)
+    m, sec = divmod(rest, 60)
+    return f"{int(h)}:{int(m):02d}:{sec:05.2f}"
+
+
+# captions as ASS so the size is in real pixels of the 1920 x 1080 picture
+head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nWrapStyle: 0\n\n[V4+ Styles]\n"
+        "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding\n"
+        "Style: Cap,Segoe UI,40,&H00FFFFFF,&H00FFFFFF,&HE0140E08,&HE0140E08,-1,0,0,0,100,100,0,0,3,14,0,2,260,260,205,1\n\n"
+        "[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n")
+events = "".join(f"Dialogue: 0,{ass_time(a)},{ass_time(b - 0.05)},Cap,,0,0,0,,{text}\n" for a, b, text in captions)
+(OUT / "film.ass").write_text(head + events, encoding="utf-8")
+os.chdir(OUT)
+run("-i", "silent.mp4", "-i", "sound.wav", "-vf", "ass=film.ass", "-c:v", "libx264", "-crf", "17", "-preset", "medium",
+    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", film.name)
+print(json.dumps({"seconds": round(total, 2), "film": str(film), "captions": len(captions), "tasks": tasks, "reviews": reviews}))
