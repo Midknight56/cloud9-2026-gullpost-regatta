@@ -1,5 +1,24 @@
 # Gullpost Regatta verification
 
+## 0.4.0 booth edition · December 18, 2026
+
+Pro difficulty is unchanged: 57,697 model checks pass. A new Booth setting widens ferries 5 to 8. It is the default for now. Precision (the total distance from the hatch over eight drops) breaks ties. Initials, a QR postcard, a staff PIN and a `booth.json` file are new. The bag is drawn 1.6 times larger with a score pop-up, a splash and a short shake.
+
+| Check | Result |
+| --- | --- |
+| `res://tests/run.gd` | 57,697 checks, 0 failures |
+| `res://tests/controls.gd` | 451 checks, 0 failures |
+| `res://tests/difficulty.gd` | 3,397 checks, 0 failures |
+| `res://tests/booth_godot.gd` | 45 checks, 0 failures |
+| `res://tests/action.gd` | 6,141 checks, 0 failures |
+| `node tests/logic.cjs` | 16 checks, 0 failures (QR matrix decoded by OpenCV) |
+| `node tests/host.cjs` | passes: three ranked turns, board, initials, QR, postcard page, staff PIN, no outside request |
+| `node tests/booth.cjs`, `booth-faults.cjs`, `retention.cjs`, `booth-input.cjs`, `booth-portrait.cjs`, `booth-repeat.cjs` | pass on the 0.4.0 package |
+
+Package: `dist/gullpost-0.4.0-offline.zip`, 24 release files, SHA-256 `dbec7041746c945221abf4758e34141bc3d8f03fe4055c0ddd5767e21d2d41a4` when built. Pictures are in [evidence/0.4.0](evidence/0.4.0/). The [Rider record](RIDER.md) and the [outside check](OUTSIDE-CHECK.md) are new.
+
+Not verified: physical controls, a venue display, human play of the Booth setting and a new film.
+
 ## 0.3.1 daily score maintenance · December 14, 2026
 
 The [19-file manifest](verification/manifest-6cee441b.json) covers `dist/gullpost-0.3.1-offline.zip`. The ZIP weighs 10,640,337 bytes. Its SHA-256 is `6cee441b08efec7cce22b7397a099cc19f748cb593f9f7ad7a730d228a1de63c`. The 0.3.0 archive and records remain separate.

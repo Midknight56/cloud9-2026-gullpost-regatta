@@ -12,7 +12,7 @@
 
 ## In short
 
-Gullpost Regatta 0.3.1 is a one-button booth game for visitors waiting for their next match. Time eight crane drops, stamp an illustrated harbor postcard and see your daily rank. The game runs in Godot 4.7.2 with GDScript and WebGL 2. The companion board uses browser-local IndexedDB. It reads results while the booth is offline.
+Gullpost Regatta 0.4.0 is a one-button booth game for visitors waiting for their next match. Time eight crane drops, stamp an illustrated harbor postcard and see your daily rank. The game runs in Godot 4.7.2 with GDScript and WebGL 2. The companion board uses browser-local IndexedDB. It reads results while the booth is offline.
 
 ## Play in one minute
 
@@ -22,6 +22,17 @@ Gullpost Regatta 0.3.1 is a one-button booth game for visitors waiting for their
 4. Start the next visitor with a new press. The title returns after eight seconds without input.
 
 **Practice** draws the flight arc and the ferry's projected deck edges. In **Settings**, switch off Music for effects only or Sound for silence. High contrast strengthens the rail. Reduced motion keeps the final impression and skips the wing fold and stamp animation. Pause, focus loss, a controller disconnect or a long frame suspends the attempt. Resume within ten seconds in practice or start a fresh ranked run.
+
+## New in 0.4.0: booth layer
+
+- **Skill line.** Lead the target. The same timing as a skillshot.
+- **Difficulty.** Settings has a Pro and a Booth setting. Pro is the course as built. Booth makes ferries 5 to 8 about 40 percent easier (the press window grows 1.2 to 1.5 times, 1.4 on average). Booth is the default.
+- **Booth file.** `booth.json` sets the booth name, accent colour, an optional logo file path you supply, a score to beat, the public site the QR code opens (`siteUrl`) and a four digit staff PIN. No logo file is in the repo.
+- **Precision.** Ties on points are broken by precision, the total distance from the hatch over the eight drops. Lower wins. The postcard and the board show it.
+- **Initials.** A top ten score can add up to three letters for six seconds. Then the random name stays.
+- **QR postcard.** The postcard shows a QR code. It opens `postcard.html` on the site named in `siteUrl`, which draws the same postcard from the link alone. The QR code is made in the page with no network call. When `siteUrl` is empty the link uses the booth's own address, which a guest phone reaches only on the same network or after the site is hosted.
+- **Staff PIN.** The reset page asks for the PIN first. It keeps a guest from tapping the staff page by mistake. It is not security: `booth.json` is a readable file on the booth PC.
+- **Bigger action.** The mailbag is drawn 1.6 times larger. A score pop-up and a splash show at the ferry and a short shake marks a hit. Reduced motion turns off the shake, the rise and the spray.
 
 ## Technological Implementation
 
@@ -71,10 +82,10 @@ godot --headless --path . --script res://tests/run.gd
 godot --headless --path . --script res://tests/controls.gd
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/package.ps1
 python -B tests/package_check.py --manifest
-python dist/gullpost-0.3.1/serve.py
+python dist/gullpost-0.4.0/serve.py
 ```
 
-Open [the game](http://127.0.0.1:8765/) and [the board](http://127.0.0.1:8765/board.html). Press Ctrl+C in the server terminal to stop. Open both links in the same browser profile. The offline ZIP goes to `dist/gullpost-0.3.1-offline.zip`. Packaging checks all 19 files and matches the ZIP contents against the served release.
+Open [the game](http://127.0.0.1:8765/) and [the board](http://127.0.0.1:8765/board.html). Press Ctrl+C in the server terminal to stop. Open both links in the same browser profile. The offline ZIP goes to `dist/gullpost-0.4.0-offline.zip`. Packaging checks all 24 files and matches the ZIP contents against the served release.
 
 For browser automation, use Node 24 and the Playwright package declared in [package.json](tests/package.json). The runners launch an isolated, headless Chrome session and own their own loopback server. Stop an existing booth server before running them.
 
@@ -95,7 +106,7 @@ python -B tests/mix_check.py
 $env:GULLPOST_PROBES = $null
 ```
 
-Leave `GULLPOST_TURNS` unset for the standard run. The repeat test advances the browser clock through 100 muted turns. The real-time test extracts the ZIP and compares the sum of each visitor's eight deliveries with the saved score. Its regular feedback figure measures the state event. The separate probe records the first changed countdown pixels, the browser mix and timing evidence under `dist/evidence-0.3.1/output`.
+Leave `GULLPOST_TURNS` unset for the standard run. The repeat test advances the browser clock through 100 muted turns. The real-time test extracts the ZIP and compares the sum of each visitor's eight deliveries with the saved score. Its regular feedback figure measures the state event. The separate probe records the first changed countdown pixels, the browser mix and timing evidence under `dist/evidence-0.4.0/output`.
 
 The optional GL observer adds a registry reference to the Godot script in a disposable browser session. It leaves the package on disk intact. Omit `GULLPOST_MEMORY_GL` and the separate `--memory` check for a memory run with the ordinary script.
 
@@ -124,4 +135,4 @@ See the [license](LICENSE) and [asset notices](THIRD-PARTY-NOTICES.md).
 
 ## Version notes
 
-The earlier film shows 0.1.1. The [release notes and measurements](docs/STATUS.md) keep results from the 0.2.0, 0.3.0 and 0.3.1 packages separate. The daily board groups entries by release and course.
+The [release notes and measurements](docs/STATUS.md) keep results from the 0.2.0, 0.3.0, 0.3.1 and 0.4.0 packages separate. The daily board groups entries by release and course.
