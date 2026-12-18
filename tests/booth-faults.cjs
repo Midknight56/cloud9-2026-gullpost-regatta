@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
 const { mkdir, readFile, writeFile } = require("node:fs/promises");
 const { createHash } = require("node:crypto");
+const os = require("node:os");
 const path = require("node:path");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 const retention = require("./retention.cjs");
@@ -12,15 +13,33 @@ const booth = path.join(__dirname,"..","dist","gullpost-0.3.1");
 const evidence = path.join(booth,"..","evidence-0.3.1");
 const origin = "http://127.0.0.1:8765";
 const report = { passed: [], errors: [], external: [] };
+const perfectStamps = "100,100,100,100,100,100,100,100";
+const emptyStamps = "0,0,0,0,0,0,0,0";
+const perfectDistance = 596.888;
 
 async function offline(browser,options) {
 	const profile = await browser.newContext({serviceWorkers:"block",...options});
 	await profile.route("**/*",route=>{
-		if (route.request().url().startsWith(origin+"/")) return route.continue();
-		report.external.push(route.request().url());
+		const url = route.request().url();
+		if (url.startsWith(origin+"/")) {
+			if (new URL(url).pathname === "/booth.json") {
+				return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({
+					name:"Cloud9 x JetBrains booth",accent:"#e3be7a",logo:"",scoreToBeat:null,siteUrl:"",pin:"4821"
+				})});
+			}
+			return route.continue();
+		}
+		report.external.push(url);
 		return route.abort("internetdisconnected");
 	});
 	return profile;
+}
+
+async function approveReset(board) {
+	await board.locator("#pin").waitFor({state:"visible"});
+	await board.locator("#pin-input").fill("4821");
+	await board.locator("#pin-check").click();
+	await board.locator("#confirm").waitFor({state:"visible"});
 }
 
 async function guestNavigation(context,game,board) {
@@ -46,6 +65,7 @@ async function guestNavigation(context,game,board) {
 }
 
 async function main() {
+	if (os.freemem() < 8 * 1024 * 1024 * 1024) throw Error("Booth fault suite stopped: less than 8 GB of free memory.");
 	await mkdir(evidence,{ recursive: true });
 	report.releaseSha256 = createHash("sha256").update(await readFile(booth+"-offline.zip")).digest("hex");
 	const server = spawn("python",[path.join(booth,"serve.py")],{ windowsHide:true, stdio:["ignore","pipe","pipe"] });
@@ -57,7 +77,7 @@ async function main() {
 			server.stderr.once("data",(message) => reject(Error(String(message))));
 			server.stdout.once("data",resolve);
 		});
-		browser = await chromium.launch({ channel:process.env.GULLPOST_CHANNEL || "chrome",args:["--enable-unsafe-swiftshader"] });
+		browser = await chromium.launch({ channel:process.env.GULLPOST_CHANNEL || "chrome",args:["--enable-unsafe-swiftshader","--mute-audio"] });
 		report.browser = browser.version();
 		const context = await offline(browser,{viewport:{width:1280,height:775}});
 		await context.addInitScript(() => {
@@ -76,10 +96,10 @@ async function main() {
 		const today = await game.evaluate(() => JSON.parse(Gullpost.start(false)));
 		assert.equal(today.day,"2026-11-18");
 		await game.clock.setFixedTime(new Date(2026,10,18,23,59,49));
-		const fakeEarly = await game.evaluate(async (id) => {
-			await Gullpost.finish(id,800,8,8,8);
+		const fakeEarly = await game.evaluate(async ({id,distance,stamps}) => {
+			await Gullpost.finish(id,800,8,8,8,distance,stamps);
 			return Gullpost.result(id);
-		},today.run);
+		},{id:today.run,distance:perfectDistance,stamps:perfectStamps});
 		assert.match(fakeEarly,/invalid run timing/);
 		report.passed.push("Early finish rejected");
 
@@ -87,11 +107,11 @@ async function main() {
 		const boundary = await game.evaluate(() => JSON.parse(Gullpost.start(false)));
 		await game.clock.setFixedTime(new Date(2026,10,19,0,0,31));
 		await game.waitForTimeout(1350);
-		const firstSave = await game.evaluate(async (id) => {
-			await Promise.all([Gullpost.finish(id,0,0,0,1),Gullpost.finish(id,0,0,0,1)]);
+		const firstSave = await game.evaluate(async ({id,stamps}) => {
+			await Promise.all([Gullpost.finish(id,0,0,0,1,4000,stamps),Gullpost.finish(id,0,0,0,1,4000,stamps)]);
 			const yesterday = await GullpostBoard.readBoard("2026-11-18");
 			return { status:Gullpost.result(id),yesterday,today:await GullpostBoard.readBoard() };
-		},boundary.run);
+		},{id:boundary.run,stamps:emptyStamps});
 		assert.equal(firstSave.yesterday.length,1);
 		assert.equal(firstSave.yesterday[0].points,0);
 		assert.equal(firstSave.today.length,0);
@@ -101,7 +121,8 @@ async function main() {
 		const newDay = await game.evaluate(() => JSON.parse(Gullpost.start(false)));
 		await game.clock.setFixedTime(new Date(2026,10,19,0,1,13));
 		await game.waitForTimeout(1350);
-		await game.evaluate(async (id) => await Gullpost.finish(id,800,8,8,8),newDay.run);
+		await game.evaluate(async ({id,distance,stamps}) => await Gullpost.finish(id,800,8,8,8,distance,stamps),
+			{id:newDay.run,distance:perfectDistance,stamps:perfectStamps});
 		await board.waitForFunction(() => document.querySelectorAll("tbody tr").length === 1);
 		await board.reload();
 		await board.waitForFunction(() => document.querySelectorAll("tbody tr").length === 1);
@@ -121,7 +142,7 @@ async function main() {
 					return request;
 				};
 				try {
-					await Gullpost.finish(id,60,0,1,1);
+					await Gullpost.finish(id,60,0,1,1,3000,"60,0,0,0,0,0,0,0");
 				} finally {
 					IDBObjectStore.prototype.add = old;
 				}
@@ -147,6 +168,7 @@ async function main() {
 		await board.locator("#reset-note").waitFor({ state: "visible" });
 		report.passed.push("Stale standings cannot open a reset on a new day");
 		await board.locator("#reset").click();
+		await approveReset(board);
 		await board.clock.setFixedTime(new Date(2026,10,19,0,0,1));
 		await board.getByRole("button",{ name:"Clear scores" }).click();
 		await board.locator("#reset-note").waitFor({ state: "visible" });
@@ -159,9 +181,11 @@ async function main() {
 		report.passed.push("Reset across midnight keeps both days and asks for fresh confirmation");
 
 		await board.locator("#reset").click();
+		await approveReset(board);
 		await board.getByRole("button",{ name:"Cancel" }).click();
 		assert.equal(await board.locator("tbody tr").count(),1);
 		await board.locator("#reset").click();
+		await approveReset(board);
 		await board.getByRole("button",{ name:"Clear scores" }).click();
 		await board.waitForFunction(() => document.querySelectorAll("tbody tr").length === 0);
 		report.passed.push("Reset requires confirmation");
@@ -180,7 +204,7 @@ async function main() {
 					tx.onabort = () => {db.close();reject(tx.error);};
 				};
 			});
-			await Gullpost.finish(id,800,8,8,8);
+			await Gullpost.finish(id,800,8,8,8,596.888,"100,100,100,100,100,100,100,100");
 			return {label:Gullpost.result(id),rows:await GullpostBoard.readBoard()};
 		},stale.run);
 		assert.match(transfer.label,/Temporary score/);
@@ -235,10 +259,10 @@ async function main() {
 		const wrote = await sender.evaluate(() => JSON.parse(Gullpost.start(false)));
 		await sender.clock.setFixedTime(new Date(2026,10,20,12,0,42));
 		await sender.waitForTimeout(1350);
-		const stored = await sender.evaluate(async (id) => {
-			await Gullpost.finish(id,800,8,8,8);
+		const stored = await sender.evaluate(async ({id,distance,stamps}) => {
+			await Gullpost.finish(id,800,8,8,8,distance,stamps);
 			return { status:Gullpost.result(id),rows:await GullpostBoard.readBoard() };
-		},wrote.run);
+		},{id:wrote.run,distance:perfectDistance,stamps:perfectStamps});
 		assert.equal(stored.rows.length,1);
 		assert.match(stored.status,/Daily rank #1/);
 		await roster.waitForFunction(() => document.querySelectorAll("tbody tr").length === 1);
@@ -248,10 +272,10 @@ async function main() {
 		const equal = await sender.evaluate(() => JSON.parse(Gullpost.start(false)));
 		await sender.clock.setFixedTime(new Date(2026,10,20,12,1,24));
 		await sender.waitForTimeout(1350);
-		const tie = await sender.evaluate(async (id) => {
-			await Gullpost.finish(id,800,8,8,8);
+		const tie = await sender.evaluate(async ({id,distance,stamps}) => {
+			await Gullpost.finish(id,800,8,8,8,distance,stamps);
 			return (await GullpostBoard.readBoard()).map(row=>[row.rank,row.id]);
-		},equal.run);
+		},{id:equal.run,distance:perfectDistance,stamps:perfectStamps});
 		assert.deepEqual(tie,[[1,wrote.run],[1,equal.run]]);
 		await roster.waitForFunction(() => document.querySelectorAll("tbody tr").length === 2);
 		await roster.screenshot({path:path.join(evidence,"12-tied-layout-fixture.png")});
@@ -345,7 +369,11 @@ async function main() {
 	} finally {
 		await writeFile(path.join(evidence,"booth-faults.json"),JSON.stringify(report,null,2)+"\n");
 		if (browser) await browser.close();
-		server.kill();
+		if (server.exitCode === null) {
+			const stopped = new Promise((resolve) => server.once("exit",resolve));
+			server.kill();
+			await stopped;
+		}
 	}
 	console.log("Offline booth cases passed:",report.passed.length,"errors:",report.errors.length,"outside requests:",report.external.length);
 }

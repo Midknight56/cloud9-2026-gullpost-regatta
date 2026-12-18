@@ -31,9 +31,18 @@
 			<a href="booth-guide.html">Booth guide</a>
 			<p id="lease-status" aria-live="polite"></p>
 			<p id="game-status" class="screen-reader" role="status"></p>
+			<form id="initials" hidden>
+				<label for="initials-input">Top 10. Add your initials</label>
+				<input id="initials-input" maxlength="3" autocomplete="off" autocapitalize="characters" inputmode="text">
+				<button class="primary" type="submit">Save</button>
+				<button id="initials-skip" type="button">Skip</button>
+				<span><span id="initials-countdown">6</span> seconds</span>
+			</form>
 			<span class="version">G01 / 0.3.1</span>
 		</div>
 	</main>
+	<script src="qrcodegen.js"></script>
+	<script src="booth-logic.js"></script>
 	<script src="score-bridge.js"></script>
 	<script src="$GODOT_URL"></script>
 	<script>

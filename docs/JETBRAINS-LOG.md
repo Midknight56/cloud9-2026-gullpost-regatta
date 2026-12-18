@@ -8,3 +8,5 @@
 | 2026-12-18 11:53 | Junie review (Junie Lite) | gp-02-review | task/booth-logic | finished | 2.2 |
 | 2026-12-18 12:05 | Junie task (Junie Lite) | gp-03-godot-booth | task/godot-booth | finished | 10.3 |
 | 2026-12-18 12:16 | Junie review (Junie Lite) | gp-03-review | task/godot-booth | finished | 7.5 |
+| 2026-12-18 13:13 | Junie task (Junie Lite) | gp-04-host-booth | task/host-booth | finished | 55.6 |
+| 2026-12-18 13:50 | Junie review (Junie Lite) | gp-04-review | task/host-booth | finished | 29.8 |

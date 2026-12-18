@@ -14,8 +14,8 @@ release = root / "dist" / ("gullpost-" + version)
 archive = release.with_name(release.name + "-offline.zip")
 engine = {"index.html", "index.js", "index.wasm", "index.pck", "index.png",
           "index.audio.worklet.js", "index.audio.position.worklet.js"}
-booth = {"board.html", "board.js", "booth-guide.html", "GODOT-NOTICES.txt", "launch.js",
-         "postmark.svg", "score-bridge.js", "serve.py", "site.css", "Start-Booth.cmd"}
+booth = {"board.html", "board.js", "booth-guide.html", "booth.json", "booth-logic.js", "GODOT-NOTICES.txt", "launch.js",
+         "postcard.html", "postcard.js", "postmark.svg", "qrcodegen.js", "score-bridge.js", "serve.py", "site.css", "Start-Booth.cmd"}
 notices = {"LICENSE", "THIRD-PARTY-NOTICES.md"}
 expected = engine | booth | notices
 files = []

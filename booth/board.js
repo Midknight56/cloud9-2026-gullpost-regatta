@@ -4,10 +4,29 @@
 	const body = document.getElementById("standings");
 	const status = document.getElementById("status");
 	const confirm = document.getElementById("confirm");
+	const pinDialog = document.getElementById("pin");
 	let renderKey = "";
 	let renderedDay;
 	let pending = false;
 	let resetDay;
+	let pinState = { wrong: 0, lockedUntil: 0 };
+	function applyConfig(value = JSON.parse(Gullpost.config())) {
+		document.getElementById("booth-name").textContent = value.name;
+		const scoreToBeat = document.getElementById("score-to-beat");
+		scoreToBeat.hidden = value.scoreToBeat === null;
+		scoreToBeat.textContent = value.scoreToBeat === null ? "" : "Score to beat " + value.scoreToBeat;
+		const logo = document.getElementById("logo");
+		if (logo && value.logo) {
+			if (logo.getAttribute("src") !== value.logo) logo.src = value.logo;
+			logo.hidden = false;
+			logo.onerror = () => logo.remove();
+		} else if (logo) {
+			logo.hidden = true;
+			logo.removeAttribute("src");
+		}
+	}
+	applyConfig();
+	document.addEventListener("gullpost:config", ({ detail }) => applyConfig(detail));
 	const tableCell = (value) => {
 		const cell = document.createElement("td");
 		cell.textContent = value;
@@ -28,7 +47,8 @@
 				renderKey = key;
 				body.replaceChildren(...top.map((row) => {
 					const item = document.createElement("tr");
-					item.append(...[row.rank,row.alias,row.points,row.centered,row.caught].map(tableCell));
+					const precision = Number.isFinite(row.distance) ? row.distance.toFixed(1) : "—";
+					item.append(...[row.rank, row.alias, row.points, precision, row.centered, row.caught].map(tableCell));
 					return item;
 				}));
 			}
@@ -52,6 +72,8 @@
 
 	const reset = document.getElementById("reset");
 	const resetNote = document.getElementById("reset-note");
+	const pinInput = document.getElementById("pin-input");
+	const pinNote = document.getElementById("pin-note");
 	function askAgain() {
 		resetNote.textContent = "The booth day changed. Review the new standings and reset again if needed.";
 		resetNote.hidden = false;
@@ -64,8 +86,29 @@
 		}
 		resetNote.hidden = true;
 		resetDay = renderedDay;
-		confirm.returnValue = "";
-		confirm.showModal();
+		pinInput.value = "";
+		pinNote.textContent = JSON.parse(Gullpost.config()).pin ? "Enter the staff PIN." :
+			"Set a staff PIN in booth.json to reset the board.";
+		pinDialog.showModal();
+		if (JSON.parse(Gullpost.config()).pin) pinInput.focus();
+	}
+	function checkStaffPin(event) {
+		event.preventDefault();
+		const result = GullpostLogic.checkPin(pinInput.value, JSON.parse(Gullpost.config()), pinState, Date.now());
+		pinState = result.state;
+		if (result.ok) {
+			pinDialog.close();
+			confirm.returnValue = "";
+			confirm.showModal();
+			return;
+		}
+		if (result.reason === "no-pin") {
+			pinNote.textContent = "Set a staff PIN in booth.json to reset the board.";
+		} else if (result.reason === "locked" || pinState.lockedUntil > Date.now()) {
+			pinNote.textContent = "Too many tries. Wait 30 seconds.";
+		} else {
+			pinNote.textContent = "That PIN is not right.";
+		}
 	}
 	async function confirmReset() {
 		if (confirm.returnValue !== "reset") return;
@@ -83,9 +126,12 @@
 		reset.hidden = false;
 		reset.addEventListener("click", requestReset);
 		confirm.addEventListener("close", confirmReset);
+		document.getElementById("pin-form").addEventListener("submit", checkStaffPin);
+		document.getElementById("pin-cancel").addEventListener("click", () => pinDialog.close());
 	} else {
 		reset.remove();
 		confirm.remove();
+		pinDialog.remove();
 	}
 	document.getElementById("route").textContent = GullpostBoard.COURSE;
 	GullpostBoard.subscribe(refresh);

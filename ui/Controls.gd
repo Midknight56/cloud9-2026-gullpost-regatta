@@ -569,28 +569,37 @@ func _poll_bridge() -> void:
 			postcard.queue_redraw()
 	if _bridge_has("qr") and postcard.qr_rows.is_empty():
 		var qr_value := str(bridge.qr(active_run))
-		var parsed_qr = JSON.parse_string(qr_value)
-		if parsed_qr is Dictionary and parsed_qr.get("rows") is Array:
-			var rows: Array[String] = []
-			var valid := true
-			for row_value in parsed_qr["rows"]:
-				if not row_value is String:
-					valid = false
-					break
-				var row: String = row_value
-				if rows.size() > 0 and row.length() != rows[0].length():
-					valid = false
-					break
-				for column in range(row.length()):
-					if row.substr(column,1) not in ["0","1"]:
-						valid = false
-						break
-				if not valid:
-					break
-				rows.append(row)
-			if valid and not rows.is_empty() and rows.size() == rows[0].length():
-				postcard.qr_rows = rows
-				postcard.queue_redraw()
+		var rows := _decode_qr_rows(qr_value)
+		if not rows.is_empty():
+			postcard.qr_rows = rows
+			postcard.queue_redraw()
+
+func _decode_qr_rows(qr_value: String) -> Array[String]:
+	var rows: Array[String] = []
+	if qr_value.is_empty():
+		return rows
+	var parsed_qr = JSON.parse_string(qr_value)
+	if not parsed_qr is Dictionary or not parsed_qr.get("rows") is Array:
+		return rows
+	var valid := true
+	for row_value in parsed_qr["rows"]:
+		if not row_value is String:
+			valid = false
+			break
+		var row: String = row_value
+		if rows.size() > 0 and row.length() != rows[0].length():
+			valid = false
+			break
+		for column in range(row.length()):
+			if row.substr(column,1) not in ["0","1"]:
+				valid = false
+				break
+		if not valid:
+			break
+		rows.append(row)
+	if valid and not rows.is_empty() and rows.size() == rows[0].length():
+		return rows
+	return []
 
 func _web_update() -> void:
 	if not _bridge_has("update"):

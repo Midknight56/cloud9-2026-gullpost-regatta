@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Gullpost Regatta · Postcard</title>
+	<link rel="stylesheet" href="site.css">
+	<link rel="icon" href="postmark.svg" type="image/svg+xml">
+</head>
+<body>
+	<main id="postcard" class="postcard-page" hidden>
+		<article class="postcard-sheet">
+			<p class="eyebrow">Coastal Mail Service</p>
+			<h1>Gullpost Regatta</h1>
+			<p id="postcard-name" class="postcard-booth"></p>
+			<p id="postcard-alias" class="postcard-alias"></p>
+			<p id="postcard-day" class="postcard-date"></p>
+			<dl class="postcard-stats">
+				<div><dt>Points of 800</dt><dd id="postcard-points"></dd></div>
+				<div><dt>Centered</dt><dd id="postcard-centered"></dd></div>
+				<div><dt>Caught</dt><dd id="postcard-caught"></dd></div>
+				<div><dt>Precision</dt><dd id="postcard-precision"></dd></div>
+			</dl>
+			<ol id="postcard-stamps" class="stamp-list" aria-label="Ferry stamps"></ol>
+		</article>
+		<footer><a class="action" href="index.html">Play Gullpost Regatta</a></footer>
+	</main>
+	<p id="postcard-invalid" hidden></p>
+	<script src="qrcodegen.js"></script>
+	<script src="booth-logic.js"></script>
+	<script src="postcard.js"></script>
+</body>
+</html>

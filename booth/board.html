@@ -12,18 +12,21 @@
 		<header class="mast">
 			<span class="seal" aria-hidden="true"></span>
 			<div>
-				<p class="eyebrow">Coastal Mail Service  /  Gullpost Regatta</p>
-				<h1>Daily standings</h1>
+				<p class="eyebrow">Daily standings</p>
+				<h1 id="booth-name">Cloud9 x JetBrains booth</h1>
+				<p id="score-to-beat" class="eyebrow" hidden></p>
 			</div>
+			<img id="logo" alt="" hidden>
 			<dl>
 				<div><dt class="eyebrow">Booth date</dt><dd id="day">—</dd></div>
 				<div><dt class="eyebrow">Route</dt><dd id="route">G01</dd></div>
 			</dl>
 		</header>
 		<table class="board-table" aria-describedby="status">
-			<thead><tr><th scope="col">Rank</th><th scope="col">Guest</th><th scope="col">Points</th><th scope="col">Centered</th><th scope="col">Caught</th></tr></thead>
+			<thead><tr><th scope="col">Rank</th><th scope="col">Guest</th><th scope="col">Points</th><th scope="col">Precision</th><th scope="col">Centered</th><th scope="col">Caught</th></tr></thead>
 			<tbody id="standings"></tbody>
 		</table>
+		<p id="tie-rule">Ties are broken by precision, the total distance from the hatch. Lower wins.</p>
 		<p id="status" role="status">Reading the mail ledger…</p>
 		<p id="reset-note" role="alert" hidden></p>
 		<div class="separator"></div>
@@ -40,7 +43,19 @@
 				<button value="reset">Clear scores</button>
 			</form>
 		</dialog>
+		<dialog id="pin">
+			<form id="pin-form">
+				<h2>Staff check</h2>
+				<label for="pin-input">Staff PIN</label>
+				<input id="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+				<p id="pin-note" role="alert"></p>
+				<button id="pin-check" type="submit">Check</button>
+				<button id="pin-cancel" type="button">Cancel</button>
+			</form>
+		</dialog>
 	</main>
+	<script src="qrcodegen.js"></script>
+	<script src="booth-logic.js"></script>
 	<script src="score-bridge.js"></script>
 	<script src="board.js"></script>
 </body>

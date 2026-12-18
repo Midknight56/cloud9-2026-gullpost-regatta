@@ -11,13 +11,18 @@
 	const sessionToken = crypto.randomUUID();
 	const birds = ["Tern", "Gull", "Petrel", "Skua", "Puffin", "Heron"];
 	const activeRuns = new Map();
+	const runAliases = new Map();
+	const savedRows = new Map();
 	const resultMessages = new Map();
+	let config = GullpostLogic.parseConfig({});
+	let hasGoodConfig = false;
 	let openPromise;
 	let maintainedDay;
 	let maintaining = false;
 	let notify;
 	let callback;
 	let lease = "pending";
+	let lastRun = "";
 	let latestState = {};
 	try {
 		notify = new BroadcastChannel(GAME + "-board");
@@ -28,6 +33,43 @@
 	function localDay(time = new Date()) {
 		const pad = (value) => String(value).padStart(2, "0");
 		return time.getFullYear() + "-" + pad(time.getMonth() + 1) + "-" + pad(time.getDate());
+	}
+
+	function luminance(color) {
+		const channels = color.slice(1).match(/.{2}/g).map((part) => parseInt(part, 16) / 255)
+			.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+		return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+	}
+
+	function contrast(first, second) {
+		const levels = [luminance(first), luminance(second)].sort((a, b) => b - a);
+		return (levels[0] + 0.05) / (levels[1] + 0.05);
+	}
+
+	function applyConfig() {
+		const root = document.documentElement;
+		root.style.setProperty("--gold", config.accent);
+		root.style.setProperty("--gold-text", contrast(config.accent, "#102638") >= 4.5 &&
+			contrast(config.accent, "#17364b") >= 4.5 ? config.accent : "#e3be7a");
+		root.style.setProperty("--gold-ink", contrast(config.accent, "#102638") >= contrast(config.accent, "#fff4d4")
+			? "#102638" : "#fff4d4");
+	}
+
+	async function refreshConfig() {
+		const previous = JSON.stringify(config);
+		try {
+			const response = await fetch("booth.json", { cache: "no-store" });
+			if (!response.ok) throw Error("Booth config request failed");
+			config = GullpostLogic.parseConfig(await response.json());
+			hasGoodConfig = true;
+		} catch {
+			if (!hasGoodConfig) config = GullpostLogic.parseConfig({});
+		}
+		applyConfig();
+		if (JSON.stringify(config) !== previous) {
+			document.dispatchEvent(new CustomEvent("gullpost:config", { detail: config }));
+		}
+		return config;
 	}
 
 	function request(work) {
@@ -105,6 +147,7 @@
 	}
 
 	async function claim() {
+		void refreshConfig();
 		void maintain();
 		const now = Date.now();
 		const prior = lease;
@@ -151,14 +194,11 @@
 		const alias = birds[crypto.getRandomValues(new Uint32Array(1))[0] % birds.length] +
 			" " + String(1 + crypto.getRandomValues(new Uint32Array(1))[0] % 999).padStart(3, "0");
 		const run = idFor(day);
+		lastRun = run;
+		runAliases.set(run, alias);
 		if (!practice && lease === "active") activeRuns.set(run, { alias, day, created: Date.now() });
+		document.dispatchEvent(new CustomEvent("gullpost:start", { detail: { run } }));
 		return JSON.stringify({ alias, day, run: activeRuns.has(run) ? run : "" });
-	}
-
-	function validScore(points, centered, caught, accepted) {
-		return [points, centered, caught, accepted].every(Number.isInteger) &&
-			centered >= 0 && centered <= caught && caught <= accepted && accepted >= 1 && accepted <= 8 &&
-			points === centered * 100 + (caught - centered) * 60;
 	}
 
 	function announce(day) {
@@ -169,9 +209,16 @@
 		}
 	}
 
-	async function finish(id, points, centered, caught, accepted) {
+	async function finish(id, points, centered, caught, accepted, distance, stampText) {
 		const ticket = activeRuns.get(id);
-		if (!ticket || !validScore(points, centered, caught, accepted)) return;
+		const roundedDistance = Math.round(distance * 1000) / 1000;
+		const stamps = typeof stampText === "string" && /^(?:0|60|100)(?:,(?:0|60|100)){7}$/.test(stampText)
+			? stampText.split(",").map(Number) : [];
+		const score = { points, centered, caught, accepted, distance: roundedDistance };
+		if (!ticket || !GullpostLogic.validScore(score) || stamps.length !== 8 ||
+			stamps.reduce((sum, stamp) => sum + stamp, 0) !== points ||
+			stamps.filter((stamp) => stamp === 100).length !== centered ||
+			stamps.filter((stamp) => stamp >= 60).length !== caught) return;
 		activeRuns.delete(id);
 		const finishTime = Date.now();
 		const elapsed = finishTime - ticket.created;
@@ -180,7 +227,7 @@
 			return;
 		}
 		const row = { game: GAME, version: VERSION, course: COURSE, day: ticket.day, id,
-			alias: ticket.alias, finished: finishTime, points, centered, caught };
+			alias: ticket.alias, finished: finishTime, points, centered, caught, distance: roundedDistance, stamps };
 		try {
 			await transact(["state", "runs"], "readwrite", async (tx) => {
 				const holder = await request(tx.objectStore("state").get("booth"));
@@ -191,36 +238,59 @@
 			resultMessages.set(id, "Temporary score · board write failed");
 			return;
 		}
+		savedRows.set(id, row);
 		announce(row.day);
+		document.dispatchEvent(new CustomEvent("gullpost:saved", { detail: { id, day: row.day } }));
 		try {
 			const standings = await readBoard(row.day);
 			const placement = standings.find((record) => record.id === id);
+			const configuredTarget = config.scoreToBeat !== null && config.scoreToBeat > points ? config.scoreToBeat : null;
 			const above = standings.filter((record) => record.points > points).at(-1);
-			const detail = above ? " · Score to beat " + above.points : " · Daily best";
+			const target = configuredTarget ?? above?.points;
+			const detail = target !== undefined && target !== null ? " · Score to beat " + target : " · Daily best";
 			resultMessages.set(id, "Daily rank #" + placement.rank + detail);
 		} catch {
 			resultMessages.set(id, "Saved · check the daily board");
 		}
 	}
 
-	function rank(rows) {
-		let lastPoints = Number.NaN;
-		let lastRank = 0;
-		return [...rows].sort((a, b) => b.points - a.points || a.finished - b.finished ||
-			a.id.localeCompare(b.id)).map((row, index) => {
-			if (row.points !== lastPoints) {
-				lastRank = index + 1;
-				lastPoints = row.points;
-			}
-			return { ...row, rank: lastRank };
-		});
-	}
-
 	async function readBoard(day = localDay()) {
 		const key = [GAME, VERSION, COURSE, day];
 		const rows = await transact("runs", "readonly",
 			(tx) => request(tx.objectStore("runs").index("daily").getAll(key)));
-		return rank(rows);
+		return GullpostLogic.rankRows(rows);
+	}
+
+	async function saveInitials(id, value) {
+		const initials = GullpostLogic.cleanInitials(value);
+		const alias = GullpostLogic.initialsAlias(initials, id);
+		if (!alias || !savedRows.has(id)) return false;
+		const updated = await transact("runs", "readwrite", async (tx) => {
+			const store = tx.objectStore("runs");
+			const row = await request(store.get(id));
+			if (!row) return null;
+			row.alias = alias;
+			store.put(row);
+			return row;
+		});
+		if (!updated) return false;
+		savedRows.set(id, updated);
+		runAliases.set(id, alias);
+		announce(updated.day);
+		return true;
+	}
+
+	function qr(id) {
+		const row = savedRows.get(id);
+		if (!row) return "";
+		const card = { day: row.day, alias: runAliases.get(id) || row.alias, points: row.points,
+			centered: row.centered, caught: row.caught, distance: row.distance, stamps: row.stamps };
+		try {
+			const url = GullpostLogic.postcardUrl(config, location.origin, card);
+			return JSON.stringify({ rows: GullpostLogic.qrRows(url) });
+		} catch {
+			return "";
+		}
 	}
 
 	async function clearDay(day) {
@@ -300,9 +370,11 @@
 
 	window.Gullpost = Object.freeze({
 		schema: SCHEMA, register, start, finish, update, board,
+		config: () => JSON.stringify(config), saveInitials, qr,
+		alias: (id) => runAliases.get(id) || "",
 		result: (id) => resultMessages.get(id) || "",
 		receive: (command) => callback?.(command),
-		state: () => ({ ...latestState })
+		state: () => ({ ...latestState, run: lastRun })
 	});
 	// The staff URL selects a local interface. Access to the kiosk itself
 	// must be controlled by the host.
@@ -310,4 +382,6 @@
 	window.GullpostBoard = Object.freeze({
 		localDay, readBoard, maintain, subscribe, VERSION, COURSE, ...(staff ? { clearDay } : {})
 	});
+	applyConfig();
+	void refreshConfig();
 })();

@@ -6,9 +6,87 @@
 	const progressCopy = document.getElementById("progress-copy");
 	const mobileReadout = document.getElementById("mobile-readout");
 	const mobileTap = document.getElementById("mobile-tap");
+	const initials = document.getElementById("initials");
+	const initialsInput = document.getElementById("initials-input");
+	const initialsCountdown = document.getElementById("initials-countdown");
 	let desktopBounds = "";
 	const heldInputs = new Set();
 	const commandsRow = document.getElementById("mobile-actions");
+	let initialsRun = "";
+	let offeredRun = "";
+	let initialsDeadline = 0;
+	let initialsTimer = 0;
+	let countdownTimer = 0;
+
+	function isInitialsEvent(event) {
+		return event.target instanceof Element && Boolean(event.target.closest("#initials"));
+	}
+
+	window.addEventListener("keydown", (event) => {
+		if (!isInitialsEvent(event)) return;
+		heldInputs.clear();
+		if (event.key === " " || event.key === "Enter") event.preventDefault();
+		event.stopImmediatePropagation();
+	}, true);
+
+	function hideInitials() {
+		clearTimeout(initialsTimer);
+		clearInterval(countdownTimer);
+		initialsTimer = 0;
+		countdownTimer = 0;
+		initialsRun = "";
+		const restoreFocus = initials.contains(document.activeElement);
+		initials.hidden = true;
+		if (restoreFocus && !document.hidden) canvas.focus({ preventScroll: true });
+	}
+
+	function showInitials(run) {
+		if (!run || offeredRun === run) return;
+		hideInitials();
+		offeredRun = run;
+		initialsRun = run;
+		initialsInput.value = "";
+		initialsDeadline = performance.now() + 6000;
+		initialsCountdown.textContent = "6";
+		initials.hidden = false;
+		initialsTimer = setTimeout(hideInitials, 6000);
+		countdownTimer = setInterval(() => {
+			initialsCountdown.textContent = String(Math.max(0, Math.ceil((initialsDeadline - performance.now()) / 1000)));
+		}, 100);
+	}
+
+	async function offerInitials() {
+		const state = Gullpost.state();
+		if (state.phase !== "results") {
+			hideInitials();
+			return;
+		}
+		if (!state.run || offeredRun === state.run) return;
+		try {
+			const rows = await GullpostBoard.readBoard();
+			if (Gullpost.state().phase === "results" && Gullpost.state().run === state.run &&
+				GullpostLogic.isTopTen(rows, state.run)) showInitials(state.run);
+		} catch {
+			// Temporary scores cannot be added to the daily board.
+		}
+	}
+
+	initialsInput.addEventListener("input", () => {
+		const clean = GullpostLogic.cleanInitials(initialsInput.value);
+		if (initialsInput.value !== clean) initialsInput.value = clean;
+	});
+	initials.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		if (await Gullpost.saveInitials(initialsRun, initialsInput.value)) hideInitials();
+	});
+	document.getElementById("initials-skip").addEventListener("click", hideInitials);
+	document.addEventListener("gullpost:start", hideInitials);
+	document.addEventListener("gullpost:saved", offerInitials);
+	document.addEventListener("gullpost:state", ({ detail: state }) => {
+		if (state.phase === "results") void offerInitials();
+		else hideInitials();
+	});
+	document.addEventListener("visibilitychange", () => { if (document.hidden) hideInitials(); });
 
 	function resize() {
 		const bounds = canvas.getBoundingClientRect();
@@ -123,7 +201,13 @@
 	}
 	bindStartKey(mobileTap,"down");
 	// The action row is replaced when a turn starts, so keyup can land elsewhere.
-	window.addEventListener("keyup", (event) => release(event.code || event.key));
+	window.addEventListener("keyup", (event) => {
+		if (isInitialsEvent(event)) {
+			event.stopImmediatePropagation();
+			return;
+		}
+		release(event.code || event.key);
+	}, true);
 	mobileTap.addEventListener("click", (event) => {
 		// Retain click-only activation for assistive technology.
 		if (event.detail > 0 || heldInputs.size) return;
