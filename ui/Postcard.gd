@@ -45,8 +45,8 @@ func _draw() -> void:
 	say("%d centered   ·   %d caught" % [summary["centered"],summary["caught"]],177,391,22,INK)
 	if is_finite(nearest):
 		say("Nearest miss  %.1f units" % nearest,177,419,17,BLUE)
-	say("Precision  %.1f" % float(summary.get("distance",0.0)),177,443,18,INK,true)
-	say("lower wins ties",177,463,14,BLUE)
+	say("Total miss  " + format_total_miss(float(summary.get("distance",0.0))),177,443,18,INK,true)
+	say("lower wins a tie",177,463,14,BLUE)
 	var font_size := 19 if heavy.get_string_size(ranking,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x <= 370 else 16
 	say(ranking,177,493,font_size,BLUE,true)
 	say("READY FOR THE NEXT GUEST",177,524,16,BLUE,true)
@@ -66,6 +66,15 @@ func _draw() -> void:
 	rule(Vector2(598,545),Vector2(1079,545),LINE,1)
 	say("Tap to sail again",599,565,18,INK,true)
 	say("Resets in %ds" % maxi(1,ceili(time_left)),925,565,16,BLUE)
+
+# Whole units with a thousands comma, for example 1,099.
+static func format_total_miss(value: float) -> String:
+	var digits := str(roundi(absf(value)))
+	var out := ""
+	while digits.length() > 3:
+		out = "," + digits.substr(digits.length() - 3) + out
+		digits = digits.left(digits.length() - 3)
+	return digits + out
 
 # 3 px per module, or 2 px when a long link makes a bigger code that would cross the footer rule.
 func qr_module(row_count: int) -> float:

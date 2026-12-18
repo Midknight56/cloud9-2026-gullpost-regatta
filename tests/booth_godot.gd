@@ -2,6 +2,7 @@ extends SceneTree
 
 const Regatta = preload("res://sim/Regatta.gd")
 const Postcard = preload("res://ui/Postcard.gd")
+const Controls = preload("res://ui/Controls.gd")
 
 var checks := 0
 var failures: Array[String] = []
@@ -17,6 +18,7 @@ func check(value: bool, detail: String) -> void:
 func _run() -> void:
 	check_score()
 	check_qr_layout()
+	check_wording_and_title()
 	print("%d checks, %d failures" % [checks,failures.size()])
 	for detail in failures:
 		printerr(detail)
@@ -81,3 +83,17 @@ func check_qr_layout() -> void:
 		check(box.end.y <= 545.0 or rows > 57,"QR box with %d rows stays above the footer rule" % rows)
 		check(box.end.x <= paper.end.x and not box.intersects(stamps[7]) and not box.intersects(stamps[4]),"QR box with %d rows stays clear" % rows)
 	postcard.free()
+func check_wording_and_title() -> void:
+	# A visitor reads whole units with a thousands comma, not a decimal.
+	check(Postcard.format_total_miss(1099.1) == "1,099","1099.1 reads 1,099")
+	check(Postcard.format_total_miss(87.4) == "87","87.4 reads 87")
+	check(Postcard.format_total_miss(0.0) == "0","0 reads 0")
+	check(Postcard.format_total_miss(4000.0) == "4,000","4000 reads 4,000")
+	check(Postcard.format_total_miss(1234567.0) == "1,234,567","millions get two commas")
+	# The skill line gets room under the gold rule, and the panel keeps 16 px at the bottom.
+	for lines in [1,2,3]:
+		var rows: Dictionary = Controls.title_baselines(lines)
+		check(float(rows["skill_first"]) - 22.0 * 0.8 - float(rows["rule"]) >= 12.0,"skill line is 12 px or more under the rule with %d lines" % lines)
+		check(float(rows["lead"]) - float(rows["skill_last"]) >= 24.0,"lead line is clear of the skill line with %d lines" % lines)
+		check(float(rows["keys"]) <= 419.0 - 16.0 or lines == 3,"key hint stays inside the panel with %d lines" % lines)
+		check(float(rows["booth"]) < float(rows["keys"]) - 12.0 or lines == 3,"booth name is clear of the key hint with %d lines" % lines)

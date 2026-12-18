@@ -48,9 +48,11 @@ button:focus-visible, a:focus-visible, canvas:focus-visible { outline: 3px solid
 .utility a { color: var(--teal); padding: .35rem .1rem; }
 .utility p { margin: 0; }
 .utility .version { margin-left: auto; }
-#initials { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; padding: .55rem; border: 1px solid var(--rule); border-radius: 7px; background: var(--raised); }
+/* The initials bar sits over the top strip of the game picture, above the postcard, so it is always on screen. */
+#initials { position: absolute; top: .7%; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; flex-wrap: nowrap; align-items: center; gap: .55rem; padding: .3rem .6rem; border: 1px solid var(--gold); border-radius: 7px; background: var(--raised); max-width: 96%; white-space: nowrap; }
+#initials button { min-height: 40px; padding-block: .3rem; }
 #initials label { color: var(--paper); font-weight: 700; }
-#initials input { width: 5rem; min-height: 46px; padding: .45rem; border: 1px solid var(--gold); border-radius: 5px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 800; text-align: center; text-transform: uppercase; }
+#initials input { width: 5rem; min-height: 40px; padding: .45rem; border: 1px solid var(--gold); border-radius: 5px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 800; text-align: center; text-transform: uppercase; }
 #initials span { color: var(--teal); font-variant-numeric: tabular-nums; }
 .mobile-controls { display: none; }
 .screen-reader { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }

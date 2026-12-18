@@ -9,8 +9,8 @@ const path = require("node:path");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 const retention = require("./retention.cjs");
 
-const booth = path.join(__dirname,"..","dist","gullpost-0.4.0");
-const evidence = path.join(booth,"..","evidence-0.4.0");
+const booth = path.join(__dirname,"..","dist","gullpost-0.4.1");
+const evidence = path.join(booth,"..","evidence-0.4.1");
 const origin = "http://127.0.0.1:8765";
 const report = { passed: [], errors: [], external: [] };
 const perfectStamps = "100,100,100,100,100,100,100,100";

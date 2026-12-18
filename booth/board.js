@@ -47,7 +47,7 @@
 				renderKey = key;
 				body.replaceChildren(...top.map((row) => {
 					const item = document.createElement("tr");
-					const precision = Number.isFinite(row.distance) ? row.distance.toFixed(1) : "—";
+					const precision = Number.isFinite(row.distance) ? Math.round(row.distance).toLocaleString("en") : "—";
 					item.append(...[row.rank, row.alias, row.points, precision, row.centered, row.caught].map(tableCell));
 					return item;
 				}));

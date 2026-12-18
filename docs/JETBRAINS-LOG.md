@@ -14,3 +14,4 @@
 | 2026-12-18 14:35 | Junie review (Junie Lite) | gp-05-review | task/action | finished | 9 |
 | 2026-12-18 14:46 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project | task/release | finished, 584 reports | 1 |
 | 2026-12-18 14:50 | lane lead, by hand | fixes: 4 small gaps in task 01, QR alias size, bridge check, initials reopen, QR size on long links, test fixtures for the new launch.js, evidence script | task/release | finished | n/a |
+| 2026-12-18 16:20 | lane lead, by hand | 0.4.1 fixes: initials bar on the picture, total miss wording, title spacing, gitignore | task/fit | finished | n/a |

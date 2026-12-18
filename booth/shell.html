@@ -19,6 +19,13 @@
 				<p id="recovery" hidden>Enable hardware acceleration in a browser with WebGL 2. Use the <a href="booth-guide.html">local booth server</a> for offline play. <a class="action" href="index.html">Retry</a></p>
 			</section>
 			<canvas id="canvas" tabindex="0" aria-label="Gullpost harbor game" hidden>WebGL 2 canvas required.</canvas>
+			<form id="initials" hidden>
+				<label for="initials-input">Top 10. Add your initials</label>
+				<input id="initials-input" maxlength="3" autocomplete="off" autocapitalize="characters" inputmode="text">
+				<button class="primary" type="submit">Save</button>
+				<button id="initials-skip" type="button">Skip</button>
+				<span><span id="initials-countdown">6</span> seconds</span>
+			</form>
 		</div>
 		<div class="mobile-controls" id="mobile-controls" hidden>
 			<p id="mobile-readout" role="status" aria-live="polite">Tap to play. Release, then tap to drop a bag.</p>
@@ -31,14 +38,7 @@
 			<a href="booth-guide.html">Booth guide</a>
 			<p id="lease-status" aria-live="polite"></p>
 			<p id="game-status" class="screen-reader" role="status"></p>
-			<form id="initials" hidden>
-				<label for="initials-input">Top 10. Add your initials</label>
-				<input id="initials-input" maxlength="3" autocomplete="off" autocapitalize="characters" inputmode="text">
-				<button class="primary" type="submit">Save</button>
-				<button id="initials-skip" type="button">Skip</button>
-				<span><span id="initials-countdown">6</span> seconds</span>
-			</form>
-			<span class="version">G01 / 0.4.0</span>
+			<span class="version">G01 / 0.4.1</span>
 		</div>
 	</main>
 	<script src="qrcodegen.js"></script>
