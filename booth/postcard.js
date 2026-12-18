@@ -27,7 +27,7 @@
 		document.getElementById("postcard-points").textContent = String(card.points);
 		document.getElementById("postcard-centered").textContent = String(card.centered);
 		document.getElementById("postcard-caught").textContent = String(card.caught);
-		document.getElementById("postcard-precision").textContent = card.distance.toFixed(1);
+		document.getElementById("postcard-precision").textContent = Math.round(card.distance).toLocaleString("en");
 		const stamps = document.getElementById("postcard-stamps");
 		stamps.replaceChildren(...card.stamps.map((points, index) => {
 			const kind = points === 100 ? "sealed" : points === 60 ? "caught" : "missed";

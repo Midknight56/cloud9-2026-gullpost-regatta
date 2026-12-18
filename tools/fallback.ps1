@@ -3,7 +3,7 @@
 param([switch]$Bare)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$target = Join-Path $repo $(if ($Bare) {'dist/bare-0.4.0'} else {'dist/fallback-0.4.0'})
+$target = Join-Path $repo $(if ($Bare) {'dist/bare-0.4.1'} else {'dist/fallback-0.4.1'})
 if (Test-Path -LiteralPath $target) {
     throw "Existing fallback comparison at $target. Preserve it before preparing a new one."
 }

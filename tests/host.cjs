@@ -94,8 +94,8 @@ async function main() {
 		assert.equal(await board.locator("#logo").isVisible(), true);
 		assert.equal(await board.locator("#score-to-beat").textContent(), "Score to beat 500");
 		assert.deepEqual((await board.locator(".board-table thead th").allTextContents()).map((text) => text.trim()),
-			["Rank", "Guest", "Points", "Precision", "Centered", "Caught"]);
-		assert.match(await board.locator("#tie-rule").textContent(), /Ties are broken by precision, the total distance from the hatch\. Lower wins\./);
+			["Rank", "Guest", "Points", "Total miss", "Centered", "Caught"]);
+		assert.match(await board.locator("#tie-rule").textContent(), /Ties are broken by total miss, the distance from the hatch added over eight drops\. Lower wins\./);
 		assert.equal(await board.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--gold").trim()), "#ff8800");
 		assert.equal(await board.locator("#reset").count(), 0);
 		assert.equal(await board.locator("#pin").count(), 0);
@@ -132,7 +132,7 @@ async function main() {
 			assert.match(saved.status, /Daily rank #\d+/);
 			assert.equal(typeof saved.row.distance, "number");
 			await board.waitForFunction((count) => document.querySelectorAll("tbody tr").length >= count, index + 1);
-			assert.match(await board.locator("tbody tr").nth(index).locator("td").nth(3).textContent(), /^\d+\.\d$/);
+			assert.match(await board.locator("tbody tr").nth(index).locator("td").nth(3).textContent(), /^[\d,]+$/);
 			if (index === 0) {
 				const initials = game.locator("#initials");
 				await initials.waitFor({ state: "visible", timeout: 2000 });
@@ -141,6 +141,21 @@ async function main() {
 					await game.screenshot({ path: path.join(process.env.GULLPOST_SHOTS, "results-initials.png") });
 					await board.screenshot({ path: path.join(process.env.GULLPOST_SHOTS, "board.png") });
 				}
+				// The initials bar, the game picture (postcard, QR code, Next guest, reset countdown) are all on screen with no scrolling.
+				for (const [width, height] of [[1280, 720], [1366, 768], [1440, 900], [1920, 1080]]) {
+					await game.setViewportSize({ width, height });
+					await game.waitForTimeout(150);
+					const fit = await game.evaluate(() => {
+						const inside = (element) => {
+							const box = element.getBoundingClientRect();
+							return box.width > 0 && box.top >= 0 && box.left >= 0 && box.bottom <= innerHeight && box.right <= innerWidth;
+						};
+						return { scrolled: scrollY, initials: inside(document.getElementById("initials")), canvas: inside(document.getElementById("canvas")) };
+					});
+					assert.deepEqual(fit, { scrolled: 0, initials: true, canvas: true }, `initials bar and game fit at ${width}x${height}`);
+					if (process.env.GULLPOST_SHOTS) await game.screenshot({ path: path.join(process.env.GULLPOST_SHOTS, `fit-${width}x${height}.png`) });
+				}
+				await game.setViewportSize({ width: 1280, height: 775 });
 				const countdown = Number(await game.locator("#initials-countdown").textContent());
 				assert.ok(countdown > 0 && countdown <= 6, "initials countdown begins at six seconds or less");
 				const initialsInput = initials.locator("input");
@@ -177,14 +192,14 @@ async function main() {
 				assert.equal(await postcard.locator("#postcard-points").textContent(), String(saved.row.points));
 				assert.equal(await postcard.locator("#postcard-centered").textContent(), String(saved.row.centered));
 				assert.equal(await postcard.locator("#postcard-caught").textContent(), String(saved.row.caught));
-				assert.equal(await postcard.locator("#postcard-precision").textContent(), saved.row.distance.toFixed(1));
+				assert.equal(await postcard.locator("#postcard-precision").textContent(), Math.round(saved.row.distance).toLocaleString("en"));
 				assert.equal(await postcard.locator(".stamp").count(), 8);
 				assert.deepEqual(await postcard.locator(".stamp-ferry").allTextContents(), stopNames);
 				assert.equal(await postcard.getByRole("link", { name: "Play Gullpost Regatta" }).count(), 1);
 				await postcard.goto(origin + "/postcard.html");
 				assert.equal(await postcard.locator("body").innerText(), "This postcard link is not valid.");
 				report.postcard = { url: postcardData.url, points: saved.row.points, centered: saved.row.centered,
-					caught: saved.row.caught, precision: saved.row.distance.toFixed(1) };
+					caught: saved.row.caught, precision: Math.round(saved.row.distance).toLocaleString("en") };
 				await postcard.close();
 				await game.bringToFront();
 			} else if (index === 1) {

@@ -670,21 +670,29 @@ func _draw_title() -> void:
 	envelope(Vector2(380,108),26,GOLD)
 	say("Gullpost",56,198,62,PAPER,true)
 	say("Regatta",56,267,62,PAPER,true)
-	rule(Vector2(59,280),Vector2(399,280),Color("#e3be7a"),1)
+	var rows := title_baselines(0)
+	rule(Vector2(59,float(rows["rule"])),Vector2(399,float(rows["rule"])),Color("#e3be7a"),1)
 	var copy := title_copy()
 	var skill_lines := _wrap_panel_text(str(copy["skill"]),352,22)
+	rows = title_baselines(skill_lines.size())
 	for index in range(skill_lines.size()):
-		say(skill_lines[index],56,302+index*22,22,TEAL,true)
-	var lead_baseline := 302 + skill_lines.size()*22 + 5
-	say(str(copy["lead"]),56,lead_baseline,20,PAPER)
+		say(skill_lines[index],56,float(rows["skill_first"])+index*24,22,TEAL,true)
+	say(str(copy["lead"]),56,float(rows["lead"]),20,PAPER)
 	var booth_fit := _fit_title_line(str(copy["booth"]),352,16)
-	say(booth_fit["text"],56,lead_baseline+21,int(booth_fit["size"]),booth_accent)
-	label("SPACE / ENTER / TOUCH / A",56,398,LIGHT)
+	say(booth_fit["text"],56,float(rows["booth"]),int(booth_fit["size"]),booth_accent)
+	label("SPACE / ENTER / TOUCH / A",56,float(rows["keys"]),LIGHT)
 	surface(Rect2(975,75,270,163),INK,Color("#c9aa76"))
 	label("DEPARTURES  /  " + Course.ID,998,108,GOLD)
 	say("The mail run",997,152,29,PAPER,true)
 	say("Watch one landing.",998,193,19,TEAL)
 	say("100 for the hatch",998,218,15,PAPER)
+
+# Baselines on the title panel (y 77 to 419). The skill line sits 12 px or more under the gold rule.
+static func title_baselines(skill_line_count: int) -> Dictionary:
+	var count := maxi(1,skill_line_count)
+	var first := 308.0
+	var last := first + float(count - 1) * 24.0
+	return {"rule":278.0,"skill_first":first,"skill_last":last,"lead":last + 28.0,"booth":last + 49.0,"keys":401.0}
 
 func title_copy() -> Dictionary:
 	return {"skill":"Lead the target. The same timing as a skillshot.","lead":"Lead the moving hatch.","booth":booth_name}
@@ -810,7 +818,7 @@ func _draw_panel() -> void:
 		say("Original course, music and harbor cues. Built in Godot.",157,303,23,PAPER)
 		say("Four vector illustrations were drawn for this game.",157,347,23,PAPER)
 		say("See the booth guide for artwork, engine and font notices.",157,391,23,PAPER)
-		say("Version 0.4.0  /  Course " + Course.ID,157,468,20,GOLD,true)
+		say("Version 0.4.1  /  Course " + Course.ID,157,468,20,GOLD,true)
 	elif screen == "confirm":
 		surface(Rect2(322,235,636,297),INK,GOLD)
 		centered("End this crossing?",640,312,35,PAPER,true)

@@ -21,3 +21,4 @@ __pycache__/
 private/
 test-results/
 playwright-report/
+.idea/doctool/

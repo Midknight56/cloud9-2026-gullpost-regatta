@@ -9,8 +9,8 @@ const { mkdir, mkdtemp, readFile, realpath, rm, writeFile } = require("node:fs/p
 const path = require("node:path");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
-const booth = path.join(__dirname,"..","dist","gullpost-0.4.0");
-const evidence = path.join(booth,"..","evidence-0.4.0");
+const booth = path.join(__dirname,"..","dist","gullpost-0.4.1");
+const evidence = path.join(booth,"..","evidence-0.4.1");
 const root = "http://127.0.0.1:8765";
 const report = { cases:[],pageErrors:[],external:[] };
 const execute = promisify(execFile);
