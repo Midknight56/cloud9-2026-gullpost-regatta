@@ -12,7 +12,7 @@ const PREFS := "user://gullpost-settings.cfg"
 
 var clock := Regatta.new()
 var audio := HarborAudio.new()
-var bridge: JavaScriptObject
+var bridge: Variant
 var web_callback: JavaScriptObject
 var buttons: Dictionary = {}
 var prefs := ConfigFile.new()
@@ -27,6 +27,9 @@ var held_sources: Dictionary = {}
 var pad := -1
 var active_run := ""
 var alias_text := ""
+var booth_name := "Cloud9 x JetBrains booth"
+var booth_accent: Color = GOLD
+var score_to_beat := -1
 var day := ""
 var ranking := ""
 var board_note := ""
@@ -50,9 +53,10 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(_pad_connection)
 	if OS.has_feature("web"):
 		bridge = JavaScriptBridge.get_interface("Gullpost")
-		if bridge != null:
+		if _bridge_has("register"):
 			web_callback = JavaScriptBridge.create_callback(_web_event)
 			bridge.register(web_callback)
+	_read_booth_config()
 	_build_buttons()
 	ghost_tick = _center_tick(0)
 	ghost_flight = Course.bag(0,ghost_tick*Course.STEP)
@@ -202,7 +206,7 @@ func _action(action: String) -> void:
 			screen = "settings" if screen == "credits" else ""
 		"sound", "music", "motion", "contrast", "difficulty": _settings(action)
 		"board":
-			if bridge != null:
+			if _bridge_has("board"):
 				bridge.board()
 				board_note = "Open the score board below."
 			else:
@@ -213,8 +217,10 @@ func _action(action: String) -> void:
 func _begin(practice_requested: bool) -> void:
 	if not foreground:
 		return
+	_read_booth_config()
+	postcard.qr_rows.clear()
 	var info: Dictionary = {}
-	if bridge != null:
+	if _bridge_has("start"):
 		var parsed = JSON.parse_string(str(bridge.start(practice_requested)))
 		if parsed is Dictionary:
 			info = parsed
@@ -232,6 +238,38 @@ func _begin(practice_requested: bool) -> void:
 	pad = -1
 	audio.silence()
 	clock.begin(Time.get_ticks_usec(),practice_requested,difficulty)
+
+func _bridge_has(method_name: String) -> bool:
+	if bridge == null:
+		return false
+	# A JavaScriptObject reports no methods through has_method, so trust the host page that ships with this build.
+	if bridge is JavaScriptObject:
+		return true
+	return bridge.has_method(method_name)
+
+func _read_booth_config() -> void:
+	if not _bridge_has("config"):
+		return
+	var parsed = JSON.parse_string(str(bridge.config()))
+	if not parsed is Dictionary:
+		return
+	var configured_name = parsed.get("name")
+	if configured_name is String and not configured_name.strip_edges().is_empty():
+		booth_name = configured_name.strip_edges()
+	var configured_accent = parsed.get("accent")
+	if configured_accent is String and configured_accent.length() == 7 and configured_accent.begins_with("#") and Color.html_is_valid(configured_accent):
+		booth_accent = Color.from_string(configured_accent,booth_accent)
+	if parsed.has("scoreToBeat"):
+		var configured_score = parsed["scoreToBeat"]
+		if configured_score == null:
+			score_to_beat = -1
+		elif typeof(configured_score) in [TYPE_INT,TYPE_FLOAT]:
+			var score_value := float(configured_score)
+			if is_finite(score_value) and score_value == floorf(score_value):
+				score_to_beat = int(score_value)
+	postcard.booth_name = booth_name
+	postcard.booth_accent = booth_accent
+	postcard.score_to_beat = score_to_beat
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -417,15 +455,22 @@ func _changed(next: int) -> void:
 				ranking = "Practice  ·  no daily ranking"
 			elif not summary["rankable"]:
 				ranking = "No mail released  ·  no board entry"
-			elif bridge == null or active_run == "":
+			elif not _bridge_has("finish") or active_run == "":
 				ranking = "Temporary score  ·  outside the booth board"
 			else:
 				ranking = "Saving daily score…"
-				bridge.finish(active_run,int(summary["points"]),int(summary["centered"]),int(summary["caught"]),int(summary["accepted"]))
+				var stamp_values := PackedStringArray()
+				for points in summary["stamps"]:
+					stamp_values.append(str(points))
+				bridge.finish(active_run,int(summary["points"]),int(summary["centered"]),int(summary["caught"]),
+					int(summary["accepted"]),float(summary["distance"]),",".join(stamp_values))
 			postcard.summary = summary
 			postcard.records = clock.slots.duplicate()
 			postcard.alias_text = alias_text
 			postcard.day = day
+			postcard.booth_name = booth_name
+			postcard.booth_accent = booth_accent
+			postcard.score_to_beat = score_to_beat
 	_sync_buttons()
 	_web_update()
 
@@ -511,13 +556,44 @@ func _process(delta: float) -> void:
 func _poll_bridge() -> void:
 	if clock.phase != Regatta.Phase.RESULTS or active_run == "":
 		return
-	var status := str(bridge.result(active_run))
-	if status != "" and status != ranking:
-		ranking = status
-		_web_update()
+	if _bridge_has("result"):
+		var status := str(bridge.result(active_run))
+		if status != "" and status != ranking:
+			ranking = status
+			_web_update()
+	if _bridge_has("alias"):
+		var guest_alias := str(bridge.alias(active_run))
+		if not guest_alias.is_empty():
+			alias_text = guest_alias
+			postcard.alias_text = guest_alias
+			postcard.queue_redraw()
+	if _bridge_has("qr") and postcard.qr_rows.is_empty():
+		var qr_value := str(bridge.qr(active_run))
+		var parsed_qr = JSON.parse_string(qr_value)
+		if parsed_qr is Dictionary and parsed_qr.get("rows") is Array:
+			var rows: Array[String] = []
+			var valid := true
+			for row_value in parsed_qr["rows"]:
+				if not row_value is String:
+					valid = false
+					break
+				var row: String = row_value
+				if rows.size() > 0 and row.length() != rows[0].length():
+					valid = false
+					break
+				for column in range(row.length()):
+					if row.substr(column,1) not in ["0","1"]:
+						valid = false
+						break
+				if not valid:
+					break
+				rows.append(row)
+			if valid and not rows.is_empty() and rows.size() == rows[0].length():
+				postcard.qr_rows = rows
+				postcard.queue_redraw()
 
 func _web_update() -> void:
-	if bridge == null:
+	if not _bridge_has("update"):
 		return
 	var phase_name: String = ["attract","cue","play","results","paused"][clock.phase]
 	var message := "Tap to play. Release, then tap to drop a bag."
@@ -585,15 +661,49 @@ func _draw_title() -> void:
 	envelope(Vector2(380,108),26,GOLD)
 	say("Gullpost",56,198,62,PAPER,true)
 	say("Regatta",56,267,62,PAPER,true)
-	rule(Vector2(59,289),Vector2(399,289),Color("#e3be7a"),1)
-	say("Eight ferries. One tap each.",61,329,24,TEAL,true)
-	say("Lead the moving hatch.",61,367,22,PAPER)
-	label("SPACE / ENTER / TOUCH / A",61,397,LIGHT)
+	rule(Vector2(59,280),Vector2(399,280),Color("#e3be7a"),1)
+	var copy := title_copy()
+	var skill_lines := _wrap_panel_text(str(copy["skill"]),352,22)
+	for index in range(skill_lines.size()):
+		say(skill_lines[index],56,302+index*22,22,TEAL,true)
+	var lead_baseline := 302 + skill_lines.size()*22 + 5
+	say(str(copy["lead"]),56,lead_baseline,20,PAPER)
+	var booth_fit := _fit_title_line(str(copy["booth"]),352,16)
+	say(booth_fit["text"],56,lead_baseline+21,int(booth_fit["size"]),booth_accent)
+	label("SPACE / ENTER / TOUCH / A",56,398,LIGHT)
 	surface(Rect2(975,75,270,163),INK,Color("#c9aa76"))
 	label("DEPARTURES  /  " + Course.ID,998,108,GOLD)
 	say("The mail run",997,152,29,PAPER,true)
 	say("Watch one landing.",998,193,19,TEAL)
 	say("100 for the hatch",998,218,15,PAPER)
+
+func title_copy() -> Dictionary:
+	return {"skill":"Lead the target. The same timing as a skillshot.","lead":"Lead the moving hatch.","booth":booth_name}
+
+func _wrap_panel_text(value: String, max_width: float, font_size: int) -> Array[String]:
+	var lines: Array[String] = []
+	var line := ""
+	var font: Font = heavy if heavy != null else ThemeDB.fallback_font
+	for word in value.split(" "):
+		var candidate := word if line.is_empty() else line + " " + word
+		if not line.is_empty() and font.get_string_size(candidate,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x > max_width:
+			lines.append(line)
+			line = word
+		else:
+			line = candidate
+	if not line.is_empty():
+		lines.append(line)
+	return lines
+
+func _fit_title_line(value: String, max_width: float, start_size: int) -> Dictionary:
+	var text := value
+	var size := start_size
+	var font: Font = heavy if heavy != null else ThemeDB.fallback_font
+	while size > 1 and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > max_width:
+		size -= 1
+	while not text.is_empty() and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > max_width:
+		text = text.left(text.length()-1)
+	return {"text":text,"size":size}
 
 
 func _draw_run() -> void:
@@ -676,6 +786,9 @@ func _draw_panel() -> void:
 		surface(Rect2(115,123,1050,487),INK,GOLD)
 		label("THE FIRST CROSSING",156,176,GOLD)
 		say("Lead the ferry",152,237,51,PAPER,true)
+		var skill_help := "Lead the target. The same timing as a skillshot."
+		if ThemeDB.fallback_font.get_string_size(skill_help,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x <= 1018:
+			say(skill_help,157,273,18,TEAL)
 		say("1  Release the start key or lift your finger.",157,298,25,PAPER)
 		say("2  Tap again while the bag swings toward the ferry.",157,349,25,PAPER)
 		say("3  Where will the hatch be when the bag lands?",157,400,25,PAPER)

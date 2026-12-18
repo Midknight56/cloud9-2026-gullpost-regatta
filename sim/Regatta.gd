@@ -7,6 +7,7 @@ const OUTRO_TICKS := 960
 const MAX_FRAME_US := 250000
 const INTERRUPT_US := 10000000
 const ONE_SECOND := 1000000
+const NO_DROP_DISTANCE := 500.0
 const PLAY_END := CUE_TICKS + Course.SLOT_TICKS * 8
 
 enum Phase { ATTRACT, CUE, PLAY, RESULTS, PAUSED }
@@ -162,15 +163,29 @@ func score() -> Dictionary:
 	var centered := 0
 	var catches := 0
 	var nearest := INF
+	var distance := 0.0
+	var stamps: Array[int] = []
 	for record in slots:
-		total += int(record["points"])
-		if record["points"] > 0:
+		var points := int(record["points"])
+		stamps.append(points if points in [100,60] else 0)
+		total += points
+		if points > 0:
 			catches += 1
-			if record["points"] == 100:
+			if points == 100:
 				centered += 1
 		elif record.has("error"):
 			nearest = minf(nearest, absf(record["error"]))
+		if record.has("error"):
+			distance += absf(record["error"])
+		elif record.get("timeout", false):
+			# A ferry with no release uses a full 500 units for the tie-break.
+			distance += NO_DROP_DISTANCE
+	while stamps.size() < 8:
+		stamps.append(0)
+	if stamps.size() > 8:
+		stamps.resize(8)
 	return {
 		"points": total, "centered": centered, "caught": catches,
-		"nearest": nearest, "accepted": accepted, "rankable": eligible and accepted > 0
+		"nearest": nearest, "accepted": accepted, "rankable": eligible and accepted > 0,
+		"distance": snappedf(distance, 0.001), "stamps": stamps
 	}
