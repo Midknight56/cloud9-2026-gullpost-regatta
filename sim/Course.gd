@@ -10,6 +10,8 @@ const SLOT_TICKS := 600
 const STAGE_WIDTH := 1280.0
 const DECK_HALF := 105.0
 const PRACTICE_HALF := 135.0
+const BOOTH_WIDEN := 1.33
+const BOOTH_FIRST_SLOT := 4
 const STOPS := [
 	Vector3(3.0, 4.0, 0.0), Vector3(0.0, 0.9, 0.0),
 	Vector3(2.5, 4.0, 45.0), Vector3(3.0, 5.0, -45.0),
@@ -28,7 +30,16 @@ static func bag(slot: int, at: float) -> Flight:
 	var stop: Vector3 = STOPS[slot]
 	return Flight.new(at, Swing.position(at, stop.x), Swing.velocity(at, stop.x), stop.z)
 
-static func contact(slot: int, flight: Flight, before: float, after: float, practice: bool) -> Dictionary:
+static func tolerance(slot: int, practice: bool, difficulty: String) -> float:
+	if practice:
+		return maxf(PRACTICE_HALF - Flight.BAG_RADIUS, tolerance(slot,false,"booth"))
+	var standard := DECK_HALF - Flight.BAG_RADIUS
+	return standard * BOOTH_WIDEN if difficulty == "booth" and slot >= BOOTH_FIRST_SLOT else standard
+
+static func deck_half(slot: int, practice: bool, difficulty: String) -> float:
+	return tolerance(slot,practice,difficulty) + Flight.BAG_RADIUS
+
+static func contact(slot: int, flight: Flight, before: float, after: float, practice: bool, difficulty: String = "pro") -> Dictionary:
 	var intersect := flight.crossing(before, after)
 	if intersect < 0.0:
 		return {}
@@ -36,12 +47,12 @@ static func contact(slot: int, flight: Flight, before: float, after: float, prac
 	var clock := flight.release_time + intersect
 	var target := ferry(clock, STOPS[slot].y)
 	var error := point.x - target
-	var tolerance := (PRACTICE_HALF if practice else DECK_HALF) - Flight.BAG_RADIUS
+	var catch_tolerance := tolerance(slot,practice,difficulty)
 	return {
 		"elapsed": intersect,
 		"at": clock,
 		"bag": point.x,
 		"ferry": target,
 		"error": error,
-		"points": Flight.score(error, tolerance)
+		"points": Flight.score(error, catch_tolerance)
 	}

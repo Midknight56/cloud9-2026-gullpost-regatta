@@ -19,6 +19,7 @@ var local_time := 0.0
 var has_bag := true
 var bag_position := Vector2.ZERO
 var practice := false
+var difficulty := "pro"
 var ghost := false
 var outcome: Dictionary = {}
 var still := false
@@ -174,7 +175,7 @@ func painted_hull(paint: Texture2D, half: float) -> void:
 	hull_strip(paint,[e,c,d],right,b.x,0.77,1)
 
 func ferry_wake(x: float) -> void:
-	var half := Course.PRACTICE_HALF if practice else Course.DECK_HALF
+	var half := Course.deck_half(slot,practice,difficulty)
 	var wake := sin(animation * 10.2) * 5 if motion else 0.0
 	for index in range(4):
 		var y := 582.0 + index * 11.0
@@ -182,7 +183,7 @@ func ferry_wake(x: float) -> void:
 		line(Vector2(x-reach-wake,y),Vector2(x+reach+wake,y),Color("#b0d8c38e"),2.5)
 
 func ferry(x: float) -> void:
-	var half := Course.PRACTICE_HALF if practice else Course.DECK_HALF
+	var half := Course.deck_half(slot,practice,difficulty)
 	var tick := Vector2(x,Flight.DECK_Y)
 	var hull_angle := sin(animation*2.9) * 0.016 if motion and not still else 0.0
 	draw_set_transform(tick,hull_angle)
@@ -238,7 +239,7 @@ func mailbag(at: Vector2, translucent: bool) -> void:
 
 func projected() -> void:
 	var trace := Course.bag(slot, local_time)
-	var projected_hit := Course.contact(slot, trace, 0.0, 1.0, true)
+	var projected_hit := Course.contact(slot, trace, 0.0, 1.0, true, difficulty)
 	if projected_hit.is_empty():
 		return
 	for index in range(1, 16):
@@ -246,8 +247,9 @@ func projected() -> void:
 		ink_disc(at, 4.0, Color("#fff5d9b9"), true, -1, true)
 		ink_arc(at,4.0,0,TAU,12,Color("#1732499f"),1.4,true)
 	var future := Vector2(projected_hit["ferry"],Flight.DECK_Y)
+	var half := Course.deck_half(slot,true,difficulty)
 	for side in [-1,1]:
-		var edge := future + Vector2(side*Course.PRACTICE_HALF,0)
+		var edge := future + Vector2(side*half,0)
 		line(edge+Vector2(0,-18),edge+Vector2(0,-6),WHITE,3)
 	line(future+Vector2(-7,-15),future+Vector2(7,-15),WHITE,3)
 

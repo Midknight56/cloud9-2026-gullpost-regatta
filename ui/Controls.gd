@@ -22,6 +22,7 @@ var reduce_motion := false
 var contrast := false
 var sound_enabled := true
 var music_enabled := true
+var difficulty := "booth"
 var held_sources: Dictionary = {}
 var pad := -1
 var active_run := ""
@@ -64,6 +65,8 @@ func _load_preferences() -> void:
 	contrast = prefs.get_value("staff", "contrast", false)
 	sound_enabled = prefs.get_value("staff", "audio", true)
 	music_enabled = prefs.get_value("staff", "music", true)
+	var saved_difficulty = prefs.get_value("staff", "difficulty", "booth")
+	difficulty = str(saved_difficulty) if saved_difficulty in ["pro","booth"] else "booth"
 	audio.set_enabled(sound_enabled)
 	audio.set_music(music_enabled)
 
@@ -73,12 +76,14 @@ func _settings(action: String) -> void:
 		"music": music_enabled = not music_enabled
 		"motion": reduce_motion = not reduce_motion
 		"contrast": contrast = not contrast
+		"difficulty": difficulty = "pro" if difficulty == "booth" else "booth"
 	audio.set_enabled(sound_enabled)
 	audio.set_music(music_enabled)
 	prefs.set_value("staff","reduced_motion",reduce_motion)
 	prefs.set_value("staff","contrast",contrast)
 	prefs.set_value("staff","audio",sound_enabled)
 	prefs.set_value("staff","music",music_enabled)
+	prefs.set_value("staff","difficulty",difficulty)
 	prefs.save(PREFS)
 	_sync_buttons()
 	_web_update()
@@ -92,10 +97,11 @@ func _build_buttons() -> void:
 		["board", "Scoreboard", Rect2(1056,643,192,53)],
 		["pause", "Pause", Rect2(1100,643,148,53)],
 		["back", "Back", Rect2(994,522,150,55)],
-		["sound", "Sound on", Rect2(463,256,370,52)],
-		["music", "Music on", Rect2(463,319,370,52)],
-		["motion", "Motion full", Rect2(463,382,370,52)],
-		["contrast", "Contrast standard", Rect2(463,445,370,52)],
+		["sound", "Sound on", Rect2(463,232,370,52)],
+		["music", "Music on", Rect2(463,295,370,52)],
+		["motion", "Motion full", Rect2(463,358,370,52)],
+		["contrast", "Contrast standard", Rect2(463,421,370,52)],
+		["difficulty", "Difficulty  ·  Booth", Rect2(463,484,370,52)],
 		["credits", "Credits", Rect2(849,522,129,55)],
 		["resume", "Resume in practice", Rect2(355,407,275,57)],
 		["restart", "Fresh turn", Rect2(647,407,275,57)],
@@ -158,7 +164,8 @@ func _sync_buttons() -> void:
 		buttons["music"].text = "Music  ·  " + ("On" if music_enabled else "Off") + ("" if sound_enabled else "  (muted)")
 		buttons["motion"].text = "Motion  ·  " + ("Reduced" if reduce_motion else "Full")
 		buttons["contrast"].text = "Contrast  ·  " + ("High" if contrast else "Standard")
-		_show(["sound","music","motion","contrast","credits","back"])
+		buttons["difficulty"].text = "Difficulty  ·  " + ("Booth" if difficulty == "booth" else "Pro")
+		_show(["sound","music","motion","contrast","difficulty","credits","back"])
 	elif screen != "":
 		_show(["back","confirm"] if screen == "confirm" else ["back"])
 	elif clock.phase == Regatta.Phase.ATTRACT:
@@ -193,7 +200,7 @@ func _action(action: String) -> void:
 			clock.attract()
 		"back":
 			screen = "settings" if screen == "credits" else ""
-		"sound", "music", "motion", "contrast": _settings(action)
+		"sound", "music", "motion", "contrast", "difficulty": _settings(action)
 		"board":
 			if bridge != null:
 				bridge.board()
@@ -224,7 +231,7 @@ func _begin(practice_requested: bool) -> void:
 	board_note = ""
 	pad = -1
 	audio.silence()
-	clock.begin(Time.get_ticks_usec(),practice_requested)
+	clock.begin(Time.get_ticks_usec(),practice_requested,difficulty)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -386,7 +393,7 @@ func _web_event(arguments: Array) -> void:
 		"back":
 			if screen != "":
 				_action("back")
-		"sound", "music", "motion", "contrast":
+		"sound", "music", "motion", "contrast", "difficulty":
 			_action(str(arguments[0]))
 
 func _changed(next: int) -> void:
@@ -487,6 +494,7 @@ func _process(delta: float) -> void:
 	stage.outcome = outcome
 	stage.still = is_still
 	stage.practice = clock.practice and clock.phase == Regatta.Phase.PLAY
+	stage.difficulty = difficulty
 	stage.ghost = clock.phase == Regatta.Phase.ATTRACT
 	var released := ghost_tick if stage.ghost else clock.release_tick
 	var since := time-released*Course.STEP
@@ -528,7 +536,7 @@ func _web_update() -> void:
 		message = "%d of 800 points. %d centered, %d caught. %s" % [stats["points"],stats["centered"],stats["caught"],ranking]
 	elif clock.phase == Regatta.Phase.PAUSED:
 		message = clock.reason + " Resume in practice or start a fresh turn."
-	var payload := JSON.stringify({"phase":phase_name,"panel":screen,"label":message,"audio":sound_enabled,"music":music_enabled,"motion":reduce_motion,"contrast":contrast})
+	var payload := JSON.stringify({"phase":phase_name,"panel":screen,"label":message,"audio":sound_enabled,"music":music_enabled,"motion":reduce_motion,"contrast":contrast,"difficulty":difficulty})
 	if last_status != payload:
 		last_status = payload
 		bridge.update(payload)
@@ -658,11 +666,12 @@ func _draw_panel() -> void:
 		label("GULLPOST REGATTA",154,174,GOLD)
 		say("Settings",151,232,51,PAPER,true)
 		say("These choices stay on this kiosk.",864,222,17,TEAL)
-		say("All sound",153,289,20,PAPER)
-		say("Plucked tune and reeds",153,352,20,PAPER)
-		say("Decorative motion",153,415,20,PAPER)
-		say("Bright deck markings",153,478,20,PAPER)
-		say("Every sound has a visual cue.",153,557,18,TEAL)
+		say("All sound",153,265,20,PAPER)
+		say("Plucked tune and reeds",153,328,20,PAPER)
+		say("Decorative motion",153,391,20,PAPER)
+		say("Bright deck markings",153,454,20,PAPER)
+		say("Difficulty",153,517,20,PAPER)
+		say("Booth widens the last four ferries.",153,568,18,TEAL)
 	elif screen == "help":
 		surface(Rect2(115,123,1050,487),INK,GOLD)
 		label("THE FIRST CROSSING",156,176,GOLD)
