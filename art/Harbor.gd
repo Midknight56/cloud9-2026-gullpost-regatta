@@ -10,6 +10,10 @@ const CREAM = Color("#fff0ca")
 const ORANGE = Color("#bc5235")
 const SEA_GLASS = Color("#87c7af")
 const WHITE = Color("#fffaf0")
+const BAG_DRAW_SCALE := 1.6
+const SCORE_POPUP_BASELINE := 440.0
+const SCORE_POPUP_WIDTH := 160.0
+const SCORE_POPUP_HEIGHT := 52.0
 
 var animation := 0.0
 var motion := true
@@ -24,6 +28,34 @@ var ghost := false
 var outcome: Dictionary = {}
 var still := false
 var wing_fold := 0.0
+var heavy: FontVariation
+
+static func bag_anchor_offset() -> Vector2:
+	return Vector2(0,Flight.BAG_RADIUS*(1.0-BAG_DRAW_SCALE))
+
+static func popup_offset(progress: float, motion: bool) -> float:
+	return -36.0*clampf(progress,0,1) if motion else 0.0
+
+static func popup_alpha(progress: float, motion: bool) -> float:
+	return 1.0-clampf((progress-0.8)/0.2,0,1) if motion else 1.0
+
+static func shake_offset(since_contact: float, hit: bool, motion: bool) -> Vector2:
+	if not hit or not motion or since_contact < 0.0 or since_contact >= 0.18:
+		return Vector2.ZERO
+	var decay := 5.0*(1.0-since_contact/0.18)/sqrt(2.0)
+	return Vector2(sin(since_contact*83.0),sin(since_contact*109.0+0.7))*decay
+
+static func popup_bounds(center_x: float) -> Rect2:
+	return Rect2(center_x-SCORE_POPUP_WIDTH/2.0,SCORE_POPUP_BASELINE-36.0-42.0,SCORE_POPUP_WIDTH,SCORE_POPUP_HEIGHT)
+
+func _ready() -> void:
+	heavy = FontVariation.new()
+	heavy.base_font = ThemeDB.fallback_font
+	heavy.variation_embolden = 1.0
+	heavy.spacing_glyph = 1
+
+func _set_draw_transform(at: Vector2 = Vector2.ZERO, rotation: float = 0.0, scale: Vector2 = Vector2.ONE) -> void:
+	ink_transform(at,rotation,scale)
 
 func paint() -> void:
 	queue_redraw()
@@ -32,6 +64,13 @@ func line(a: Vector2, b: Vector2, color: Color, width: float = 1.0) -> void:
 	draw_line(a, b, color, width, true)
 
 func _draw() -> void:
+	var hit := not outcome.is_empty() and int(outcome.get("points",0)) > 0
+	var since_contact := local_time-float(outcome.get("at",local_time)) if hit else 0.0
+	draw_offset = shake_offset(since_contact,hit,motion)
+	draw_set_transform(draw_offset)
+	var scenery := get_node_or_null("Scenery") as Node2D
+	if scenery:
+		scenery.position = draw_offset
 	var stop: Vector3 = Course.STOPS[slot]
 	var ferry_x := Course.ferry(local_time, stop.y)
 	if still and outcome.has("ferry"):
@@ -59,13 +98,16 @@ func _draw() -> void:
 		line(Swing.PIVOT + Vector2(1,0), pendulum + Vector2(1,0), Color("#f2cb79"), 1)
 		ink_disc(Swing.PIVOT, 8, DEEP, true, -1.0, true)
 		ink_arc(Swing.PIVOT, 5, 0, TAU, 13, GOLD, 1.8, true)
-		ink_arc(pendulum, 6, -PI, PI, 16, GOLD, 2, true)
+		ink_arc(pendulum, 6.0*BAG_DRAW_SCALE, -PI, PI, 16, GOLD, 2, true)
 		if practice and not ghost:
 			projected()
 	if has_bag or bag_position != Vector2.ZERO:
-		mailbag(pendulum if has_bag else bag_position, ghost and not has_bag)
+		mailbag(pendulum+Vector2(0,Flight.BAG_RADIUS*(2.0*BAG_DRAW_SCALE-1.0)) if has_bag else bag_position, ghost and not has_bag)
 	if still and outcome.has("bag"):
+		mailbag(Vector2(float(outcome["bag"]),Flight.DECK_Y-Flight.BAG_RADIUS),false)
 		landing(outcome)
+	draw_set_transform(Vector2.ZERO)
+	draw_offset = Vector2.ZERO
 
 func water() -> void:
 	for index in range(83):
@@ -84,24 +126,24 @@ func water() -> void:
 
 func distant_boat() -> void:
 	var offset := sin(animation * 0.11) * 32 if motion else 0.0
-	draw_set_transform(Vector2(862 + offset,440))
+	_set_draw_transform(Vector2(862 + offset,440))
 	ink_polygon([Vector2(-14,0),Vector2(21,0),Vector2(16,5),Vector2(-10,5)],Color("#526b64"))
 	ink_polygon([Vector2(2,-20),Vector2(-12,-3),Vector2(2,-3)],Color("#f8ddab"))
 	ink_polygon([Vector2(5,-16),Vector2(5,-3),Vector2(16,-3)],Color("#b9826c"))
 	line(Vector2(3,-23),Vector2(3,1),Color("#5a7067"),1.5)
 	line(Vector2(8,7),Vector2(32,7),Color("#d9e1c6b2"),1)
-	draw_set_transform(Vector2.ZERO)
+	_set_draw_transform()
 
 func tide_marker() -> void:
 	var bob := sin(animation * 2.5) * 3.5 if motion else 0.0
-	draw_set_transform(Vector2(1059,557+bob),sin(animation*1.8)*0.09 if motion else 0.0)
+	_set_draw_transform(Vector2(1059,557+bob),sin(animation*1.8)*0.09 if motion else 0.0)
 	ink_arc(Vector2.ZERO,24,0,PI,24,Color("#b0dace67"),2.5,true)
 	ink_polygon([Vector2(-18,0),Vector2(18,0),Vector2(14,7),Vector2(-14,7)],DEEP)
 	ink_polygon([Vector2(-13,-2),Vector2(-7,-14),Vector2(7,-14),Vector2(13,-2)],ORANGE)
 	draw_rect(Rect2(-4,-28,8,14),DEEP)
 	ink_disc(Vector2(0,-30),5,GOLD,true,-1,true)
 	line(Vector2(-9,-5),Vector2(9,-5),CREAM,2)
-	draw_set_transform(Vector2.ZERO)
+	_set_draw_transform()
 
 func crane() -> void:
 	draw_rect(Rect2(304,523,100,18),Color("#37534d"))
@@ -186,7 +228,7 @@ func ferry(x: float) -> void:
 	var half := Course.deck_half(slot,practice,difficulty)
 	var tick := Vector2(x,Flight.DECK_Y)
 	var hull_angle := sin(animation*2.9) * 0.016 if motion and not still else 0.0
-	draw_set_transform(tick,hull_angle)
+	_set_draw_transform(tick,hull_angle)
 	ink_polygon([Vector2(-half-34,9),Vector2(half+34,9),Vector2(half+9,59),Vector2(half-12,68),Vector2(-half+10,68),Vector2(-half-14,51)],NIGHT)
 	ink_polygon([Vector2(-half-30,14),Vector2(half+28,14),Vector2(half+9,48),Vector2(-half-13,48)],Color("#ac4a3b"))
 	ink_polygon([Vector2(-half-25,25),Vector2(half+22,25),Vector2(half+13,41),Vector2(-half-16,41)],Color("#e68355"))
@@ -198,7 +240,7 @@ func ferry(x: float) -> void:
 		for crease in [0,10]:
 			var dx: float = half + 3 - crease
 			ink_path(PackedVector2Array([Vector2(dx,25),Vector2(dx-5,32),Vector2(dx,40)]),Color("#923d32"),2.4)
-	draw_set_transform(tick)
+	_set_draw_transform(tick)
 	ink_polygon([Vector2(-half-19,9),Vector2(-half,-1),Vector2(half,-1),Vector2(half+20,9),Vector2(half+11,19),Vector2(-half-11,19)],Color("#563f39"))
 	draw_rect(Rect2(-half,0,half*2,10), SEA_GLASS if not contrast else WHITE)
 	draw_rect(Rect2(-half,0,half*2,2), WHITE)
@@ -223,11 +265,11 @@ func ferry(x: float) -> void:
 	draw_rect(Rect2(-16,28,32,17),Color("#a84638"))
 	draw_rect(Rect2(-10,32,20,11),CREAM,false,1.6)
 	ink_path(PackedVector2Array([Vector2(-9,33),Vector2(0,39),Vector2(9,33)]),CREAM,1.4,true)
-	draw_set_transform(Vector2.ZERO)
+	_set_draw_transform()
 
 func mailbag(at: Vector2, translucent: bool) -> void:
 	var alpha := 0.54 if translucent else 1.0
-	draw_set_transform(at)
+	_set_draw_transform(at+bag_anchor_offset(),0.0,Vector2.ONE*BAG_DRAW_SCALE)
 	var edge := Color(NIGHT,alpha)
 	ink_polygon([Vector2(-6,-15),Vector2(6,-15),Vector2(8,-8),Vector2(13,-2),Vector2(14,8),Vector2(8,15),Vector2(-8,15),Vector2(-14,8),Vector2(-13,-2),Vector2(-8,-8)],edge)
 	ink_polygon([Vector2(-6,-12),Vector2(6,-12),Vector2(4,-6),Vector2(11,-1),Vector2(12,7),Vector2(7,13),Vector2(-7,13),Vector2(-12,7),Vector2(-11,-1),Vector2(-5,-6)],Color(GOLD,alpha))
@@ -235,7 +277,7 @@ func mailbag(at: Vector2, translucent: bool) -> void:
 	line(Vector2(-7,-6),Vector2(7,-6),edge,2)
 	draw_rect(Rect2(-5,0,10,7),edge,false,1.1)
 	ink_path(PackedVector2Array([Vector2(-5,0),Vector2(0,4),Vector2(5,0)]),edge,1.1,true)
-	draw_set_transform(Vector2.ZERO)
+	_set_draw_transform()
 
 func projected() -> void:
 	var trace := Course.bag(slot, local_time)
@@ -259,29 +301,56 @@ func landing(hit: Dictionary) -> void:
 	var color := GOLD if hit["points"] == 100 else (Color("#bbe7d2") if hit["points"] == 60 else Color("#ffb393"))
 	var outline := 6.0 if contrast else 4.5
 	line(center+Vector2(0,-22),center-Vector2(0,47),NIGHT,outline)
-	ink_disc(at-Vector2(0,8),15,NIGHT,false,outline)
+	ink_disc(at-Vector2(0,8),Flight.BAG_RADIUS*BAG_DRAW_SCALE,NIGHT,false,outline)
 	line(center-Vector2(0,47),at-Vector2(0,47),NIGHT,outline)
 	line(at-Vector2(0,42),at-Vector2(0,47),NIGHT,outline)
 	line(center + Vector2(0,-22),center+Vector2(0,-47),WHITE,2.5)
-	ink_disc(at-Vector2(0,8), 15, color, false, 2.2, true)
+	ink_disc(at-Vector2(0,8),Flight.BAG_RADIUS*BAG_DRAW_SCALE,color,false,2.2,true)
 	line(center-Vector2(0,47),at-Vector2(0,47),color,2)
 	line(at-Vector2(0,42),at-Vector2(0,47),color,2)
-	var progress := clampf((local_time-float(hit["at"]))/0.18,0,1) if motion else 1.0
-	var impression := at - Vector2(0,78)
-	draw_set_transform(impression,-0.24 if hit["points"] == 60 else 0.0,Vector2.ONE*(1+0.54*pow(1-progress,2)))
-	ink_disc(Vector2.ZERO,17,NIGHT)
-	ink_arc(Vector2.ZERO,15,0,TAU,20,color,2)
-	if hit["points"] > 0:
-		draw_rect(Rect2(-9,-6,18,12),color,false,1.3)
-		ink_path(PackedVector2Array([Vector2(-9,-6),Vector2(0,1),Vector2(9,-6)]),color,1.4,true)
+	var points := int(hit["points"])
+	var elapsed := local_time-float(hit["at"])
+	var progress := clampf(elapsed/0.5,0,1)
+	_draw_splash(at,points,progress,color)
+	_draw_score_popup(points,float(hit["ferry"]),elapsed,color)
+
+func _draw_splash(at: Vector2, points: int, progress: float, color: Color) -> void:
+	var center := at-Vector2(0,8)
+	if not motion:
+		ink_disc(center,20,color,false,2.6,true)
+		return
+	var fade := 1.0-progress
+	if points == 100:
+		var burst_progress := clampf(progress/0.4,0,1)
+		if burst_progress >= 1.0:
+			return
+		var bright := Color("#fff0a6",1.0-burst_progress)
+		ink_arc(center,9+14*burst_progress,PI*1.12,PI*1.88,16,bright,2.6,true)
+		for index in range(7):
+			var angle := PI+float(index)*PI/6.0
+			var endpoint := center+Vector2.from_angle(angle)*(10+22*burst_progress)
+			ink_disc(endpoint,2.8*(1.0-burst_progress),bright)
+		return
+	if points == 0:
+		ink_disc(center,18+34*progress,Color(color,fade),false,3.0,true)
+		ink_disc(center,10+22*progress,Color(color,fade),false,2.2,true)
 	else:
-		for x in [-7,0,7]:
-			ink_disc(Vector2(x,0),2,color)
-	draw_set_transform(Vector2.ZERO)
-	if progress < 1.0:
-		var seed := 0.8 + progress
-		for i in range(12):
-			var angle := PI + float(i) * PI / 11.0
-			var endpoint := at + Vector2.from_angle(angle) * (22.0 + float(i%4) * 4.0) * seed
-			var size := 2.0 + float(i%3)
-			ink_disc(endpoint, size*(1-progress), color)
+		ink_disc(center,11+18*progress,Color(color,fade),false,2.5,true)
+	var drops := 10 if points == 0 else 5
+	for index in range(drops):
+		var spacing := 7.0 if points == 0 else 5.0
+		var x := (float(index)-(drops-1)*0.5)*spacing
+		var start_y := -20.0-float(index%3)*8.0
+		var drop := center+Vector2(x,lerpf(start_y,-1.0,progress))
+		var size := 3.0 if points == 0 else 2.3
+		ink_disc(drop,size*(1.0-progress*0.35),Color(color,fade))
+
+func _draw_score_popup(points: int, center_x: float, elapsed: float, color: Color) -> void:
+	var progress := clampf(elapsed/0.6,0,1)
+	var alpha := popup_alpha(progress,motion)
+	var value := "+%d" % points if points > 0 else "0"
+	var extent := heavy.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,40).x
+	var baseline := SCORE_POPUP_BASELINE+popup_offset(progress,motion)
+	var position := Vector2(center_x-extent/2.0,baseline)
+	draw_string_outline(heavy,position,value,HORIZONTAL_ALIGNMENT_LEFT,-1,40,4,Color(NIGHT,alpha))
+	draw_string(heavy,position,value,HORIZONTAL_ALIGNMENT_LEFT,-1,40,Color(color,alpha))

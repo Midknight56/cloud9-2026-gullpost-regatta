@@ -2,6 +2,7 @@ extends Node2D
 
 static var disc_texture: ImageTexture
 static var plates := {}
+var draw_offset := Vector2.ZERO
 
 func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -21,6 +22,9 @@ func landmark(index: int, bounds: Rect2, tint: Color) -> void:
 	if landmarks():
 		var cell := Rect2((index%4)*512, floori(index/4.0)*512,512,512)
 		draw_texture_rect_region(landmarks(),bounds,cell,tint)
+
+func ink_transform(at: Vector2 = Vector2.ZERO, rotation: float = 0.0, scale: Vector2 = Vector2.ONE) -> void:
+	draw_set_transform(at + draw_offset,rotation,scale)
 
 # These pairs switch together. A failed import can never leave a bare bird or
 # a floating deck. Each fallback uses the original geometry below.
@@ -43,7 +47,7 @@ func mail_gull(at: Vector2, size: float, mirror: bool, fold: float, seconds: flo
 	const NAVY := Color("#142f49")
 	var direction := -1.0 if mirror else 1.0
 	var scale_xy := Vector2(direction*size,size)
-	draw_set_transform(at,0,scale_xy)
+	ink_transform(at,0,scale_xy)
 	draw_texture_rect(gull_body(),Rect2(-31,-26,64,48),false)
 	# The highlight stays on the sunward side even in the left-facing seal.
 	var eye := Vector2(13.2,-13.3)
@@ -52,10 +56,10 @@ func mail_gull(at: Vector2, size: float, mirror: bool, fold: float, seconds: flo
 	else:
 		ink_disc(eye,1.65,NAVY)
 		ink_disc(eye+Vector2(direction*0.47,-0.55),0.55,Color.WHITE)
-	draw_set_transform(at,-direction*fold*0.24,scale_xy)
+	ink_transform(at,-direction*fold*0.24,scale_xy)
 	draw_texture_rect(envelope_wing(),Rect2(-23,-12,38,24),false)
 	clockwork(Vector2(-4.2,3),seconds)
-	draw_set_transform(Vector2.ZERO)
+	ink_transform()
 
 func clockwork(pin: Vector2, seconds: float) -> void:
 	const NAVY := Color("#142f49")
@@ -74,7 +78,7 @@ func plain_gull(at: Vector2, size: float, mirror: bool, fold: float, seconds: fl
 	const BRASS := Color("#f5c072")
 	const RUST := Color("#bc432d")
 	var direction := -1.0 if mirror else 1.0
-	draw_set_transform(at,0,Vector2(direction*size,size))
+	ink_transform(at,0,Vector2(direction*size,size))
 	for x in [-7,6]:
 		ink_path(PackedVector2Array([Vector2(x,7),Vector2(x-1,14),Vector2(x+3,14)]),RUST,1.9)
 	ink_polygon([Vector2(-27,-3),Vector2(-12,-6),Vector2(7,-10),Vector2(18,-6),Vector2(13,5),Vector2(5,10),Vector2(-8,10),Vector2(-16,6),Vector2(-26,6),Vector2(-22,2)], NAVY)
@@ -90,7 +94,7 @@ func plain_gull(at: Vector2, size: float, mirror: bool, fold: float, seconds: fl
 	else:
 		ink_disc(Vector2(13,-10.5),2.0,NAVY)
 		ink_disc(Vector2(13+direction*0.55,-11.1),0.7,Color.WHITE)
-	draw_set_transform(at,-direction*fold*0.24,Vector2(direction*size,size))
+	ink_transform(at,-direction*fold*0.24,Vector2(direction*size,size))
 	ink_polygon([Vector2(-19,-6),Vector2(6,-8),Vector2(7,4),Vector2(-13,6)],NAVY)
 	ink_polygon([Vector2(-16,-4.5),Vector2(4.5,-6.4),Vector2(5.4,2.7),Vector2(-12,4.5)],Color("#9cd6c6"))
 	ink_polygon([Vector2(-16,-4.5),Vector2(4.5,-6.4),Vector2(-5,1)],FEATHER)
@@ -102,7 +106,7 @@ func plain_gull(at: Vector2, size: float, mirror: bool, fold: float, seconds: fl
 		var offset := Vector2.from_angle(float(index)*TAU/6.0 + seconds*0.28) * 3.9
 		draw_line(pin,pin+offset,RUST,0.75,true)
 	ink_disc(pin,1.1,NAVY)
-	draw_set_transform(Vector2.ZERO)
+	ink_transform()
 
 func ink_polygon(coords: Array, color: Color) -> void:
 	var points := PackedVector2Array()

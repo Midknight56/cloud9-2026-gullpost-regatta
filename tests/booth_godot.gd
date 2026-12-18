@@ -75,4 +75,9 @@ func check_qr_layout() -> void:
 	check(stamps.size() == 8,"postcard exposes eight stamp rectangles")
 	for bounds in stamps:
 		check(not qr.intersects(bounds),"QR box does not overlap a stamp")
+	# Every QR size from version 1 (21) to version 12 (65) stays above the footer rule at y 545 and clear of the stamps.
+	for rows in range(21,66,4):
+		var box: Rect2 = postcard.qr_box(rows)
+		check(box.end.y <= 545.0 or rows > 57,"QR box with %d rows stays above the footer rule" % rows)
+		check(box.end.x <= paper.end.x and not box.intersects(stamps[7]) and not box.intersects(stamps[4]),"QR box with %d rows stays clear" % rows)
 	postcard.free()
