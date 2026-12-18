@@ -19,6 +19,7 @@ signal delivered(outcome: Dictionary)
 var phase := Phase.ATTRACT
 var paused_phase := Phase.ATTRACT
 var practice := false
+var difficulty := "pro"
 var eligible := true
 var slots: Array[Dictionary] = []
 var slot := -1
@@ -34,11 +35,12 @@ var reason := ""
 var flight: Flight
 var outcome: Dictionary = {}
 
-func begin(now_us: int, practice_mode: bool = false) -> void:
+func begin(now_us: int, practice_mode: bool = false, level: String = "pro") -> void:
 	epoch_us = now_us
 	last_frame_us = now_us
 	tick = 0
 	practice = practice_mode
+	difficulty = level
 	eligible = not practice
 	slots.clear()
 	slot = -1
@@ -135,7 +137,7 @@ func _step() -> void:
 			drop_committed.emit(slot, release_tick)
 		elif flight != null and outcome.is_empty():
 			var elapsed := (slot_tick - release_tick) * Course.STEP
-			var result := Course.contact(slot, flight, elapsed - Course.STEP, elapsed, practice)
+			var result := Course.contact(slot, flight, elapsed - Course.STEP, elapsed, practice, difficulty)
 			if not result.is_empty():
 				_deliver(result)
 		elif slot_tick == Course.RELEASE_TICKS and outcome.is_empty():

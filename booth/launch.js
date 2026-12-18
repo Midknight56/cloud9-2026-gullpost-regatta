@@ -76,11 +76,13 @@
 			mobileReadout.textContent = "Release the start control. Tap again to drop the swinging bag. Lead the moving hatch. The hatch earns 100, the deck 60.";
 		}
 		if (state.panel === "settings") {
-			mobileReadout.textContent = "Sound controls all audio. Turn off Music for effects only.";
+			mobileReadout.textContent = "Booth widens the last four ferries.";
 			buttons([[state.audio ? "Sound on" : "Sound off", "sound"],
 				[(state.music ? "Music on" : "Music off") + (state.audio ? "" : " (muted)"), "music"],
 				[state.motion ? "Motion reduced" : "Motion full", "motion"],
-				[state.contrast ? "High contrast" : "Standard contrast", "contrast"], ["Credits", "credits"], ["Back", "back"]]);
+				[state.contrast ? "High contrast" : "Standard contrast", "contrast"],
+				["Difficulty  ·  " + (state.difficulty === "booth" ? "Booth" : "Pro"), "difficulty"],
+				["Credits", "credits"], ["Back", "back"]]);
 		} else if (state.panel) {
 			if (state.panel === "credits") mobileReadout.textContent = "Original music and cues. The vector art was drawn for this game. See the booth guide for credits.";
 			buttons([["Back", "back"]]);

@@ -265,7 +265,8 @@
 			latestState = {
 				phase: String(decoded.phase), panel: String(decoded.panel), label: String(decoded.label).slice(0, 220),
 				audio: decoded.audio === true, music: decoded.music === true,
-				motion: decoded.motion === true, contrast: decoded.contrast === true
+				motion: decoded.motion === true, contrast: decoded.contrast === true,
+				difficulty: decoded.difficulty === "booth" ? "booth" : "pro"
 			};
 			document.dispatchEvent(new CustomEvent("gullpost:state", { detail: latestState }));
 		} catch {
