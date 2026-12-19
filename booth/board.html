@@ -11,6 +11,7 @@
 	<main class="board">
 		<header class="mast">
 			<span class="seal" aria-hidden="true"></span>
+			<img class="mast-mascot" src="mascot-cheer.png" alt="">
 			<div>
 				<p class="eyebrow">Daily standings</p>
 				<h1 id="booth-name">Cloud9 x JetBrains booth</h1>
@@ -26,15 +27,17 @@
 			<thead><tr><th scope="col">Rank</th><th scope="col">Guest</th><th scope="col">Points</th><th scope="col">Total miss</th><th scope="col">Centered</th><th scope="col">Caught</th></tr></thead>
 			<tbody id="standings"></tbody>
 		</table>
-		<p id="tie-rule">Ties are broken by total miss, the distance from the hatch added over eight drops. Lower wins.</p>
-		<p id="status" role="status">Reading the mail ledger…</p>
-		<p id="reset-note" role="alert" hidden></p>
-		<div class="separator"></div>
-		<footer>
-			<a class="action" href="index.html">Game window</a>
-			<a class="action" href="booth-guide.html">Booth guide</a>
-			<button id="reset" type="button" hidden>Reset today’s board</button>
-		</footer>
+		<section class="board-footer-sticker">
+			<p id="tie-rule">Ties are broken by total miss, the distance from the hatch added over eight drops. Lower wins.</p>
+			<p id="status" role="status">Reading the mail ledger…</p>
+			<p id="reset-note" role="alert" hidden></p>
+			<div class="separator"></div>
+			<footer>
+				<a class="action" href="index.html">Game window</a>
+				<a class="action" href="booth-guide.html">Booth guide</a>
+				<button id="reset" type="button" hidden>Reset today’s board</button>
+			</footer>
+		</section>
 		<dialog id="confirm">
 			<form method="dialog">
 				<h2>Clear today’s standings?</h2>

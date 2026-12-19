@@ -9,17 +9,22 @@
 </head>
 <body>
 	<main id="postcard" class="postcard-page" hidden>
+		<header class="postcard-header">
+			<div class="postcard-heading">
+				<p class="eyebrow">Coastal Mail Service</p>
+				<h1>Gullpost Regatta</h1>
+			</div>
+			<img class="postcard-mascot" src="mascot-wink.png" alt="">
+		</header>
 		<article class="postcard-sheet">
-			<p class="eyebrow">Coastal Mail Service</p>
-			<h1>Gullpost Regatta</h1>
 			<p id="postcard-name" class="postcard-booth"></p>
 			<p id="postcard-alias" class="postcard-alias"></p>
 			<p id="postcard-day" class="postcard-date"></p>
 			<dl class="postcard-stats">
-				<div><dt>Points of 800</dt><dd id="postcard-points"></dd></div>
-				<div><dt>Centered</dt><dd id="postcard-centered"></dd></div>
-				<div><dt>Caught</dt><dd id="postcard-caught"></dd></div>
-				<div><dt>Total miss</dt><dd id="postcard-precision"></dd></div>
+				<div><dt>Points of 800</dt><dd id="postcard-points" class="jelly"></dd></div>
+				<div><dt>Centered</dt><dd id="postcard-centered" class="jelly"></dd></div>
+				<div><dt>Caught</dt><dd id="postcard-caught" class="jelly"></dd></div>
+				<div><dt>Total miss</dt><dd id="postcard-precision" class="jelly"></dd></div>
 			</dl>
 			<ol id="postcard-stamps" class="stamp-list" aria-label="Ferry stamps"></ol>
 		</article>

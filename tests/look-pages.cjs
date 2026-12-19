@@ -1,0 +1,291 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const { spawn } = require("node:child_process");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
+const GullpostLogic = require("../booth/booth-logic.js");
+
+const root = "http://127.0.0.1:8765";
+const origin = new URL(root).origin;
+const booth = path.join(__dirname, "..", "booth");
+const pages = ["board.html", "postcard.html", "booth-guide.html", "shell.html"];
+const backdropPages = ["board.html", "postcard.html", "booth-guide.html"];
+const widths = [390, 1280, 1920];
+const postcard = GullpostLogic.encodePostcard({ day: "2026-12-19", alias: "Gull 1", points: 380,
+	centered: 2, caught: 5, distance: 321.5, stamps: [100, 100, 60, 60, 60, 0, 0, 0] });
+const report = { cases: [], pageErrors: [], consoleErrors: [], failedRequests: [], externalRequests: [] };
+
+async function countPixelsNear(page, screenshot, target, tolerance) {
+	return page.evaluate(async ({ data, targetColor, channelTolerance }) => {
+		const bytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
+		const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+		const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+		const context = canvas.getContext("2d");
+		context.drawImage(bitmap, 0, 0);
+		bitmap.close();
+		const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+		let matches = 0;
+		for (let offset = 0; offset < pixels.length; offset += 4) {
+			if (targetColor.every((channel, index) => Math.abs(pixels[offset + index] - channel) <= channelTolerance)) matches += 1;
+		}
+		return matches;
+	}, { data: screenshot.toString("base64"), targetColor: target, channelTolerance: tolerance });
+}
+
+async function backdropStats(page, screenshot) {
+	return page.evaluate(async (data) => {
+		const bytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
+		const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+		const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+		const context = canvas.getContext("2d");
+		context.drawImage(bitmap, 0, 0);
+		bitmap.close();
+		const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+		const sums = [0, 0, 0];
+		let luminanceSum = 0;
+		let luminanceSumSquares = 0;
+		const count = pixels.length / 4;
+		for (let offset = 0; offset < pixels.length; offset += 4) {
+			for (let channel = 0; channel < 3; channel += 1) sums[channel] += pixels[offset + channel];
+			const luminance = pixels[offset] * 0.2126 + pixels[offset + 1] * 0.7152 + pixels[offset + 2] * 0.0722;
+			luminanceSum += luminance;
+			luminanceSumSquares += luminance * luminance;
+		}
+		const meanLuminance = luminanceSum / count;
+		return {
+			meanColor: sums.map((sum) => sum / count),
+			luminanceDeviation: Math.sqrt(luminanceSumSquares / count - meanLuminance * meanLuminance)
+		};
+	}, screenshot.toString("base64"));
+}
+
+async function main() {
+	const server = spawn("python", ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", booth],
+		{ windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+	let browser;
+	try {
+		let serverReady = false;
+		for (let attempt = 0; attempt < 30 && !serverReady; attempt += 1) {
+			if (server.exitCode !== null) throw Error("Booth server stopped with code " + server.exitCode);
+			try {
+				const response = await fetch(root + "/site.css");
+				serverReady = response.ok;
+				await response.arrayBuffer();
+			} catch {
+				await new Promise((resolve) => setTimeout(resolve, 100));
+			}
+		}
+		assert.ok(serverReady, "Local booth server did not start");
+		browser = await chromium.launch({ channel: process.env.GULLPOST_CHANNEL || "chrome", headless: true, args: ["--mute-audio"] });
+		report.browser = browser.version();
+		for (const width of widths) {
+			for (const filename of pages) {
+				const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : width === 1280 ? 720 : 1080 },
+					serviceWorkers: "block" });
+				await context.route("**/*", async (route) => {
+					const url = new URL(route.request().url());
+					if (url.origin !== origin) {
+						report.externalRequests.push(url.href);
+						return route.abort("internetdisconnected");
+					}
+					if (url.pathname === "/booth.json") {
+						const source = await fs.readFile(path.join(booth, "booth.json"), "utf8");
+						assert.equal(source, JSON.stringify({ name: "Cloud9 x JetBrains booth", accent: "#e3be7a", logo: "",
+							scoreToBeat: null, siteUrl: "", pin: "" }));
+						const config = JSON.parse(source);
+						config.logo = filename === "board.html" && width === 390 ? "" : "gull-stand.png";
+						return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(config) });
+					}
+					if (url.pathname === "/shell.html") {
+						let html = await fs.readFile(path.join(booth, "shell.html"), "utf8");
+						html = html.replace('src="$GODOT_URL"', 'src="shell-test-engine.js"').replace("$GODOT_CONFIG", "{}");
+						return route.fulfill({ status: 200, contentType: "text/html", body: html });
+					}
+					if (url.pathname === "/shell-test-engine.js") {
+						return route.fulfill({ status: 200, contentType: "text/javascript",
+							body: "window.Engine = class { static isWebGLAvailable() { return true; } constructor() {} startGame() { return Promise.reject(new Error('test stub')); } };" });
+					}
+					return route.continue();
+				});
+				const page = await context.newPage();
+				page.on("pageerror", (error) => report.pageErrors.push({ page: filename, width, error: error.message }));
+				page.on("console", (entry) => {
+					if (entry.type() === "error") report.consoleErrors.push({ page: filename, width, error: entry.text() });
+				});
+				page.on("requestfailed", (request) => report.failedRequests.push({ page: filename, width, url: request.url(), error: request.failure()?.errorText }));
+				const hash = filename === "postcard.html" ? "#" + postcard : "";
+				const configResponse = filename === "board.html"
+					? page.waitForResponse((response) => new URL(response.url()).pathname === "/booth.json") : null;
+				await page.goto(root + "/" + filename + hash);
+				if (configResponse) await configResponse;
+				await page.evaluate(async () => {
+					await document.fonts.ready;
+					await Promise.all([document.fonts.load('700 24px "Lilita One"'), document.fonts.load('600 24px "Fredoka"')]);
+				});
+				if (filename === "board.html") {
+					await page.waitForFunction(() => document.querySelector("#status")?.textContent !== "Reading the mail ledger…");
+					await page.waitForFunction((showLogo) => {
+						const logo = document.querySelector("#logo");
+						const mascot = document.querySelector(".mast-mascot");
+						return showLogo ? logo?.complete && logo.naturalWidth > 0
+							: logo?.hidden && !logo.hasAttribute("src") && mascot?.complete && mascot.naturalWidth > 0;
+					}, width !== 390);
+					await page.evaluate(() => {
+						if (!document.querySelector("#standings tr")) {
+							const row = document.createElement("tr");
+							for (const [index, text] of ["1", "Gull 1", "380", "322", "2", "5"].entries()) {
+								const cell = document.createElement("td");
+								cell.textContent = text;
+								if (index === 0) cell.className = "rank-badge rank-gold";
+								if (index === 2) {
+									const score = document.createElement("span");
+									score.className = "jelly";
+									score.textContent = text;
+									cell.replaceChildren(score);
+								}
+								row.append(cell);
+							}
+							document.querySelector("#standings").append(row);
+						}
+					});
+				} else if (filename === "postcard.html") {
+					await page.locator("#postcard").waitFor({ state: "visible" });
+				} else if (filename === "shell.html") {
+					await page.waitForFunction(() => document.querySelector("#recovery")?.hidden === false);
+				}
+				const checks = await page.evaluate(() => {
+					function rgb(value) {
+						const match = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+						return match ? { color: match.slice(1, 4).map(Number), alpha: match[4] === undefined ? 1 : Number(match[4]) } : null;
+					}
+					function luminance(color) {
+						const channels = color.map((value) => value / 255).map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2);
+						return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+					}
+					function contrast(first, second) {
+						const [light, dark] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+						return (light + 0.05) / (dark + 0.05);
+					}
+					function solidBackground(element) {
+						for (let current = element; current; current = current.parentElement) {
+							const background = rgb(getComputedStyle(current).backgroundColor);
+							if (background && background.alpha === 1) return background.color;
+						}
+						return [255, 255, 255];
+					}
+					const contrastElements = [];
+					for (const selector of ["h1", "h2", "p", "dt", "dd", ".eyebrow", ".board-table tbody td",
+						".postcard-stats dt", ".postcard-stats dd", ".stamp-label", ".stamp-ferry", ".stamp-mark", "code", "a:not(.action)", "button", ".action"]) {
+						for (const element of document.querySelectorAll(selector)) {
+							if (element.getClientRects().length) contrastElements.push({ selector, element });
+						}
+					}
+					const ratios = contrastElements.map(({ selector, element }) => {
+						const style = getComputedStyle(element);
+						const foreground = rgb(style.color)?.color || [0, 0, 0];
+						const ratio = contrast(foreground, solidBackground(element));
+						const large = parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 19 && Number(style.fontWeight) >= 700);
+						return { selector, text: element.textContent.trim(), ratio, required: large ? 3 : 4.5 };
+					});
+					return {
+						fontChecks: [document.fonts.check('700 24px "Lilita One"'), document.fonts.check('600 24px "Fredoka"')],
+						titleFont: getComputedStyle(document.querySelector("h1")).fontFamily,
+						scrollWidth: document.documentElement.scrollWidth,
+						clientWidth: document.documentElement.clientWidth,
+						images: Array.from(document.images).filter((image) => Boolean(image.getAttribute("src")))
+							.map((image) => ({ src: image.currentSrc || image.src, width: image.naturalWidth })),
+						logoVisible: Boolean(document.querySelector("#logo") && !document.querySelector("#logo").hidden),
+						mascotLoaded: Boolean(document.querySelector(".mast-mascot")?.complete && document.querySelector(".mast-mascot")?.naturalWidth > 0),
+						styleRules: document.styleSheets[0]?.cssRules.length || 0,
+						rowFontSize: parseFloat(getComputedStyle(document.querySelector(".board-table tbody td") || document.body).fontSize),
+						rankBadgeRatios: Array.from(document.querySelectorAll(".rank-badge"), (element) => {
+							const rect = element.getBoundingClientRect();
+							return rect.width / rect.height;
+						}),
+						postcardStatsColumns: document.querySelector(".postcard-stats")
+							? getComputedStyle(document.querySelector(".postcard-stats")).gridTemplateColumns.split(" ").length : null,
+						stamps: Array.from(document.querySelectorAll(".stamp-label"), (element) => element.textContent.trim()),
+						ratios
+					};
+				});
+				const label = filename + " at " + width;
+				assert.deepEqual(checks.fontChecks, [true, true], label + " local fonts did not load");
+				assert.ok(checks.titleFont.replace(/^['"]/, "").startsWith("Lilita One"), label + " title does not use Lilita One");
+				assert.ok(checks.scrollWidth <= checks.clientWidth, label + " has horizontal scroll");
+				assert.ok(checks.images.every((image) => image.width > 0), label + " has an image that did not load: " + JSON.stringify(checks.images));
+				assert.ok(checks.styleRules > 0, label + " stylesheet is empty");
+				assert.ok(checks.rankBadgeRatios.every((ratio) => ratio >= 0.65 && ratio <= 1.5), label + " rank badges are not round");
+				if (filename === "board.html") {
+					assert.equal(checks.logoVisible, width !== 390, label + " has an unexpected logo state");
+					assert.ok(checks.mascotLoaded, label + " static header mascot did not load");
+				}
+				if (filename === "board.html" && width === 1920) assert.ok(checks.rowFontSize >= 28,
+					label + " row text is smaller than 28px: " + checks.rowFontSize);
+				if (filename === "board.html" && width === 1920) {
+					const points = await page.locator(".board-table tbody tr:first-child td:nth-child(3)").screenshot();
+					const yellowPixels = await countPixelsNear(page, points, [255, 210, 63], 24);
+					assert.ok(yellowPixels >= 60, label + " Points number has too few yellow pixels: " + yellowPixels);
+					checks.pointsYellowPixels = yellowPixels;
+				}
+				if (filename === "postcard.html") {
+					assert.equal(checks.postcardStatsColumns, 2, label + " stats are not in two columns");
+					assert.equal(checks.stamps.length, 8, label + " does not show all eight stamps");
+					assert.ok(checks.stamps.every((stamp) => ["Sealed", "Caught", "Missed"].includes(stamp)), label + " has an unlabeled stamp");
+					if (width === 1920) {
+						const score = await page.locator(".postcard-stats #postcard-points").screenshot();
+						const yellowPixels = await countPixelsNear(page, score, [255, 210, 63], 24);
+						assert.ok(yellowPixels >= 60, label + " postcard score has too few yellow pixels: " + yellowPixels);
+						checks.scoreYellowPixels = yellowPixels;
+					}
+				}
+				if (backdropPages.includes(filename)) {
+					let clipY = page.viewportSize().height - 200;
+					if (width === 390) {
+						const headerSelector = filename === "board.html" ? ".mast"
+							: filename === "postcard.html" ? ".postcard-header" : ".guide-page h1";
+						const header = await page.locator(headerSelector).boundingBox();
+						clipY = Math.ceil(header.y + header.height);
+					}
+					const backdropScreenshot = await page.screenshot({ clip: { x: 0, y: clipY, width: 200, height: 200 } });
+					const backdrop = await backdropStats(page, backdropScreenshot);
+					const labelTarget = width === 390 ? "phone backdrop" : "bottom-left backdrop";
+					assert.ok(backdrop.meanColor.some((channel, index) => Math.abs(channel - [124, 211, 255][index]) > 12),
+						label + " " + labelTarget + " mean color is too close to the flat sky: " + JSON.stringify(backdrop.meanColor));
+					if (width !== 390) assert.ok(backdrop.luminanceDeviation > 4,
+						label + " " + labelTarget + " luminance deviation is too low: " + backdrop.luminanceDeviation);
+					checks.backdrop = { ...backdrop, sample: labelTarget };
+				}
+				if (filename === "board.html" && width === 390) {
+					await page.emulateMedia({ forcedColors: "active" });
+					const forcedColors = await page.evaluate(() => ({
+						active: matchMedia("(forced-colors: active)").matches,
+						bodyBackground: getComputedStyle(document.body).backgroundColor
+					}));
+					assert.equal(forcedColors.active, true, label + " forced-colors mode did not activate");
+					assert.notEqual(forcedColors.bodyBackground, "rgb(124, 211, 255)",
+						label + " forced-colors body background reverted to the sky color");
+					checks.forcedColors = forcedColors;
+				}
+				for (const result of checks.ratios) assert.ok(result.ratio >= result.required,
+					label + " contrast failed for " + result.selector + " " + JSON.stringify(result));
+				report.cases.push({ page: filename, width, ...checks });
+				await context.close();
+			}
+		}
+		assert.deepEqual(report.externalRequests, [], "Unexpected requests to another host");
+		assert.deepEqual(report.failedRequests, [], "Failed local requests");
+		assert.deepEqual(report.consoleErrors, [], "Browser console errors");
+		assert.deepEqual(report.pageErrors, [], "Browser page errors");
+		console.log(JSON.stringify(report));
+	} finally {
+		if (browser) await browser.close();
+		if (server.exitCode === null && server.signalCode === null) {
+			server.kill();
+			await new Promise((resolve) => server.once("exit", resolve));
+		}
+	}
+}
+
+main().catch((error) => { console.error(error); process.exitCode = 1; });

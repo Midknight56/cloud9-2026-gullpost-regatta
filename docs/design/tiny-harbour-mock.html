@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gullpost Regatta, look option C: Tiny Harbour</title>
+<link rel="stylesheet" href="../../_shared/fonts/fonts.css">
+<style>
+  :root { --navy: #1B2B5A; --sky: #7CD3FF; --sun: #FFD23F; --tomato: #FF5A4D; --mint: #5DE0B2; --cream: #FFF6D6; --white: #fff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; background: #000; overflow: hidden; }
+  body { font-family: 'Fredoka', sans-serif; color: var(--navy); text-rendering: geometricPrecision; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  .abs { position: absolute; }
+  .fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #bg, .tsb { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+  #bg { filter: saturate(1.12) contrast(1.03); }
+  /* tilt-shift: blur only the top and bottom bands */
+  .tsb.top { filter: blur(7px) saturate(1.15); -webkit-mask-image: linear-gradient(180deg, #000 0, #000 5%, transparent 15%); }
+  .tsb.bot { filter: blur(9px) saturate(1.15); -webkit-mask-image: linear-gradient(0deg, #000 0, #000 4%, transparent 13%); }
+  .sun { background: radial-gradient(circle at 1790px -40px, rgba(255,236,150,.85) 0, rgba(255,226,120,.35) 18%, rgba(255,226,120,0) 46%); mix-blend-mode: screen; }
+  .vig { background: radial-gradient(ellipse at 50% 52%, rgba(0,0,0,0) 62%, rgba(20,40,90,.30) 100%); }
+  .shine { background: linear-gradient(115deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.10) 48%, rgba(255,255,255,0) 56%); mix-blend-mode: soft-light; }
+
+  .sticker { background: #fff; border: 8px solid var(--navy); border-radius: 44px; box-shadow: 0 12px 0 var(--navy), 0 22px 30px rgba(20,40,90,.35); }
+  .disp { font-family: 'Lilita One', sans-serif; font-weight: 400; }
+  .jelly { position: relative; display: inline-block; font-family: 'Lilita One'; line-height: 1; filter: drop-shadow(0 8px 0 #0D1633); }
+  .jelly::before { content: attr(data-t); position: absolute; left: 0; top: 0; -webkit-text-stroke: 18px var(--navy); color: var(--navy); }
+  .jelly .fg { position: relative; background: linear-gradient(180deg, #FFF59A 0%, #FFD23F 46%, #FFB21F 54%, #FFD866 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* stop badge */
+  #stop { left: 52px; top: 44px; width: 560px; height: 168px; }
+  #stop .num { position: absolute; left: 20px; top: 18px; width: 118px; height: 118px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #FF8A7E, #FF5A4D 55%, #E23B30); border: 6px solid var(--navy); display: grid; place-items: center; box-shadow: inset 0 -8px 0 rgba(0,0,0,.14), inset 0 8px 0 rgba(255,255,255,.28); }
+  #stop .num b { font-family: 'Lilita One'; font-weight: 400; font-size: 84px; color: #fff; -webkit-text-stroke: 7px var(--navy); paint-order: stroke fill; line-height: 1; }
+  #stop .k { position: absolute; left: 160px; top: 20px; font-weight: 700; font-size: 25px; letter-spacing: .12em; color: #1E9B7A; }
+  #stop .s { position: absolute; left: 160px; top: 54px; font-family: 'Lilita One'; font-size: 50px; line-height: 1; color: var(--navy); white-space: nowrap; }
+  #stop .dots { position: absolute; left: 160px; top: 122px; display: flex; gap: 10px; }
+  #stop .dots i { width: 26px; height: 14px; border-radius: 8px; background: #D5E7F5; border: 3px solid var(--navy); }
+  #stop .dots i.d { background: var(--sun); } #stop .dots i.n { background: var(--tomato); width: 40px; }
+  #stop .ic { position: absolute; right: 22px; top: 22px; width: 74px; height: 74px; color: var(--navy); opacity: .9; }
+
+  /* score card */
+  #score { left: 1376px; top: 40px; width: 492px; height: 292px; }
+  #score .k { position: absolute; left: 34px; top: 22px; font-weight: 700; font-size: 26px; letter-spacing: .12em; color: #1E9B7A; }
+  #score .star { position: absolute; right: 30px; top: 18px; width: 58px; height: 58px; }
+  #score .v { position: absolute; left: 34px; top: 56px; font-size: 134px; }
+  #score .of { position: absolute; right: 36px; top: 120px; font-family: 'Lilita One'; font-size: 50px; color: #8FA6C6; }
+  #score .row { position: absolute; left: 30px; bottom: 20px; display: flex; gap: 14px; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; padding: 6px 18px 6px 10px; border-radius: 30px; border: 4px solid var(--navy); font-weight: 700; font-size: 25px; }
+  .pill svg { width: 28px; height: 28px; }
+  .pill.gold { background: #FFE27A; } .pill.mint { background: #A5F0D4; }
+  #wind { left: 1376px; top: 358px; width: 492px; height: 84px; border-radius: 42px; display: flex; align-items: center; gap: 16px; padding: 0 28px; font-weight: 700; font-size: 32px; }
+  #wind svg { width: 52px; height: 52px; }
+  #wind .arr { margin-left: auto; width: 58px; height: 40px; }
+
+  /* mascot + bubble */
+  #mascot { left: 20px; top: 668px; width: 360px; filter: drop-shadow(0 16px 0 rgba(27,43,90,.30)) drop-shadow(0 6px 0 var(--navy)) drop-shadow(0 -4px 0 var(--navy)) drop-shadow(5px 0 0 var(--navy)) drop-shadow(-5px 0 0 var(--navy)); }
+  #bubble { left: 372px; top: 676px; width: 560px; height: 210px; border-radius: 48px; }
+  #bubble::after { content: ''; position: absolute; left: -34px; top: 96px; width: 50px; height: 50px; background: #fff; border-left: 8px solid var(--navy); border-bottom: 8px solid var(--navy); transform: rotate(45deg); border-bottom-left-radius: 10px; }
+  #bubble .t { position: absolute; left: 36px; top: 22px; font-family: 'Lilita One'; font-size: 74px; line-height: 1; color: var(--navy); }
+  #bubble .d { position: absolute; left: 38px; top: 112px; font-weight: 600; font-size: 29px; color: #3E5C92; }
+  #bubble .role { position: absolute; left: 38px; bottom: 20px; display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 22px; letter-spacing: .1em; color: #1E9B7A; }
+  #burst { left: 786px; top: 610px; width: 190px; height: 190px; }
+  #burst .p { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Lilita One'; font-size: 66px; color: #fff; -webkit-text-stroke: 8px var(--navy); paint-order: stroke fill; transform: rotate(-8deg); }
+
+  /* tap prompt */
+  #tap { left: 1060px; top: 536px; padding: 8px 30px 12px 12px; border-radius: 50px; display: flex; align-items: center; gap: 16px; background: #fff; border: 7px solid var(--navy); box-shadow: 0 9px 0 var(--navy), 0 18px 24px rgba(20,40,90,.3); font-family: 'Lilita One'; font-size: 48px; }
+  #tap .hand { width: 70px; height: 70px; border-radius: 50%; background: var(--sun); border: 5px solid var(--navy); display: grid; place-items: center; }
+  #tap .hand svg { width: 38px; height: 38px; }
+
+  /* pins */
+  #pins { left: 470px; top: 950px; display: flex; gap: 14px; }
+  .pin { position: relative; width: 100px; height: 100px; border-radius: 50%; border: 7px solid var(--navy); display: grid; place-items: center; box-shadow: 0 9px 0 var(--navy), 0 16px 20px rgba(20,40,90,.28); }
+  .pin .ic { width: 50px; height: 50px; position: relative; z-index: 2; color: var(--navy); }
+  .pin::before { content: ''; position: absolute; left: 14px; top: 8px; width: 40px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.55); transform: rotate(-24deg); filter: blur(1px); }
+  .pin.g { background: radial-gradient(circle at 35% 28%, #FFF59A, #FFD23F 55%, #F2A81D); }
+  .pin.s { background: radial-gradient(circle at 35% 28%, #FFFFFF, #CFE4F5 55%, #9DB8D3); }
+  .pin.now { background: radial-gradient(circle at 35% 28%, #FF8A7E, #FF5A4D 55%, #E23B30); transform: translateY(-16px); } .pin.now .ic { color: #fff; }
+  .pin.todo { background: rgba(255,255,255,.55); border-style: dashed; box-shadow: 0 6px 0 rgba(27,43,90,.5); } .pin.todo .ic { opacity: .38; }
+  .pin .tag { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; font-weight: 700; font-size: 16px; letter-spacing: .1em; padding: 3px 12px; border-radius: 12px; z-index: 3; }
+  .pin .mark { position: absolute; right: -10px; top: -10px; width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 4px solid var(--navy); display: grid; place-items: center; z-index: 3; }
+  .pin .mark svg { width: 18px; height: 18px; }
+
+  #pause { left: 1768px; top: 944px; width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border-width: 7px; box-shadow: 0 9px 0 var(--navy), 0 16px 20px rgba(20,40,90,.28); }
+  #pause i { display: inline-block; width: 12px; height: 38px; background: var(--navy); border-radius: 5px; margin: 0 6px; }
+  #keys { left: 1420px; top: 986px; font-weight: 700; font-size: 22px; letter-spacing: .12em; color: #fff; text-shadow: 0 3px 0 var(--navy), 0 0 10px rgba(27,43,90,.7); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="bg" src="../art/bg-C.jpg" alt="">
+  <img class="tsb top" src="../art/bg-C.jpg" alt="">
+  <img class="tsb bot" src="../art/bg-C.jpg" alt="">
+  <div class="fx sun"></div>
+  <div class="fx shine"></div>
+  <div class="fx" id="conf"></div>
+
+  <!-- paper aeroplane + sparkles -->
+  <svg class="abs" style="left:1200px;top:640px" width="120" height="90" viewBox="0 0 120 90"><path d="M4 40 L116 4 L76 84 L56 54 Z" fill="#fff" stroke="#1B2B5A" stroke-width="5" stroke-linejoin="round"/><path d="M116 4 L56 54 L60 76" fill="none" stroke="#1B2B5A" stroke-width="4" stroke-linejoin="round"/></svg>
+  <svg class="abs" style="left:800px;top:320px" width="70" height="70" viewBox="0 0 70 70"><path d="M35 2 L42 28 L68 35 L42 42 L35 68 L28 42 L2 35 L28 28 Z" fill="#fff" stroke="#fff" stroke-width="2" style="filter:drop-shadow(0 0 8px #fff)"/></svg>
+  <svg class="abs" style="left:1330px;top:470px" width="46" height="46" viewBox="0 0 70 70"><path d="M35 2 L42 28 L68 35 L42 42 L35 68 L28 42 L2 35 L28 28 Z" fill="#fff" style="filter:drop-shadow(0 0 8px #fff)"/></svg>
+
+  <!-- stop badge -->
+  <div class="abs sticker" id="stop">
+    <div class="num"><b>2</b></div>
+    <div class="k">STOP 2 OF 8</div>
+    <div class="s">Old Lantern</div>
+    <div class="dots"><i class="d"></i><i class="d"></i><i class="n"></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ic" data-stop="2"></div>
+  </div>
+
+  <!-- score -->
+  <div class="abs sticker" id="score">
+    <div class="k">POSTAGE EARNED</div>
+    <svg class="star" viewBox="0 0 70 70"><path d="M35 4 L44 26 L67 28 L49 43 L55 66 L35 53 L15 66 L21 43 L3 28 L26 26 Z" fill="#FFD23F" stroke="#1B2B5A" stroke-width="5" stroke-linejoin="round"/></svg>
+    <div class="v"><span class="jelly" data-t="160"><span class="fg">160</span></span></div>
+    <div class="of">/ 800</div>
+    <div class="row">
+      <span class="pill gold"><svg viewBox="0 0 70 70"><path d="M35 4 L44 26 L67 28 L49 43 L55 66 L35 53 L15 66 L21 43 L3 28 L26 26 Z" fill="#FFB21F" stroke="#1B2B5A" stroke-width="6" stroke-linejoin="round"/></svg>1 centered</span>
+      <span class="pill mint"><svg viewBox="0 0 70 70"><path d="M10 38 L28 56 L60 16" fill="none" stroke="#1B2B5A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>2 caught</span>
+    </div>
+  </div>
+  <div class="abs sticker" id="wind" style="border-width:7px;box-shadow:0 9px 0 var(--navy),0 16px 20px rgba(20,40,90,.28)">
+    <svg viewBox="0 0 60 60"><path d="M16 44 H44 a10 10 0 1 0 -9 -14 a13 13 0 0 0 -25 4 a8 8 0 0 0 6 10z" fill="#BFE6FF" stroke="#1B2B5A" stroke-width="4.5" stroke-linejoin="round"/></svg>
+    <span>Light eastward</span>
+    <svg class="arr" viewBox="0 0 58 40"><path d="M4 20 H46 M32 6 L50 20 L32 34" fill="none" stroke="#1B2B5A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <!-- tap -->
+  <div class="abs" id="tap"><div class="hand"><svg viewBox="0 0 60 60"><path d="M24 8 a5 5 0 0 1 10 0 V28 l4 -2 a5 5 0 0 1 7 5 l1 14 a14 14 0 0 1 -14 14 h-3 a14 14 0 0 1 -11 -6 l-8 -12 a5 5 0 0 1 8 -6 l2 3z" fill="#fff" stroke="#1B2B5A" stroke-width="4" stroke-linejoin="round"/></svg></div>TAP TO DROP!</div>
+
+  <!-- mascot reacts -->
+  <img class="abs" id="mascot" src="../art/mascot-wink.png" alt="">
+  <div class="abs sticker" id="bubble">
+    <div class="t">Deck catch!</div>
+    <div class="d">59.0 units right of the hatch</div>
+    <div class="role"><svg width="26" height="26" viewBox="0 0 70 70"><path d="M35 4 L44 26 L67 28 L49 43 L55 66 L35 53 L15 66 L21 43 L3 28 L26 26 Z" fill="#5DE0B2" stroke="#1B2B5A" stroke-width="6" stroke-linejoin="round"/></svg>STEADY HAND</div>
+  </div>
+  <svg class="abs" id="burst" viewBox="0 0 190 190"><path d="M95 4 L112 34 L146 16 L146 52 L184 54 L164 86 L190 112 L156 126 L166 164 L130 156 L116 190 L95 164 L74 190 L60 156 L24 164 L34 126 L0 112 L26 86 L6 54 L44 52 L44 16 L78 34 Z" fill="#FF5A4D" stroke="#1B2B5A" stroke-width="8" stroke-linejoin="round"/></svg>
+  <div class="abs" id="burst" style="pointer-events:none"><div class="p">+60</div></div>
+
+  <!-- pins -->
+  <div class="abs" id="pins"></div>
+  <div class="abs" id="keys">SPACE · ENTER · TAP · A</div>
+  <div class="abs sticker" id="pause"><i></i><i></i></div>
+
+  <div class="fx vig"></div>
+</div>
+
+<script src="../../_shared/kit.js"></script>
+<script src="../../_shared/stops.js"></script>
+<script>
+  confetti(document.getElementById('conf'), { n: 46, seed: 31, colors: ['#FFD23F', '#5DE0B2', '#FF5A4D', '#fff', '#7CD3FF'], box: [880, 590, 1360, 800] });
+  confetti(document.getElementById('conf'), { n: 16, seed: 5, colors: ['#FFD23F', '#5DE0B2', '#FF5A4D', '#fff'], box: [540, 280, 860, 520] });
+  const pins = document.getElementById('pins');
+  const kinds = ['g', 's', 'now', 'todo', 'todo', 'todo', 'todo', 'todo'];
+  kinds.forEach((k, i) => {
+    const p = document.createElement('div'); p.className = 'pin ' + k;
+    let extra = '';
+    if (k === 'now') extra = '<span class="tag">NEXT</span>';
+    if (k === 'g') extra = '<span class="mark"><svg viewBox="0 0 70 70"><path d="M35 4 L44 26 L67 28 L49 43 L55 66 L35 53 L15 66 L21 43 L3 28 L26 26 Z" fill="#FFB21F" stroke="#1B2B5A" stroke-width="8" stroke-linejoin="round"/></svg></span>';
+    if (k === 's') extra = '<span class="mark"><svg viewBox="0 0 70 70"><path d="M10 38 L28 56 L60 16" fill="none" stroke="#1B2B5A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    p.innerHTML = `<div class="ic" data-stop="${i + 1}"></div>${extra}`;
+    pins.appendChild(p);
+  });
+  document.querySelectorAll('[data-stop]').forEach(el => { const i = +el.getAttribute('data-stop') - 1; el.innerHTML = window.STOPS[i].svg; });
+</script>
+</body>
+</html>

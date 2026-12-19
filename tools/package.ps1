@@ -14,8 +14,10 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "WebGL pool template mismatch." }
     node tests/gl-pool.cjs
     if ($LASTEXITCODE -ne 0) { throw "WebGL pool verification exited with code $LASTEXITCODE." }
-    $boothFiles = @('board.html','board.js','booth-guide.html','booth.json','booth-logic.js','GODOT-NOTICES.txt','launch.js',
-        'postcard.html','postcard.js','postmark.svg','qrcodegen.js','score-bridge.js','serve.py','site.css','Start-Booth.cmd')
+    $boothFiles = @('board.html','board.js','booth-guide.html','booth.json','booth-logic.js','Fredoka-500.woff2','Fredoka-600.woff2',
+        'Fredoka-700.woff2','FONT-LICENSES.txt','GODOT-NOTICES.txt','gull-stand.png','harbor-plate.jpg','launch.js','LilitaOne.woff2',
+        'mascot-cheer.png','mascot-gasp.png','mascot-wink.png','postcard.html','postcard.js','postmark.svg','qrcodegen.js',
+        'score-bridge.js','serve.py','site.css','Start-Booth.cmd')
     $notices = @('LICENSE','THIRD-PARTY-NOTICES.md')
     $engineFiles = @('index.html','index.js','index.wasm','index.pck','index.png',
         'index.audio.worklet.js','index.audio.position.worklet.js')

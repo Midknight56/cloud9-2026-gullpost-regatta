@@ -48,7 +48,20 @@
 				body.replaceChildren(...top.map((row) => {
 					const item = document.createElement("tr");
 					const precision = Number.isFinite(row.distance) ? Math.round(row.distance).toLocaleString("en") : "—";
-					item.append(...[row.rank, row.alias, row.points, precision, row.centered, row.caught].map(tableCell));
+					const cells = [row.rank, row.alias, row.points, precision, row.centered, row.caught].map((value, index) => {
+						const cell = tableCell(value);
+						if (index === 0) {
+							const badge = row.rank === 1 ? "gold" : row.rank === 2 ? "silver" : row.rank === 3 ? "bronze" : "plain";
+							cell.className = "rank-badge rank-" + badge;
+						} else if (index === 2) {
+							const score = document.createElement("span");
+							score.className = "jelly";
+							score.textContent = value;
+							cell.replaceChildren(score);
+						}
+						return cell;
+					});
+					item.append(...cells);
 					return item;
 				}));
 			}
