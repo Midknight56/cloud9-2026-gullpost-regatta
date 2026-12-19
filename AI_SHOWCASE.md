@@ -21,6 +21,7 @@ A booth game needs a fair tie-break and a way to make the late ferries winnable.
 ## Proof
 
 - `res://tests/run.gd`: 57,697 checks, 0 failures. Plus 451 control checks, 3,397 difficulty checks, 45 booth checks and 6,141 action checks.
+- `node tests/e2e.cjs`: 36 of 36 rows on the packaged 0.4.1 build at 1280 by 720 and 1920 by 1080, offline, with 100 guests in a row and heap growth of 2.2 percent. No game fault was found. [docs/E2E-0.4.x.md](docs/E2E-0.4.x.md)
 - `node tests/host.cjs`: three ranked turns in headless Chrome with every booth feature on. A second program (OpenCV) decodes the game's QR code to the same link as the postcard page.
 - `node tests/booth.cjs` and five more packaged checks pass on the 0.4.0 ZIP.
 - Rider inspection: 584 reports, 59 of them GDScript style hints. [docs/RIDER.md](docs/RIDER.md)
