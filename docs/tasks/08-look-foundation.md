@@ -1,0 +1,22 @@
+# Task 08: fonts, palette and sticker panels for the Tiny Harbour look (Godot)
+
+Repo: Gullpost Regatta (Godot 4.7.2). Task 07 restyled the web pages. This task is the base of the in-game look: bundled fonts, one palette, thick "sticker" panels. Do NOT change `sim/*`, scoring, the 17 button rectangles (Controls.gd:97-113) or any click point.
+
+Reference look: `docs/design/tiny-harbour-mock.html` (sticker panels: white, 8 px navy border, radius 44, hard navy shadow; pills; jelly numbers). Code map (read these places first): `Wayfinding.surface` art/Wayfinding.gd:39 (a procedural nine slice with a 1 px border); the `heavy` font built at Wayfinding.gd:33 and Harbor.gd:51; every `ThemeDB.fallback_font` read at Wayfinding.gd:35,64,67, Harbor.gd:53, Controls.gd:703,718,807, Postcard.gd:116.
+
+New files already in the repo: `art/fonts/LilitaOne.ttf`, `art/fonts/Fredoka-500.ttf`, `Fredoka-600.ttf`, `Fredoka-700.ttf`, `art/fonts/FONT-LICENSES.txt`.
+
+## Changes
+1. `art/StageInk.gd` (the shared base): add static `display_font()` (Lilita One) and `text_font(weight: int = 600)` (Fredoka 500, 600 or 700), each a `FontFile` loaded once with `load()` and cached. If a file is missing, return `ThemeDB.fallback_font`. Run `godot --headless --path . --import` so the `.import` files exist (keep them in the commit set).
+2. Replace every `ThemeDB.fallback_font` read listed above, and both `heavy` builds: `heavy` becomes `StageInk.text_font(700)` (no embolden). Keep the property name `heavy` on the game object (a test reads it). Titles and big numbers use `display_font()`.
+3. New `art/Palette.gd` (`class_name Palette`): constants NAVY #1B2B5A, SKY #7CD3FF, SUN #FFD23F, TOMATO #FF5A4D, MINT #5DE0B2, CREAM #FFF6D6, WHITE, DEEP_MINT #1E9B7A, STEEL #3E5C92, plus static `contrast(a: Color, b: Color) -> float` (WCAG ratio). Point the colour constants of Wayfinding.gd (:3-10), Harbor.gd (:6-12), Scenery.gd (:3), Postcard.gd (:4-8) and the inline `Color("#...")` of the HUD and the buttons (Controls.gd:138-164) at the palette: dark panels become white or cream stickers with navy text, gold becomes SUN, teal becomes DEEP_MINT or MINT, red becomes TOMATO.
+4. `Wayfinding.surface(...)`: new default look: white fill, thick navy border (parameter `border`, default 8), rounded corners (parameter `radius`, default 28), a hard navy shadow offset 0,10 below (parameter `shadow`, default 10). Existing callers keep working (new parameters optional). The border is drawn inside the rect, the shadow outside below it.
+5. Metric risks: the title skill line must still wrap to exactly two lines at 22 px in 352 px (tests/controls.gd:272); tune the font size, not the width, if the new font needs it. The help line must not vanish (Controls.gd:807). Fixed button rects stay; button text must fit with 8 px padding.
+6. `THIRD-PARTY-NOTICES.md`: replace the sentence that says the game uses the engine's default font with the two fonts ("SIL Open Font License 1.1, see art/fonts/FONT-LICENSES.txt").
+
+## Tests first (write them, show them fail, then pass)
+Add `tests/look.gd` (a `SceneTree` script, `--headless --path . --script res://tests/look.gd`, prints `N checks, 0 failures`, `quit(1)` on failure): the fonts load as `FontFile` with glyphs for "A", "g", "0" to "9", "·", "…", "+", "/"; `text_font(500)`, `(600)` and `(700)` are three different resources; missing file falls back (call the loader with a bad path); `Palette.contrast` is at least 4.5 for NAVY on WHITE, NAVY on CREAM, NAVY on SUN, NAVY on MINT, WHITE on NAVY and (3.0 for large text) WHITE on TOMATO; `surface` draws without error at three rect sizes; the skill line wraps to exactly two lines.
+Keep green: `run.gd` (57697 checks), `controls.gd`, `difficulty.gd`, `booth_godot.gd`, `action.gd`, `node tests/logic.cjs`, `node tests/host.cjs`.
+
+## Done when
+All of the above pass, and `tools/package.ps1` ends with its release checks passing (it exports the game and runs `tests/package_check.py`). Also pass `node tests/look-pages.cjs` and `node tests/host.cjs`. A layout test is not a visibility test: for the panel surface and the title, add a pixel check that the colour is really on screen (for example the navy border and the white fill sampled from a rendered frame, and the title text drawn in navy where the title sits). Run Godot with its own `APPDATA` folder. If Godot rewrites `art/*.svg.import` line endings, leave them (I restore them). Do not touch `booth/*` or `sim/*`. Do not commit, do not run git.

@@ -20,3 +20,6 @@
 | 2026-12-19 12:03 | Junie task (Junie Lite) | gp-07b-page-fixes | task/look-pages | finished | 14.3 |
 | 2026-12-19 12:21 | Junie task (Junie Lite) | gp-07c-backdrop | task/look-pages | finished | 7 |
 | 2026-12-19 12:34 | Junie review (Junie Lite) | gp-07-look-pages-review | task/look-pages | finished | 2.3 |
+| 2026-12-19 13:06 | Junie task (Junie Lite) | gp-08-look-foundation | task/look-foundation | finished | 28.1 |
+| 2026-12-19 14:22 | Junie task (Junie Lite) | gp-08b-e2e-fixes | task/look-foundation | finished | 51 |
+| 2026-12-19 14:46 | Junie review (Junie Lite) | gp-08-look-foundation-review | task/look-foundation | finished | 5.6 |

@@ -1,19 +1,19 @@
 extends "res://art/StageInk.gd"
 
-const INK = Color("#162f44")
-const DEEP = Color("#102638")
-const PAPER = Color("#fff4d4")
-const LIGHT = Color("#93bcb5")
-const TEAL = Color("#bbe7d2")
-const GOLD = Color("#f5c072")
-const RED = Color("#f4a485")
-const CORAL = Color("#ffbe9c")
+const INK: Color = Palette.NAVY
+const DEEP: Color = Palette.STEEL
+const PAPER: Color = Palette.CREAM
+const LIGHT: Color = Palette.SKY
+const TEAL: Color = Palette.MINT
+const GOLD: Color = Palette.SUN
+const RED: Color = Palette.TOMATO
+const CORAL: Color = Palette.TOMATO
 
-var heavy: FontVariation
+var heavy: Font
 var surfaces: Dictionary = {}
 
 func postmark(seconds: float, fold: float, since_contact: float, animated: bool) -> void:
-	const VERMILION := Color("#bb4432")
+	const VERMILION: Color = Palette.TOMATO
 	var hub := Vector2(848,100)
 	ink_disc(hub,81,INK)
 	ink_disc(hub,78,PAPER)
@@ -31,28 +31,42 @@ func postmark(seconds: float, fold: float, since_contact: float, animated: bool)
 			ink_path(wave,VERMILION,3.2)
 
 func _ready() -> void:
-	heavy = FontVariation.new()
-	heavy.base_font = ThemeDB.fallback_font
-	heavy.variation_embolden = 1.0
-	heavy.spacing_glyph = 1
+	heavy = StageInk.text_font(700)
 
-func surface(rect: Rect2, color: Color, border: Color = Color.TRANSPARENT, rounding: int = 16) -> void:
-	var key := "%s:%s:%d" % [color.to_html(),border.to_html(),rounding]
+func surface(rect: Rect2, color: Color = Palette.WHITE, border: Variant = 8, radius: int = 28, shadow: int = 10) -> void:
+	var border_color: Color = Palette.NAVY
+	var border_width := 8
+	if typeof(border) == TYPE_COLOR:
+		var legacy_border: Color = border
+		if legacy_border.a > 0.0:
+			border_color = legacy_border
+	else:
+		border_width = maxi(0,int(border))
+	radius = maxi(0,radius)
+	shadow = maxi(0,shadow)
+	var key := "%s:%s:%d:%d" % [color.to_html(true),border_color.to_html(true),border_width,radius]
 	if not surfaces.has(key):
-		surfaces[key] = _panel_texture(color,border,rounding)
-	draw_style_box(surfaces[key], rect)
+		surfaces[key] = _panel_texture(color,border_color,border_width,radius)
+	if shadow > 0:
+		var shadow_key := "shadow:%d" % radius
+		if not surfaces.has(shadow_key):
+			surfaces[shadow_key] = _panel_texture(Palette.NAVY,Palette.NAVY,0,radius)
+		draw_style_box(surfaces[shadow_key],Rect2(rect.position+Vector2(0,shadow),rect.size))
+	draw_style_box(surfaces[key],rect)
 
-func _panel_texture(fill: Color, border: Color, radius: int) -> StyleBoxTexture:
+func _panel_texture(fill: Color, border: Color, border_width: int, radius: int) -> StyleBoxTexture:
 	# Matching nine-slice textures keep rounded HUD panels in the pooled canvas path.
-	var margin := radius + 2
+	var margin := maxi(1,radius)
+	var inner_radius := maxi(0,radius-border_width)
 	var extent := margin * 2 + 1
 	var image := Image.create_empty(extent,extent,false,Image.FORMAT_RGBA8)
 	for y in range(extent):
 		for x in range(extent):
-			var point := Vector2(x-margin,y-margin).abs() - Vector2.ONE*(margin-radius)
-			var distance := point.max(Vector2.ZERO).length() + minf(maxf(point.x,point.y),0) - radius
-			var pixel := border.lerp(fill,clampf(-distance-0.2,0,1)) if border.a > 0 else fill
-			pixel.a *= clampf(0.5-distance,0,1)
+			var point := Vector2(x-margin,y-margin)
+			var outer_distance := _rounded_distance(point,Vector2.ONE*radius,radius)
+			var inner_distance := _rounded_distance(point,Vector2.ONE*inner_radius,inner_radius)
+			var pixel := border.lerp(fill,clampf(0.5-inner_distance,0,1))
+			pixel.a *= clampf(0.5-outer_distance,0,1)
 			image.set_pixel(x,y,pixel)
 	var style := StyleBoxTexture.new()
 	style.texture = ImageTexture.create_from_image(image)
@@ -60,18 +74,23 @@ func _panel_texture(fill: Color, border: Color, radius: int) -> StyleBoxTexture:
 		style.set_texture_margin(side,margin)
 	return style
 
-func say(value: String, x: float, baseline: float, size: int, color: Color = PAPER, strong: bool = false) -> void:
-	draw_string(heavy if strong else ThemeDB.fallback_font, Vector2(x, baseline), value, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+func _rounded_distance(point: Vector2, half_size: Vector2, corner_radius: float) -> float:
+	var q := point.abs()-half_size+Vector2.ONE*corner_radius
+	return q.max(Vector2.ZERO).length()+minf(maxf(q.x,q.y),0.0)-corner_radius
 
-func centered(value: String, center: float, baseline: float, size: int, color: Color = PAPER, strong: bool = false) -> void:
-	var font: Font = heavy if strong else ThemeDB.fallback_font
+func say(value: String, x: float, baseline: float, size: int, color: Color = INK, strong: bool = false, display: bool = false) -> void:
+	var font: Font = StageInk.display_font() if display else (heavy if strong else StageInk.text_font(600))
+	draw_string(font, Vector2(x, baseline), value, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+func centered(value: String, center: float, baseline: float, size: int, color: Color = INK, strong: bool = false, display: bool = false) -> void:
+	var font: Font = StageInk.display_font() if display else (heavy if strong else StageInk.text_font(600))
 	var extent := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	say(value, center - extent / 2.0, baseline, size, color, strong)
+	say(value, center - extent / 2.0, baseline, size, color, strong, display)
 
 func rule(a: Vector2, b: Vector2, color: Color = LIGHT, weight: float = 1.0) -> void:
 	draw_line(a, b, color, weight, true)
 
-func label(value: String, x: float, baseline: float, color: Color = TEAL) -> void:
+func label(value: String, x: float, baseline: float, color: Color = INK) -> void:
 	say(value, x, baseline, 15, color, true)
 
 func envelope(at: Vector2, size: float, color: Color) -> void:

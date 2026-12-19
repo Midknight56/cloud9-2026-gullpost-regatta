@@ -135,28 +135,32 @@ func _sync_buttons() -> void:
 	for key: String in buttons:
 		var button: Button = buttons[key]
 		var primary := key == "play" or key == "restart" or key == "resume"
-		var base := GOLD if primary else (DEEP if contrast else Color("#23475a"))
-		var text_color := DEEP if primary else PAPER
+		var base := GOLD if primary else (PAPER if contrast else Palette.WHITE)
+		var text_color := INK
 		button.add_theme_color_override("font_color",text_color)
 		button.add_theme_color_override("font_hover_color",text_color)
 		button.add_theme_color_override("font_pressed_color",text_color)
 		button.add_theme_color_override("font_focus_color",text_color)
 		for state in ["normal","hover","pressed","focus"]:
 			var style := StyleBoxFlat.new()
-			style.set_corner_radius_all(9)
+			style.set_corner_radius_all(18)
 			style.bg_color = base
-			style.border_color = Color("#668d8a")
-			style.set_border_width_all(2)
+			style.border_color = Palette.NAVY
+			style.set_border_width_all(4)
+			style.shadow_color = Palette.NAVY
+			style.shadow_size = 5
+			style.shadow_offset = Vector2(0,5)
+			style.content_margin_left = 8
+			style.content_margin_right = 8
+			style.content_margin_top = 8
+			style.content_margin_bottom = 8
 			if state == "hover":
-				style.bg_color = base.lightened(0.13)
-				style.border_color = PAPER
+				style.bg_color = base.lightened(0.08)
 			elif state == "pressed":
-				style.bg_color = base.darkened(0.08)
-				style.border_color = PAPER
+				style.bg_color = base.darkened(0.04)
 			elif state == "focus":
 				style.draw_center = false
-				style.border_color = PAPER if not primary else INK
-				style.set_border_width_all(3)
+				style.set_border_width_all(4)
 				style.expand_margin_top = 3
 				style.expand_margin_bottom = 3
 				style.expand_margin_left = 3
@@ -644,48 +648,49 @@ func _delivery_text() -> String:
 func _draw() -> void:
 	if heavy == null:
 		return
-	draw_rect(Rect2(0,623,1280,97),DEEP)
+	draw_rect(Rect2(0,623,1280,97),Palette.NAVY)
 	rule(Vector2(0,623),Vector2(1280,623),GOLD,3)
 	if clock.phase == Regatta.Phase.ATTRACT:
 		_draw_title()
 	elif clock.phase == Regatta.Phase.CUE:
-		surface(Rect2(420,308,440,153),INK,TEAL)
-		centered("FIRST FERRY APPROACHING",640,351,21,TEAL,true)
-		centered("Release the start control",640,393,26,PAPER,true)
-		centered("Opening in %d" % maxi(1,ceili((Regatta.CUE_TICKS-clock.tick)*Course.STEP)),640,429,18,GOLD)
+		surface(Rect2(420,308,440,153),Palette.WHITE)
+		centered("FIRST FERRY APPROACHING",640,351,21,INK,true)
+		centered("Release the start control",640,393,26,INK,true)
+		centered("Opening in %d" % maxi(1,ceili((Regatta.CUE_TICKS-clock.tick)*Course.STEP)),640,429,18,INK)
 		label("AMBER HATCH  /  AIM FOR ITS CENTER",36,683)
 	elif clock.phase == Regatta.Phase.PLAY or clock.phase == Regatta.Phase.PAUSED:
 		_draw_run()
 	if screen == "" and board_note != "" and [Regatta.Phase.ATTRACT,Regatta.Phase.RESULTS].has(clock.phase):
-		surface(Rect2(444,645,276,49),INK,LIGHT,7)
-		centered(board_note,582,675,15,TEAL,true)
+		surface(Rect2(444,645,276,49),Palette.WHITE,4,18,5)
+		centered(board_note,582,675,15,INK,true)
 	if screen != "" or clock.phase == Regatta.Phase.PAUSED:
 		_draw_panel()
 
 func _draw_title() -> void:
 	postmark(animation if stage.motion else 0.0,stage.wing_fold,stage.local_time-float(ghost_hit["at"]),stage.motion)
-	surface(Rect2(36,77,388,342),Color("#162f44f5"),Color("#e3be7a"),18)
-	rule(Vector2(59,129),Vector2(399,129),Color("#e3be7a"),1)
-	label("COASTAL MAIL SERVICE",61,114,GOLD)
+	surface(Rect2(36,77,388,342),Palette.WHITE)
+	rule(Vector2(59,129),Vector2(399,129),GOLD,3)
+	label("COASTAL MAIL SERVICE",61,114,INK)
 	envelope(Vector2(380,108),26,GOLD)
-	say("Gullpost",56,198,62,PAPER,true)
-	say("Regatta",56,267,62,PAPER,true)
+	say("Gullpost",56,198,62,INK,true,true)
+	say("Regatta",56,267,62,INK,true,true)
 	var rows := title_baselines(0)
-	rule(Vector2(59,float(rows["rule"])),Vector2(399,float(rows["rule"])),Color("#e3be7a"),1)
+	rule(Vector2(59,float(rows["rule"])),Vector2(399,float(rows["rule"])),GOLD,3)
 	var copy := title_copy()
 	var skill_lines := _wrap_panel_text(str(copy["skill"]),352,22)
 	rows = title_baselines(skill_lines.size())
 	for index in range(skill_lines.size()):
-		say(skill_lines[index],56,float(rows["skill_first"])+index*24,22,TEAL,true)
-	say(str(copy["lead"]),56,float(rows["lead"]),20,PAPER)
+		say(skill_lines[index],56,float(rows["skill_first"])+index*24,22,INK,true)
+		say(str(copy["lead"]),56,float(rows["lead"]),20,INK)
 	var booth_fit := _fit_title_line(str(copy["booth"]),352,16)
-	say(booth_fit["text"],56,float(rows["booth"]),int(booth_fit["size"]),booth_accent)
-	label("SPACE / ENTER / TOUCH / A",56,float(rows["keys"]),LIGHT)
-	surface(Rect2(975,75,270,163),INK,Color("#c9aa76"))
-	label("DEPARTURES  /  " + Course.ID,998,108,GOLD)
-	say("The mail run",997,152,29,PAPER,true)
-	say("Watch one landing.",998,193,19,TEAL)
-	say("100 for the hatch",998,218,15,PAPER)
+	say(booth_fit["text"],56,float(rows["booth"]),int(booth_fit["size"]),INK)
+	rule(Vector2(373,float(rows["booth"])+4),Vector2(399,float(rows["booth"])+4),booth_accent,3)
+	label("SPACE / ENTER / TOUCH / A",56,float(rows["keys"]),INK)
+	surface(Rect2(975,75,270,163),Palette.CREAM)
+	label("DEPARTURES  /  " + Course.ID,998,108,INK)
+	say("The mail run",997,152,29,INK,true,true)
+	say("Watch one landing.",998,193,19,INK)
+	say("100 for the hatch",998,218,15,INK)
 
 # Baselines on the title panel (y 77 to 419). The skill line sits 12 px or more under the gold rule.
 static func title_baselines(skill_line_count: int) -> Dictionary:
@@ -700,7 +705,7 @@ func title_copy() -> Dictionary:
 func _wrap_panel_text(value: String, max_width: float, font_size: int) -> Array[String]:
 	var lines: Array[String] = []
 	var line := ""
-	var font: Font = heavy if heavy != null else ThemeDB.fallback_font
+	var font: Font = heavy if heavy != null else StageInk.text_font(700)
 	for word in value.split(" "):
 		var candidate := word if line.is_empty() else line + " " + word
 		if not line.is_empty() and font.get_string_size(candidate,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x > max_width:
@@ -715,7 +720,7 @@ func _wrap_panel_text(value: String, max_width: float, font_size: int) -> Array[
 func _fit_title_line(value: String, max_width: float, start_size: int) -> Dictionary:
 	var text := value
 	var size := start_size
-	var font: Font = heavy if heavy != null else ThemeDB.fallback_font
+	var font: Font = heavy if heavy != null else StageInk.text_font(700)
 	while size > 1 and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > max_width:
 		size -= 1
 	while not text.is_empty() and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > max_width:
@@ -726,18 +731,18 @@ func _fit_title_line(value: String, max_width: float, start_size: int) -> Dictio
 func _draw_run() -> void:
 	var index := maxi(0,clock.slot)
 	var stats := clock.score()
-	surface(Rect2(36,84,267,143),INK,Color("#c9aa76"))
-	label("PRACTICE" if clock.practice else "TODAY'S MAIL RUN",56,119,GOLD)
-	say("0%d / 08" % (index+1),54,167,39,PAPER,true)
-	say(Course.NAMES[index],57,205,21,TEAL)
-	surface(Rect2(968,82,277,149),INK,Color("#c9aa76"))
-	label("POSTAGE EARNED",989,117,GOLD)
-	say("%d" % stats["points"],986,166,42,PAPER,true)
-	say("/ 800",1104,162,22,TEAL)
-	say("%d centered  ·  %d caught" % [stats["centered"],stats["caught"]],989,207,17,PAPER)
-	surface(Rect2(979,250,254,35),INK,Color.TRANSPARENT,6)
+	surface(Rect2(36,84,267,143),Palette.WHITE)
+	label("PRACTICE" if clock.practice else "TODAY'S MAIL RUN",56,119,INK)
+	say("0%d / 08" % (index+1),54,167,39,INK,true,true)
+	say(Course.NAMES[index],57,205,21,INK)
+	surface(Rect2(968,82,277,149),Palette.CREAM)
+	label("POSTAGE EARNED",989,117,INK)
+	say("%d" % stats["points"],986,166,42,INK,true,true)
+	say("/ 800",1104,162,22,INK)
+	say("%d centered  ·  %d caught" % [stats["centered"],stats["caught"]],989,207,17,INK)
+	surface(Rect2(979,250,254,35),Palette.WHITE,4,17,5)
 	var wind: float = Course.STOPS[index].z
-	centered(_breeze(wind),1106 if wind == 0 else 1132,274,16,PAPER,true)
+	centered(_breeze(wind),1106 if wind == 0 else 1132,274,16,INK,true)
 	if wind != 0.0:
 		# Keep the direction cue above the live windsock in every breeze.
 		var vector := Vector2(signf(wind)*(10+absf(wind)*0.12),0)
@@ -747,24 +752,24 @@ func _draw_run() -> void:
 		rule(tip,tip+Vector2(-signf(wind)*8,6),GOLD,3)
 	var hit := clock.outcome
 	var body := "Rope swing + moving deck" if hit.is_empty() else ""
-	var grade := TEAL
+	var grade := INK
 	if not hit.is_empty():
 		if hit.get("timeout",false):
 			body = "No bag released"
 			grade = RED
 		else:
 			body = "%+.1f units from hatch" % hit["error"]
-			grade = GOLD if hit["points"] == 100 else (TEAL if hit["points"] == 60 else RED)
+			grade = Palette.DEEP_MINT if hit["points"] == 60 else INK
 	elif clock.flight != null:
 		body = "Momentum carries the bag"
-	surface(Rect2(36,300,300,121),INK,Color("#c9aa76"))
+	surface(Rect2(36,300,300,121),Palette.WHITE)
 	say(_delivery_text(),53,348,25,grade,true)
 	if not hit.is_empty():
 		centered("+%d" % hit["points"] if hit["points"] > 0 else "0",290,348,20,grade,true)
-	say(body,53,384,19,PAPER)
+	say(body,53,384,19,INK)
 	if hit.is_empty() and clock.flight == null:
 		var fraction := maxf(0,1.0-clock.slot_tick/420.0)
-		draw_rect(Rect2(54,399,263,4), Color("#4e777a"))
+		draw_rect(Rect2(54,399,263,4),Palette.DEEP_MINT)
 		draw_rect(Rect2(54,399,263*fraction,4),GOLD)
 	var marks_start := 43
 	for stamp in range(8):
@@ -772,7 +777,7 @@ func _draw_run() -> void:
 		var scored := stamp < clock.slots.size()
 		var points := int(clock.slots[stamp]["points"]) if scored else -1
 		var tone := TEAL if points == 60 else (GOLD if points == 100 else (RED if scored else LIGHT))
-		surface(Rect2(x,646,43,43),INK,tone,5)
+		surface(Rect2(x,646,43,43),Palette.WHITE,4,10,4)
 		if points > 0:
 			draw_set_transform(Vector2(x+22,667),-0.24 if points == 60 else 0.0)
 			envelope(Vector2.ZERO,19,tone)
@@ -784,47 +789,47 @@ func _draw_run() -> void:
 			centered("%d" % (stamp+1),x+22,674,17,tone)
 	say("SPACE / ENTER / TAP / A",516,675,17,PAPER,true)
 	if clock.practice:
-		say("Dots show the predicted flight.",777,675,17,TEAL)
+			say("Dots show the predicted flight.",777,675,17,Palette.MINT)
 
 func _draw_panel() -> void:
-	draw_rect(Rect2(0,0,1280,720),Color("#0d253abc"))
+	draw_rect(Rect2(0,0,1280,720),Color(Palette.NAVY,0.75))
 	if screen == "settings":
-		surface(Rect2(115,123,1050,487),INK,GOLD)
-		label("GULLPOST REGATTA",154,174,GOLD)
-		say("Settings",151,232,51,PAPER,true)
-		say("These choices stay on this kiosk.",864,222,17,TEAL)
-		say("All sound",153,265,20,PAPER)
-		say("Plucked tune and reeds",153,328,20,PAPER)
-		say("Decorative motion",153,391,20,PAPER)
-		say("Bright deck markings",153,454,20,PAPER)
-		say("Difficulty",153,517,20,PAPER)
-		say("Booth widens the last four ferries.",153,568,18,TEAL)
+		surface(Rect2(115,123,1050,487),Palette.WHITE)
+		label("GULLPOST REGATTA",154,174,INK)
+		say("Settings",151,232,51,INK,true,true)
+		say("These choices stay on this kiosk.",864,222,17,INK)
+		say("All sound",153,265,20,INK)
+		say("Plucked tune and reeds",153,328,20,INK)
+		say("Decorative motion",153,391,20,INK)
+		say("Bright deck markings",153,454,20,INK)
+		say("Difficulty",153,517,20,INK)
+		say("Booth widens the last four ferries.",153,568,18,INK)
 	elif screen == "help":
-		surface(Rect2(115,123,1050,487),INK,GOLD)
-		label("THE FIRST CROSSING",156,176,GOLD)
-		say("Lead the ferry",152,237,51,PAPER,true)
+		surface(Rect2(115,123,1050,487),Palette.CREAM)
+		label("THE FIRST CROSSING",156,176,INK)
+		say("Lead the ferry",152,237,51,INK,true,true)
 		var skill_help := "Lead the target. The same timing as a skillshot."
-		if ThemeDB.fallback_font.get_string_size(skill_help,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x <= 1018:
-			say(skill_help,157,273,18,TEAL)
-		say("1  Release the start key or lift your finger.",157,298,25,PAPER)
-		say("2  Tap again while the bag swings toward the ferry.",157,349,25,PAPER)
-		say("3  Where will the hatch be when the bag lands?",157,400,25,PAPER)
-		say("100  Hatch     60  Deck     0  Water",157,463,21,TEAL,true)
-		say("Practice shows the path and gives you a wider deck.",157,556,19,PAPER)
+		if StageInk.text_font(600).get_string_size(skill_help,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x <= 1018:
+			say(skill_help,157,273,18,INK)
+		say("1  Release the start key or lift your finger.",157,298,25,INK)
+		say("2  Tap again while the bag swings toward the ferry.",157,349,25,INK)
+		say("3  Where will the hatch be when the bag lands?",157,400,25,INK)
+		say("100  Hatch     60  Deck     0  Water",157,463,21,INK,true)
+		say("Practice shows the path and gives you a wider deck.",157,556,19,INK)
 	elif screen == "credits":
-		surface(Rect2(115,123,1050,487),INK,GOLD)
-		label("POSTMARKS",156,176,GOLD)
-		say("Credits",152,237,51,PAPER,true)
-		say("Original course, music and harbor cues. Built in Godot.",157,303,23,PAPER)
-		say("Four vector illustrations were drawn for this game.",157,347,23,PAPER)
-		say("See the booth guide for artwork, engine and font notices.",157,391,23,PAPER)
-		say("Version 0.4.1  /  Course " + Course.ID,157,468,20,GOLD,true)
+		surface(Rect2(115,123,1050,487),Palette.WHITE)
+		label("POSTMARKS",156,176,INK)
+		say("Credits",152,237,51,INK,true,true)
+		say("Original course, music and harbor cues. Built in Godot.",157,303,23,INK)
+		say("Four vector illustrations were drawn for this game.",157,347,23,INK)
+		say("See the booth guide for artwork, engine and font notices.",157,391,23,INK)
+		say("Version 0.4.1  /  Course " + Course.ID,157,468,20,INK,true)
 	elif screen == "confirm":
-		surface(Rect2(322,235,636,297),INK,GOLD)
-		centered("End this crossing?",640,312,35,PAPER,true)
-		centered("The current postcard will be discarded.",640,365,22,TEAL)
+		surface(Rect2(322,235,636,297),Palette.CREAM)
+		centered("End this crossing?",640,312,35,INK,true,true)
+		centered("The current postcard will be discarded.",640,365,22,INK)
 	else:
-		surface(Rect2(313,188,654,366),INK,GOLD)
-		centered("Run paused",640,268,43,PAPER,true)
-		centered(clock.reason,640,317,21,TEAL)
-		centered("The route stays open for ten seconds.",640,356,19,PAPER)
+		surface(Rect2(313,188,654,366),Palette.WHITE)
+		centered("Run paused",640,268,43,INK,true,true)
+		centered(clock.reason,640,317,21,INK)
+		centered("The route stays open for ten seconds.",640,356,19,INK)

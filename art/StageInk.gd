@@ -1,11 +1,34 @@
 extends Node2D
+class_name StageInk
 
 static var disc_texture: ImageTexture
 static var plates := {}
+static var font_cache: Dictionary = {}
 var draw_offset := Vector2.ZERO
 
 func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+static func display_font() -> Font:
+	return _load_font("res://art/fonts/LilitaOne.ttf")
+
+static func text_font(weight: int = 600) -> Font:
+	match weight:
+		500:
+			return _load_font("res://art/fonts/Fredoka-500.ttf")
+		600:
+			return _load_font("res://art/fonts/Fredoka-600.ttf")
+		700:
+			return _load_font("res://art/fonts/Fredoka-700.ttf")
+	return ThemeDB.fallback_font
+
+static func _load_font(path: String) -> Font:
+	if font_cache.has(path):
+		return font_cache[path]
+	var font := load(path) as FontFile if ResourceLoader.exists(path) else null
+	var loaded: Font = font if font != null else ThemeDB.fallback_font
+	font_cache[path] = loaded
+	return loaded
 
 # Optional art is replaceable as individual files. A missing or wrongly sized
 # plate must leave the existing drawn scenery, cues and score geometry intact.

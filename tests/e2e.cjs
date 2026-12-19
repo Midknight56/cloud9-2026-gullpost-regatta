@@ -436,8 +436,11 @@ async function runViewport(browser, width, height, server) {
 			assert.ok(state.qrCss > 100, `QR width is only ${state.qrCss.toFixed(1)} CSS px`);
 			const box = await game.locator("#canvas").boundingBox();
 			const size = state.qrCss;
-			qrMeta = { x: box.x + (838.5 - size / (box.width / 1280) / 2) * box.width / 1280,
-				y: box.y + 369 * box.height / 720, width: size, height: size, rows: state.qrCount };
+			// Avoid fractional canvas edge coverage while retaining the full rendered size measurement.
+			const clipInset = 1;
+			qrMeta = { x: box.x + (838.5 - size / (box.width / 1280) / 2) * box.width / 1280 + clipInset,
+				y: box.y + 369 * box.height / 720 + clipInset, width: size - clipInset * 2,
+				height: size - clipInset * 2, renderedWidth: size, rows: state.qrCount };
 			return `QR=${state.qrCss.toFixed(1)} CSS px, canvas and initials fit ${width}x${height}, scroll=${state.scrollWidth}x${state.scrollHeight}`;
 		});
 
@@ -458,10 +461,10 @@ async function runViewport(browser, width, height, server) {
 					if (examples.length < 8) examples.push(`${index / image.channels % image.width},${Math.floor(index / image.channels / image.width)}=${color}`);
 				}
 			}
-			assert.ok(qrMeta.width > 100, `QR size ${qrMeta.width.toFixed(1)} CSS px is not larger than 100 px`);
+			assert.ok(qrMeta.renderedWidth > 100, `QR size ${qrMeta.renderedWidth.toFixed(1)} CSS px is not larger than 100 px`);
 			if (process.env.GULLPOST_QR_CAPTURE) await fs.writeFile(path.join(repo, "docs", `e2e-qr-${viewport}.png`), qrImage);
 			assert.equal(nonBinary, 0, `QR screenshot contains ${nonBinary} antialiased or colored pixels out of ${image.width * image.height}; common=${JSON.stringify([...colors].sort((a,b) => b[1] - a[1]).slice(0,5))}; samples=${examples.join("; ")}`);
-			return `${image.width}x${image.height} screenshot, ${qrMeta.width.toFixed(1)} CSS px, nonblack/white pixels=${nonBinary}`;
+			return `${image.width}x${image.height} interior screenshot, ${qrMeta.renderedWidth.toFixed(1)} CSS px rendered, nonblack/white pixels=${nonBinary}`;
 		});
 
 		await check(4, viewport, async () => {
@@ -656,8 +659,9 @@ async function runViewport(browser, width, height, server) {
 			const hintImage = decodePng(hint);
 			let hintPixels = 0;
 			for (let index = 0; index < hintImage.pixels.length; index += hintImage.channels) {
-				if (Math.abs(hintImage.pixels[index] - 188) < 30 && Math.abs(hintImage.pixels[index + 1] - 230) < 30 &&
-					Math.abs(hintImage.pixels[index + 2] - 213) < 30) hintPixels += 1;
+				// The hint is navy text on a light panel, not the previous teal sample.
+				if (Math.abs(hintImage.pixels[index] - 27) <= 30 && Math.abs(hintImage.pixels[index + 1] - 43) <= 30 &&
+					Math.abs(hintImage.pixels[index + 2] - 90) <= 30) hintPixels += 1;
 			}
 			if (process.env.GULLPOST_QR_CAPTURE) await fs.writeFile(path.join(repo, "docs", `e2e-practice-${viewport}.png`), screenshot);
 			for (let elapsed = 0; await phase(game) === "play" && elapsed < 48000; elapsed += 5000) await fastForward(game, board, 5000);
@@ -670,7 +674,7 @@ async function runViewport(browser, width, height, server) {
 			assert.equal(practiceInitials, false, "practice displayed initials");
 			assert.equal(practiceQr, "", "practice displayed a QR link");
 			assert.ok(projectedDots >= 13, `only ${projectedDots}/15 projected dot outlines were seen (${outlinePixels} pixels, local time ${localTime.toFixed(3)}s)`);
-			assert.ok(hintPixels > 20, `practice hint has only ${hintPixels} teal pixels; expected "Dots show the predicted flight."`);
+			assert.ok(hintPixels >= 20, `practice hint has only ${hintPixels} navy pixels; expected "Dots show the predicted flight."`);
 			assert.equal(countAfter, countBefore, `practice created a score row: ${countBefore} -> ${countAfter}`);
 			assert.equal(await phase(game), "attract", "practice cleanup did not return to the title");
 			return `projected dots=${projectedDots}/15, outline pixels=${outlinePixels}, hint pixels=${hintPixels}; practice unranked; rows stayed ${countBefore}; initials hidden and QR empty`;

@@ -192,6 +192,13 @@ async function main() {
 					return {
 						fontChecks: [document.fonts.check('700 24px "Lilita One"'), document.fonts.check('600 24px "Fredoka"')],
 						titleFont: getComputedStyle(document.querySelector("h1")).fontFamily,
+						utilityLinks: Array.from(document.querySelectorAll(".utility a"), (element) => {
+							const range = document.createRange();
+							range.selectNodeContents(element);
+							const text = range.getBoundingClientRect();
+							const link = element.getBoundingClientRect();
+							return { text: element.textContent.trim(), textBox: { x: text.x, y: text.y, width: text.width, height: text.height }, height: link.height };
+						}),
 						scrollWidth: document.documentElement.scrollWidth,
 						clientWidth: document.documentElement.clientWidth,
 						images: Array.from(document.images).filter((image) => Boolean(image.getAttribute("src")))
@@ -228,6 +235,16 @@ async function main() {
 					const yellowPixels = await countPixelsNear(page, points, [255, 210, 63], 24);
 					assert.ok(yellowPixels >= 60, label + " Points number has too few yellow pixels: " + yellowPixels);
 					checks.pointsYellowPixels = yellowPixels;
+				}
+				if (filename === "shell.html") {
+					for (const link of checks.utilityLinks) {
+						assert.ok(link.height >= 44, label + " utility link is shorter than 44px: " + JSON.stringify(link));
+						const text = await page.screenshot({ clip: link.textBox });
+						const navyPixels = await countPixelsNear(page, text, [27, 43, 90], 40);
+						const defaultBluePixels = await countPixelsNear(page, text, [0, 0, 238], 40);
+						assert.ok(navyPixels > 0, label + " utility link text has no navy pixels: " + link.text);
+						assert.equal(defaultBluePixels, 0, label + " utility link text uses default blue: " + link.text);
+					}
 				}
 				if (filename === "postcard.html") {
 					assert.equal(checks.postcardStatsColumns, 2, label + " stats are not in two columns");

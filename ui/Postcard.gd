@@ -1,11 +1,11 @@
 extends "res://art/Wayfinding.gd"
 
 const Course = preload("res://sim/Course.gd")
-const BLUE = Color("#194658")
-const LINE = Color("#af8767")
-const PALE = Color("#f3dfad")
-const GOOD = Color("#286451")
-const MISSED = Color("#a2372b")
+const BLUE: Color = Palette.STEEL
+const LINE: Color = Palette.NAVY
+const PALE: Color = Palette.CREAM
+const GOOD: Color = Palette.DEEP_MINT
+const MISSED: Color = Palette.TOMATO
 const QR_MODULE := 3.0
 const QR_QUIET := 12.0
 const QR_ROOM := 176.0
@@ -14,7 +14,7 @@ var summary: Dictionary = {}
 var records: Array[Dictionary] = []
 var alias_text := ""
 var booth_name := "Cloud9 x JetBrains booth"
-var booth_accent := Color("#f5c072")
+var booth_accent: Color = Palette.SUN
 var score_to_beat := -1
 var qr_rows: Array[String] = []
 var day := ""
@@ -26,9 +26,8 @@ func _draw() -> void:
 	if summary.is_empty():
 		return
 	position.y = 0.0 if reduced else 32.0*pow(clampf((time_left-7.76)/0.24,0,1),2)
-	draw_rect(Rect2(0,0,1280,629),Color("#132a425d"))
-	surface(Rect2(150,82,994,512),Color("#132a426f"),Color.TRANSPARENT,22)
-	surface(Rect2(140,72,994,512),PAPER,Color("#d6bb83"),16)
+	draw_rect(Rect2(0,0,1280,629),Color(Palette.NAVY,0.36))
+	surface(Rect2(140,72,994,512),PAPER,8,28,10)
 	for i in range(36):
 		var x := 155.0 + float(i) * 27.6
 		rule(Vector2(x,85),Vector2(x+12,85),BLUE if i % 2 else MISSED,3)
@@ -36,10 +35,10 @@ func _draw() -> void:
 	var divider := 563.0
 	rule(Vector2(divider,112),Vector2(divider,538),LINE,1.0)
 	label("OUTBOUND POST  /  " + Course.ID,177,127,BLUE)
-	say("Harbor postcard",173,185,43,INK,true)
+	say("Harbor postcard",173,185,43,INK,true,true)
 	say(alias_text,177,222,22,BLUE,true)
 	say(day,177,251,17,BLUE)
-	say(str(summary["points"]),170,353,93,INK,true)
+	say(str(summary["points"]),170,353,93,INK,true,true)
 	say("/ 800  POINTS",350,347,19,BLUE,true)
 	var nearest := float(summary["nearest"])
 	say("%d centered   ·   %d caught" % [summary["centered"],summary["caught"]],177,391,22,INK)
@@ -113,7 +112,7 @@ func draw_qr() -> void:
 func _fit_line(value: String, max_width: float, start_size: int) -> Dictionary:
 	var text := value
 	var size := start_size
-	var font: Font = heavy if heavy != null else ThemeDB.fallback_font
+	var font: Font = heavy if heavy != null else StageInk.text_font(700)
 	while size > 1 and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > max_width:
 		size -= 1
 	while not text.is_empty() and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > max_width:
@@ -124,7 +123,7 @@ func stamp(bounds: Rect2, index: int, record: Dictionary) -> void:
 	var points: int = int(record.get("points", 0))
 	var shade := GOOD if points == 100 else (BLUE if points == 60 else MISSED)
 	var inside := bounds.grow(-5)
-	surface(bounds, PALE, LINE, 5)
+	surface(bounds,PALE,5,10,5)
 	for hole in range(7):
 		var x := bounds.position.x + 8.0 + hole * 13.0
 		ink_disc(Vector2(x,bounds.position.y),2.3,PAPER,true,-1,true)

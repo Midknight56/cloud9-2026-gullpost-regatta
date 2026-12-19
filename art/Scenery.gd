@@ -1,6 +1,6 @@
 extends "res://art/StageInk.gd"
 
-const INK = Color("#243d4d")
+const INK: Color = Palette.NAVY
 const STREET = Color("#b27860")
 
 func poly(coords: Array, color: Color) -> void:

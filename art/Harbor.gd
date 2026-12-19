@@ -3,13 +3,13 @@ extends "res://art/StageInk.gd"
 const Course = preload("res://sim/Course.gd")
 const Swing = preload("res://sim/Swing.gd")
 const Flight = preload("res://sim/Flight.gd")
-const NIGHT = Color("#162f44")
-const DEEP = Color("#123448")
-const GOLD = Color("#fbc873")
-const CREAM = Color("#fff0ca")
-const ORANGE = Color("#bc5235")
-const SEA_GLASS = Color("#87c7af")
-const WHITE = Color("#fffaf0")
+const NIGHT: Color = Palette.NAVY
+const DEEP: Color = Palette.STEEL
+const GOLD: Color = Palette.SUN
+const CREAM: Color = Palette.CREAM
+const ORANGE: Color = Palette.TOMATO
+const SEA_GLASS: Color = Palette.MINT
+const WHITE: Color = Palette.WHITE
 const BAG_DRAW_SCALE := 1.6
 const SCORE_POPUP_BASELINE := 440.0
 const SCORE_POPUP_WIDTH := 160.0
@@ -28,7 +28,7 @@ var ghost := false
 var outcome: Dictionary = {}
 var still := false
 var wing_fold := 0.0
-var heavy: FontVariation
+var heavy: Font
 
 static func bag_anchor_offset() -> Vector2:
 	return Vector2(0,Flight.BAG_RADIUS*(1.0-BAG_DRAW_SCALE))
@@ -49,10 +49,7 @@ static func popup_bounds(center_x: float) -> Rect2:
 	return Rect2(center_x-SCORE_POPUP_WIDTH/2.0,SCORE_POPUP_BASELINE-36.0-42.0,SCORE_POPUP_WIDTH,SCORE_POPUP_HEIGHT)
 
 func _ready() -> void:
-	heavy = FontVariation.new()
-	heavy.base_font = ThemeDB.fallback_font
-	heavy.variation_embolden = 1.0
-	heavy.spacing_glyph = 1
+	heavy = StageInk.text_font(700)
 
 func _set_draw_transform(at: Vector2 = Vector2.ZERO, rotation: float = 0.0, scale: Vector2 = Vector2.ONE) -> void:
 	ink_transform(at,rotation,scale)
@@ -298,7 +295,7 @@ func projected() -> void:
 func landing(hit: Dictionary) -> void:
 	var center := Vector2(hit["ferry"], Flight.DECK_Y)
 	var at := Vector2(hit["bag"], Flight.DECK_Y)
-	var color := GOLD if hit["points"] == 100 else (Color("#bbe7d2") if hit["points"] == 60 else Color("#ffb393"))
+	var color: Color = GOLD if hit["points"] == 100 else (Palette.MINT if hit["points"] == 60 else Palette.TOMATO)
 	var outline := 6.0 if contrast else 4.5
 	line(center+Vector2(0,-22),center-Vector2(0,47),NIGHT,outline)
 	ink_disc(at-Vector2(0,8),Flight.BAG_RADIUS*BAG_DRAW_SCALE,NIGHT,false,outline)
@@ -352,5 +349,5 @@ func _draw_score_popup(points: int, center_x: float, elapsed: float, color: Colo
 	var extent := heavy.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,40).x
 	var baseline := SCORE_POPUP_BASELINE+popup_offset(progress,motion)
 	var position := Vector2(center_x-extent/2.0,baseline)
-	draw_string_outline(heavy,position,value,HORIZONTAL_ALIGNMENT_LEFT,-1,40,4,Color(NIGHT,alpha))
-	draw_string(heavy,position,value,HORIZONTAL_ALIGNMENT_LEFT,-1,40,Color(color,alpha))
+	draw_string_outline(StageInk.display_font(),position,value,HORIZONTAL_ALIGNMENT_LEFT,-1,40,4,Color(NIGHT,alpha))
+	draw_string(StageInk.display_font(),position,value,HORIZONTAL_ALIGNMENT_LEFT,-1,40,Color(color,alpha))
