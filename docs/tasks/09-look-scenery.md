@@ -1,0 +1,40 @@
+# Task 09: the harbour pictures (plate, crane and pier, ferry, gull) plus three review fixes from task 08
+
+## Part A: fixes from the Junie review of task 08 (do these first, tests first)
+1. **Postcard stamp numbers and status labels** (`ui/Postcard.gd`, stamps around :87): the small text colours on the cream stamp backgrounds are below 4.5 to 1. Use `Palette.NAVY` or `Palette.STEEL` for small text (anything under 24 px, or under 19 px bold) and keep the status colour on the icon and the border only. Add checks to `tests/look.gd`: every (text colour, background colour) pair used by the sealed, caught, missed and pending stamp has `Palette.contrast` of at least 4.5. Show them fail first.
+2. **Unscored HUD stop numbers** (`ui/Controls.gd` `_draw_run`, the numbered stop badges): an unscored number on the white badge has very low contrast. Make it at least 4.5 to 1 (NAVY on white) and keep the scored states distinct by fill and icon. Add the pair checks to `tests/look.gd`.
+3. **Score popup centering** (`art/Harbor.gd` around :298 to :356): the text is measured with the Fredoka font but drawn with Lilita One. Measure with the font that is drawn. Add a check to `tests/look.gd`: for three sample strings the centred x offset computed by the code equals half the width measured with the drawn font within 1 px.
+`tests/look.gd` skips its rendered pixel checks in headless mode (says the review). Make those checks run in headless mode with a software render of one frame into an Image (as `tests/action.gd` does), or move them into a browser check in `tests/look-pages.cjs` that reads the real canvas pixels from the stage build; they must really run.
+
+## Part B: the harbour pictures
+
+Repo: Gullpost Regatta (Godot 4.7.2). Tasks 07 (web pages) and 08 (fonts, palette, sticker panels) are merged. This task replaces the drawn scenery with pictures. Read first: `art/Harbor.gd` (draw order :78-108, crane polygons :148-166, perch gull :166, hull :198 and :236, deck rail and ticks :247-257, pop-up and splash :298-356, shake :71), `art/Scenery.gd` (bay :13-15, sun :26, sea :42, lighthouse :61), `art/StageInk.gd` (`plate(path, exact size)` :12: a wrong size silently falls back to the old vector drawing), `tests/controls.gd` :360 (reads the old `art/*.svg`).
+
+New files already in `art/` (do not rename): `harbor.png` 1920x1080 RGB (sky, hills, sea, a stone quay with lighthouse and signal mast at the right, buoy, sailboat; no crane, no ferry), `crane-pier.png` 789x634 RGBA (yellow crane on a wooden pier with bunting; the pier runs off the left edge), `ferry.png` 1188x509 RGBA (red toy ferry, bow on the LEFT, flat cream deck in the middle, cabin, funnel and flag at the stern), `gull-stand.png` 662x653 RGBA (a standing gull in profile facing right). Run `godot --headless --path . --import`.
+
+## Geometry (game coordinates 1280x720; measured; do not change the sim numbers)
+- Plate: draw `harbor.png` at (0,0) scaled to 1280x720. Give it 8 px of bleed on every side (the hit shake moves the scenery by up to 5 px).
+- Crane and pier: draw `crane-pier.png` scaled by 1.117 (881x708) with its top-left at (-227,-46). Then the jib tip (sprite pixel 777,101) is exactly `Swing.PIVOT` (640,66) and the pier top (sprite row 486) is at y 496. Constants in `Harbor.gd`: `CRANE_SCALE`, `CRANE_POS`, `CRANE_TIP` (sprite pixel).
+- Ferry: 3 slice of `ferry.png`, cap scale `FERRY_CAP_SCALE` = 0.38. Left cap = source x 0..236, deck = source x 236..902 stretched to the rail width (210 ranked, 270 practice, from `deck_half`), right cap = source x 902..1188. The deck surface mid row is source y 306, so the sprite top = 545 - 306 * 0.38 = 428.7 and the sprite left = ferry_x - deck_w / 2 - 236 * 0.38. The ferry sprite replaces the old hull slices, the old funnel or flag drawing, and the old painted bow. The rail, the hatch and the amber ticks stay drawn by the game on the deck line (Flight.DECK_Y = 545). A decorative rock is allowed (at most 1.2 degrees about the deck centre, reduced motion = none); the scoring deck stays level.
+- Gull: `gull-stand.png` scaled 0.20, standing on the jib: feet on the jib top near x 570. Replaces the old perched gull and its wing and blink animation. The title screen uses the same picture where the old seal gull was, in a clear position away from the buttons.
+- Scenery.gd: when `harbor.png` loads, skip the old sky, sun, sea and lighthouse drawing. Keep a few moving water glints (short white dashes, low alpha, over y 440..700) and nothing else live. If the picture is missing or has a wrong size, everything falls back to the old vector drawing (keep that code).
+
+## Rules that must not break
+- `sim/*` untouched. `Swing.PIVOT`, `Flight.DECK_Y`, `Flight.BAG_RADIUS`, ferry x 640 +- 185, `deck_half` and the hit and score rules stay as they are. `run.gd` (57,697 checks) passes unchanged.
+- The old `art/{gull,wing,bay,piles,quay,hull}.svg` files stay in the repo (tests read them and they are the fallback).
+- Reduced motion: no rock, no glints moving, no shake (existing rule).
+- Package: new pictures are packed into the `.pck` automatically (only `booth/*,docs/*,tests/*,tools/*` are excluded). `tests/package_check.py` scans the `.pck` for forbidden names; keep it green.
+
+## Tests first (write them, show them fail, then pass)
+Add `tests/scene.gd` (SceneTree script, prints `N checks, 0 failures`): the four pictures load at their exact sizes; `Harbor.CRANE_POS + CRANE_TIP * CRANE_SCALE` equals `Swing.PIVOT` within 1 px; the pier top lands at y 496 within 1 px; for ferry x 455, 640 and 825 and both rail widths the ferry sprite rect's deck mid row lands on y 545 within 1 px and its deck spans exactly the rail; drawing one frame of the harbor scene (load the scene or script as `tests/action.gd` does) works for: held bag, flying bag, still 100, still 60, still 0, practice, motion on and off; with the four picture paths pointed at a missing file the old vector drawing still draws one frame (use a test hook on `StageInk`, for example a static `plate_override`). It must fail first.
+Keep green: `run.gd`, `controls.gd` (note :360 SVG checks), `difficulty.gd`, `booth_godot.gd`, `action.gd`, `look.gd`, `node tests/logic.cjs`, `node tests/host.cjs`, `node tests/e2e.cjs` if time allows (it uses the stage build: see README).
+
+## Also fix (found by looking at the 1920x1080 picture after task 08b)
+The links row under the game window ("Open score board", "Booth guide") is cut off at the bottom edge of the window: about 12 px of each pill is outside the viewport (the page was made to fit by clipping). Give the layout room: the game dock height is the window height minus the links row height and its margins, so the whole pill is visible at 1280x720, 1366x768, 1440x900 and 1920x1080 and nothing scrolls. Keep what `tests/host.cjs`, `tests/e2e.cjs` row 3 and `tests/booth*.cjs` require of `#canvas` and `#initials`. Add a pixel check to `tests/look-pages.cjs` (page `shell.html`, viewport screenshot): the lowest 2 pixel rows of each link's bounding box are inside the viewport, and a navy border pixel row exists at the bottom of each pill.
+
+## Done when
+Also: `tools/package.ps1` ends with its release checks passing, then `node tests/e2e.cjs` shows 36 PASS (18 at each size); `node tests/look-pages.cjs`, `host.cjs`, `booth.cjs`, `booth-faults.cjs`, `booth-portrait.cjs`, `booth-repeat.cjs` exit 0. New pictures must be proven on screen, not only loaded: add pixel checks to `tests/scene.gd` or a browser check that the harbour picture is drawn (a sky blue and sea teal pixel pair sampled from a rendered title frame at the places where `harbor.png` has them) and that the old vector crane polygons are not (sample a pixel inside the old polygon at the jib that has a different colour in the picture).
+
+Original done-when follows:
+
+All of the above pass, and one frame of each state is saved to `docs/evidence/0.5.0/scene-*.png` by a small script so I can look at it (use the same headless render the evidence test uses). Run Godot with its own `APPDATA` folder. Do not touch `booth/*` or `sim/*`. Do not commit, do not run git.

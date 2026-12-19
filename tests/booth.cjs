@@ -64,7 +64,7 @@ async function main() {
 			(report.served ||= []).push({file,status:response.status,type});
 		}
 		report.extracted = true;
-		browser = await chromium.launch({ channel: process.env.GULLPOST_CHANNEL || "chrome", args: ["--enable-unsafe-swiftshader"] });
+		browser = await chromium.launch({ channel: process.env.GULLPOST_CHANNEL || "chrome", args: ["--enable-unsafe-swiftshader", "--mute-audio"] });
 		report.browser = browser.version();
 		report.releaseSha256 = createHash("sha256").update(await fs.readFile(zip)).digest("hex");
 		const context = await browser.newContext({ viewport: { width: 1280, height: 775 }, serviceWorkers: "block" });

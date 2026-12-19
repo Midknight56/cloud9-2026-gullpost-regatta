@@ -226,7 +226,7 @@ async function main() {
 			server.stderr.once("data",(data) => reject(Error(String(data))));
 		});
 		browser = await chromium.launch({ channel:process.env.GULLPOST_CHANNEL || "chrome",
-			args:["--enable-unsafe-swiftshader"] });
+			args:["--enable-unsafe-swiftshader","--mute-audio"] });
 		report.browser = browser.version();
 		for (const style of ["public-clock","direct-clock","wall"]) {
 			if (mode === "all" || mode === style || (mode === "virtual" && style !== "wall")) {

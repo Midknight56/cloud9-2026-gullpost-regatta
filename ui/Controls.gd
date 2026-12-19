@@ -728,6 +728,9 @@ func _fit_title_line(value: String, max_width: float, start_size: int) -> Dictio
 	return {"text":text,"size":size}
 
 
+static func unscored_stop_text_color() -> Color:
+	return Palette.NAVY
+
 func _draw_run() -> void:
 	var index := maxi(0,clock.slot)
 	var stats := clock.score()
@@ -786,7 +789,7 @@ func _draw_run() -> void:
 			for offset in [-6,0,6]:
 				ink_disc(Vector2(x+22+offset,667),1.8,tone)
 		else:
-			centered("%d" % (stamp+1),x+22,674,17,tone)
+			centered("%d" % (stamp+1),x+22,674,17,unscored_stop_text_color())
 	say("SPACE / ENTER / TAP / A",516,675,17,PAPER,true)
 	if clock.practice:
 			say("Dots show the predicted flight.",777,675,17,Palette.MINT)

@@ -10,6 +10,11 @@ func poly(coords: Array, color: Color) -> void:
 	draw_colored_polygon(pixels, color)
 
 func _draw() -> void:
+	var harbor := plate("res://art/harbor.png",Vector2(1920,1080))
+	if harbor:
+		_draw_harbor_plate(harbor)
+		water_glints()
+		return
 	var bay := plate("res://art/bay.svg",Vector2(1920,648))
 	if bay:
 		draw_texture_rect(bay,Rect2(0,0,1280,432),false)
@@ -61,6 +66,24 @@ func _draw() -> void:
 	lighthouse(1150, 354)
 	if not printed_quay():
 		wharf()
+
+func _draw_harbor_plate(harbor: Texture2D) -> void:
+	draw_texture_rect(harbor,Rect2(0,0,1280,720),false)
+	# Extend the plate's border pixels eight stage pixels past every edge so shake never exposes a gap.
+	draw_texture_rect_region(harbor,Rect2(-8,-8,1296,8),Rect2(0,0,1920,1),Color.WHITE)
+	draw_texture_rect_region(harbor,Rect2(-8,720,1296,8),Rect2(0,1079,1920,1),Color.WHITE)
+	draw_texture_rect_region(harbor,Rect2(-8,0,8,720),Rect2(0,0,1,1080),Color.WHITE)
+	draw_texture_rect_region(harbor,Rect2(1280,0,8,720),Rect2(1919,0,1,1080),Color.WHITE)
+
+func water_glints() -> void:
+	var parent := get_parent()
+	var elapsed := float(parent.get("animation")) if parent else 0.0
+	var moving := bool(parent.get("motion")) if parent else false
+	for index in range(7):
+		var y := 457.0+index*36.0
+		var x := fposmod(index*191.0+elapsed*(17.0+index*1.7) if moving else index*191.0,1290.0)-5.0
+		var length := 12.0+float(index%3)*5.0
+		draw_line(Vector2(x,y),Vector2(x+length,y),Color(1,1,1,0.3),1.4,true)
 
 func cloud(x: float, y: float, scale_by: float) -> void:
 	draw_set_transform(Vector2(x,y),0,Vector2.ONE*scale_by)

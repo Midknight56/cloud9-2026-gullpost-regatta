@@ -49,7 +49,7 @@ async function run() {
 			server.stdout.once("data",resolve);
 			server.stderr.once("data",(data) => reject(Error(String(data))));
 		});
-		browser = await chromium.launch({ channel:"chrome",args:["--enable-unsafe-swiftshader"] });
+		browser = await chromium.launch({ channel:"chrome",args:["--enable-unsafe-swiftshader","--mute-audio"] });
 		report.browser = browser.version();
 		const actions = { restart:"Fresh turn", resume:"Resume practice", practice:"Practice" };
 		for (const kind of ["mixed","Enter","Space",...Object.keys(actions)]) {

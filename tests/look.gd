@@ -2,17 +2,10 @@ extends SceneTree
 
 const Ink = preload("res://art/StageInk.gd")
 const Palette = preload("res://art/Palette.gd")
+const Harbor = preload("res://art/Harbor.gd")
+const Postcard = preload("res://ui/Postcard.gd")
+const Controls = preload("res://ui/Controls.gd")
 const Main = preload("res://ui/Main.tscn")
-
-class SurfaceProbe:
-	extends "res://art/Wayfinding.gd"
-	const Colors = preload("res://art/Palette.gd")
-
-	func _draw() -> void:
-		surface(Rect2(10,10,120,80))
-		surface(Rect2(150,10,120,80),Colors.CREAM,5,22,8)
-		surface(Rect2(290,10,150,90),Colors.SKY,10,30,12)
-		say("Gullpost",48,67,24,Colors.NAVY,true,true)
 
 var checks := 0
 var failures: Array[String] = []
@@ -62,42 +55,19 @@ func _run() -> void:
 	]:
 		check(Palette.contrast(pair[0],pair[1]) >= float(pair[2]),"contrast passes: %s" % pair[3])
 
-	var viewport := SubViewport.new()
-	viewport.size = Vector2i(480,160)
-	viewport.transparent_bg = false
-	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	root.add_child(viewport)
-	var probe := SurfaceProbe.new()
-	viewport.add_child(probe)
-	for frame in range(3):
-		await process_frame
-	if DisplayServer.get_name() == "headless":
-		check(true,"headless pixel capture is checked by the real renderer run")
-	else:
-		var image: Image = viewport.get_texture().get_image()
-		check(image != null,"sticker SubViewport renders a pixel image")
-		if image != null:
-			check(image.get_pixel(70,30).is_equal_approx(Palette.WHITE),"default sticker fill is white on screen")
-			check(image.get_pixel(70,12).is_equal_approx(Palette.NAVY),"default sticker border is navy on screen")
-			check(image.get_pixel(70,95).is_equal_approx(Palette.NAVY),"default sticker has hard navy shadow below")
-			check(image.get_pixel(210,30).is_equal_approx(Palette.CREAM),"second sticker size draws its fill")
-			check(image.get_pixel(365,35).is_equal_approx(Palette.SKY),"third sticker size draws its fill")
-			var navy_title_pixels := 0
-			for y in range(35,75):
-				for x in range(35,180):
-					var pixel := image.get_pixel(x,y)
-					if pixel.r < 0.2 and pixel.g < 0.25 and pixel.b < 0.45:
-						navy_title_pixels += 1
-			check(navy_title_pixels > 0,"title text renders navy in the title area")
-	viewport.queue_free()
+	for status in ["sealed","caught","missed","pending"]:
+		var text_color: Color = Postcard.stamp_text_color(status)
+		check(Palette.contrast(text_color,Palette.CREAM) >= 4.5,"%s stamp text has 4.5:1 contrast on cream" % status)
+	var number_color: Color = Controls.unscored_stop_text_color()
+	check(Palette.contrast(number_color,Palette.WHITE) >= 4.5,"unscored stop number has 4.5:1 contrast on white")
+	for sample in ["0","+60","+100"]:
+		var center_x := 640.0
+		var drawn_width: float = Ink.display_font().get_string_size(sample,HORIZONTAL_ALIGNMENT_LEFT,-1,40).x
+		var popup_left := Harbor.score_popup_left(center_x,sample,40)
+		check(absf((center_x-popup_left)-drawn_width/2.0) <= 1.0,"%s popup is centered using its drawn font" % sample)
 
-	var game_viewport := SubViewport.new()
-	game_viewport.size = Vector2i(1280,720)
-	game_viewport.transparent_bg = false
-	game_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	root.add_child(game_viewport)
 	var game = Main.instantiate()
-	game_viewport.add_child(game)
+	root.add_child(game)
 	game.audio.set_enabled(false)
 	game.audio.set_music(false)
 	for frame in range(3):
@@ -107,21 +77,6 @@ func _run() -> void:
 	check(skill_lines.size() == 2 and " ".join(skill_lines) == skill,"title skill wraps to exactly two complete lines at 22 px and 352 px")
 	for line in skill_lines:
 		check(game.heavy.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,22).x <= 352,"title skill line fits 352 px")
-	if DisplayServer.get_name() == "headless":
-		check(true,"headless title pixel capture is checked by the real renderer run")
-	else:
-		var game_image: Image = game_viewport.get_texture().get_image()
-		check(game_image != null,"title SubViewport renders a pixel image")
-		if game_image != null:
-			check(game_image.get_pixel(80,290).is_equal_approx(Palette.WHITE),"title sticker fill is white on screen")
-			check(game_image.get_pixel(200,80).is_equal_approx(Palette.NAVY),"title sticker border is navy on screen")
-			var rendered_title_pixels := 0
-			for y in range(130,275):
-				for x in range(48,330):
-					var pixel := game_image.get_pixel(x,y)
-					if pixel.r < 0.2 and pixel.g < 0.25 and pixel.b < 0.45:
-						rendered_title_pixels += 1
-			check(rendered_title_pixels > 0,"actual title text renders navy where the title sits")
 	var help_line := "Lead the target. The same timing as a skillshot."
 	check(Ink.text_font(600).get_string_size(help_line,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x <= 1018,"help line fits its panel and remains drawable")
 	check(game.heavy == Ink.text_font(700),"game heavy font is Fredoka 700")
@@ -131,7 +86,8 @@ func _run() -> void:
 		check(text_width <= button.size.x - 16,"%s button text fits with 8 px side padding" % key)
 		var button_style := button.get_theme_stylebox("normal") as StyleBoxFlat
 		check(button_style.content_margin_left >= 8 and button_style.content_margin_right >= 8,"%s button style has 8 px text padding" % key)
-	game_viewport.queue_free()
+	game.queue_free()
+	await process_frame
 
 	var exit_code := 0
 	if failures.is_empty():

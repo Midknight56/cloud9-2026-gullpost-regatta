@@ -122,6 +122,8 @@ func _fit_line(value: String, max_width: float, start_size: int) -> Dictionary:
 func stamp(bounds: Rect2, index: int, record: Dictionary) -> void:
 	var points: int = int(record.get("points", 0))
 	var shade := GOOD if points == 100 else (BLUE if points == 60 else MISSED)
+	var status := "SEALED" if points == 100 else ("CAUGHT" if points == 60 else "MISSED")
+	var text_color := stamp_text_color(status.to_lower())
 	var inside := bounds.grow(-5)
 	surface(bounds,PALE,5,10,5)
 	for hole in range(7):
@@ -135,7 +137,7 @@ func stamp(bounds: Rect2, index: int, record: Dictionary) -> void:
 	draw_rect(inside,shade,false,1.0)
 	var cx := bounds.get_center().x
 	var y := bounds.position.y
-	centered("%02d" % (index+1),cx,y+22,15,shade,true)
+	centered("%02d" % (index+1),cx,y+22,15,text_color,true)
 	var center := Vector2(cx,y+51)
 	if landmarks():
 		landmark(index,Rect2(bounds.position+Vector2(9,35),Vector2(30,30)),shade)
@@ -151,6 +153,8 @@ func stamp(bounds: Rect2, index: int, record: Dictionary) -> void:
 	else:
 		for offset in [-8,0,8]:
 			ink_disc(center+Vector2(offset,0),2,shade,true,-1,true)
-	var status := "SEALED" if points == 100 else ("CAUGHT" if points == 60 else "MISSED")
-	centered(status,cx,y+83,12,shade,true)
+	centered(status,cx,y+83,12,text_color,true)
 	centered(Course.NAMES[index],cx,y+101,12,INK)
+
+static func stamp_text_color(_status: String) -> Color:
+	return Palette.NAVY

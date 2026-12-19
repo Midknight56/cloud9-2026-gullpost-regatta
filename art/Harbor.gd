@@ -14,6 +14,15 @@ const BAG_DRAW_SCALE := 1.6
 const SCORE_POPUP_BASELINE := 440.0
 const SCORE_POPUP_WIDTH := 160.0
 const SCORE_POPUP_HEIGHT := 52.0
+const CRANE_SCALE := 1.117
+const CRANE_POS := Vector2(-227,-46)
+const CRANE_TIP := Vector2(777,101)
+const FERRY_CAP_SCALE := 0.38
+const FERRY_LEFT_CAP_WIDTH := 236.0
+const FERRY_DECK_END := 902.0
+const FERRY_SOURCE_WIDTH := 1188.0
+const FERRY_SOURCE_HEIGHT := 509.0
+const FERRY_DECK_MID_Y := 306.0
 
 var animation := 0.0
 var motion := true
@@ -48,6 +57,22 @@ static func shake_offset(since_contact: float, hit: bool, motion: bool) -> Vecto
 static func popup_bounds(center_x: float) -> Rect2:
 	return Rect2(center_x-SCORE_POPUP_WIDTH/2.0,SCORE_POPUP_BASELINE-36.0-42.0,SCORE_POPUP_WIDTH,SCORE_POPUP_HEIGHT)
 
+static func score_popup_left(center_x: float, value: String, size: int) -> float:
+	var extent := StageInk.display_font().get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+	return center_x-extent/2.0
+
+static func ferry_slice_rects(ferry_x: float, deck_half: float) -> Array[Rect2]:
+	var top := Flight.DECK_Y-FERRY_DECK_MID_Y*FERRY_CAP_SCALE
+	var cap_height := FERRY_SOURCE_HEIGHT*FERRY_CAP_SCALE
+	var deck_width := deck_half*2.0
+	var left_x := ferry_x-deck_half-FERRY_LEFT_CAP_WIDTH*FERRY_CAP_SCALE
+	var left_width := FERRY_LEFT_CAP_WIDTH*FERRY_CAP_SCALE
+	var right_width := (FERRY_SOURCE_WIDTH-FERRY_DECK_END)*FERRY_CAP_SCALE
+	var left := Rect2(left_x,top,left_width,cap_height)
+	var deck := Rect2(left.end.x,top,deck_width,cap_height)
+	var right := Rect2(deck.end.x,top,right_width,cap_height)
+	return [left,deck,right]
+
 func _ready() -> void:
 	heavy = StageInk.text_font(700)
 
@@ -72,22 +97,29 @@ func _draw() -> void:
 	var ferry_x := Course.ferry(local_time, stop.y)
 	if still and outcome.has("ferry"):
 		ferry_x = outcome["ferry"]
-	water()
+	var harbor_picture := StageInk.plate("res://art/harbor.png",Vector2(1920,1080))
+	var crane_picture := StageInk.plate("res://art/crane-pier.png",Vector2(789,634))
+	if not harbor_picture:
+		water()
 	ferry_wake(ferry_x)
 	# The tide and wake run behind both rows of timbers. The live deck
 	# stays in front of them even at the leftmost end of its crossing.
-	if printed_quay():
+	if (not harbor_picture or not crane_picture) and printed_quay():
 		var pier_rect := Rect2(0,496,456,120)
 		draw_texture_rect(plate("res://art/piles.svg",Vector2(912,240)),pier_rect,false)
 		draw_texture_rect(plate("res://art/quay.svg",Vector2(912,240)),pier_rect,false)
 	# The bottom 32 px of each cell are transparent so the painted base
 	# can sit exactly at y=440 with no overlap onto the jetty.
-	landmark(slot,Rect2(954,350,96,96),NIGHT if contrast else Color("#30555c"))
-	distant_boat()
-	crane()
-	birds()
-	tide_marker()
-	windsock(stop.z)
+	if not harbor_picture:
+		landmark(slot,Rect2(954,350,96,96),NIGHT if contrast else Color("#30555c"))
+		distant_boat()
+		birds()
+		tide_marker()
+		windsock(stop.z)
+	if crane_picture:
+		draw_crane_picture(crane_picture)
+	else:
+		crane()
 	ferry(ferry_x)
 	var pendulum := Swing.position(local_time, stop.x)
 	if has_bag:
@@ -162,6 +194,14 @@ func crane() -> void:
 	if not ghost:
 		mail_gull(Vector2(616,37),1.63,false,wing_fold,animation if motion else 0.0)
 
+func draw_crane_picture(picture: Texture2D) -> void:
+	draw_texture_rect(picture,Rect2(CRANE_POS,Vector2(789,634)*CRANE_SCALE),false)
+	var gull := StageInk.harbor_gull()
+	if gull:
+		var gull_size := Vector2(gull.get_width(),gull.get_height())*0.20
+		draw_texture_rect(gull,Rect2(Vector2(570,86)-Vector2(gull_size.x/2.0,gull_size.y),gull_size),false)
+	ink_disc(Swing.PIVOT,13.0,NIGHT,true,-1.0,true)
+
 func birds() -> void:
 	for i in range(4):
 		var x := 780.0 + i * 37.0 + (sin(animation * 0.33 + i)*28.0 if motion else 0.0)
@@ -225,18 +265,32 @@ func ferry(x: float) -> void:
 	var half := Course.deck_half(slot,practice,difficulty)
 	var tick := Vector2(x,Flight.DECK_Y)
 	var hull_angle := sin(animation*2.9) * 0.016 if motion and not still else 0.0
-	_set_draw_transform(tick,hull_angle)
-	ink_polygon([Vector2(-half-34,9),Vector2(half+34,9),Vector2(half+9,59),Vector2(half-12,68),Vector2(-half+10,68),Vector2(-half-14,51)],NIGHT)
-	ink_polygon([Vector2(-half-30,14),Vector2(half+28,14),Vector2(half+9,48),Vector2(-half-13,48)],Color("#ac4a3b"))
-	ink_polygon([Vector2(-half-25,25),Vector2(half+22,25),Vector2(half+13,41),Vector2(-half-16,41)],Color("#e68355"))
-	line(Vector2(-half-15,49),Vector2(half+11,49),GOLD,2)
-	var paint := plate("res://art/hull.svg",Vector2(1120,256))
-	if paint:
-		painted_hull(paint,half)
+	var ferry_picture := StageInk.plate("res://art/ferry.png",Vector2(FERRY_SOURCE_WIDTH,FERRY_SOURCE_HEIGHT))
+	if ferry_picture:
+		var source_rects: Array[Rect2] = [
+			Rect2(0,0,FERRY_LEFT_CAP_WIDTH,FERRY_SOURCE_HEIGHT),
+			Rect2(FERRY_LEFT_CAP_WIDTH,0,FERRY_DECK_END-FERRY_LEFT_CAP_WIDTH,FERRY_SOURCE_HEIGHT),
+			Rect2(FERRY_DECK_END,0,FERRY_SOURCE_WIDTH-FERRY_DECK_END,FERRY_SOURCE_HEIGHT)
+		]
+		var destination_rects := ferry_slice_rects(x,half)
+		_set_draw_transform(tick,hull_angle)
+		for index in range(3):
+			var destination: Rect2 = destination_rects[index]
+			destination.position -= tick
+			draw_texture_rect_region(ferry_picture,destination,source_rects[index],Color.WHITE)
 	else:
-		for crease in [0,10]:
-			var dx: float = half + 3 - crease
-			ink_path(PackedVector2Array([Vector2(dx,25),Vector2(dx-5,32),Vector2(dx,40)]),Color("#923d32"),2.4)
+		_set_draw_transform(tick,hull_angle)
+		ink_polygon([Vector2(-half-34,9),Vector2(half+34,9),Vector2(half+9,59),Vector2(half-12,68),Vector2(-half+10,68),Vector2(-half-14,51)],NIGHT)
+		ink_polygon([Vector2(-half-30,14),Vector2(half+28,14),Vector2(half+9,48),Vector2(-half-13,48)],Color("#ac4a3b"))
+		ink_polygon([Vector2(-half-25,25),Vector2(half+22,25),Vector2(half+13,41),Vector2(-half-16,41)],Color("#e68355"))
+		line(Vector2(-half-15,49),Vector2(half+11,49),GOLD,2)
+		var paint := plate("res://art/hull.svg",Vector2(1120,256))
+		if paint:
+			painted_hull(paint,half)
+		else:
+			for crease in [0,10]:
+				var dx: float = half + 3 - crease
+				ink_path(PackedVector2Array([Vector2(dx,25),Vector2(dx-5,32),Vector2(dx,40)]),Color("#923d32"),2.4)
 	_set_draw_transform(tick)
 	ink_polygon([Vector2(-half-19,9),Vector2(-half,-1),Vector2(half,-1),Vector2(half+20,9),Vector2(half+11,19),Vector2(-half-11,19)],Color("#563f39"))
 	draw_rect(Rect2(-half,0,half*2,10), SEA_GLASS if not contrast else WHITE)
@@ -248,20 +302,22 @@ func ferry(x: float) -> void:
 		draw_rect(Rect2(-half,-1,half*2,13),NIGHT,false,2.0)
 		draw_rect(Rect2(-half,0,half*2,2),WHITE)
 	for frame in [-1,1]:
-		var edge: float = frame * (half - 10)
-		ink_disc(Vector2(edge,22),8,NIGHT,true,-1,true)
-		ink_arc(Vector2(edge,22),4.5,0,TAU,10,Color("#9db0a3"),1.6,true)
 		line(Vector2(frame*hatch,1),Vector2(frame*hatch,12),GOLD,3)
-		ink_arc(Vector2(frame*(half-17),-5),8,PI,TAU,12,GOLD,2.5,true)
-	var rocking := sin(animation*2.9)*0.12 if motion else 0.0
-	line(Vector2(half+10,13),Vector2(half+10+rocking*44,-30),CREAM,2)
-	ink_polygon([Vector2(half+10+rocking*44,-30),Vector2(half+41+rocking*55,-22),Vector2(half+10+rocking*38,-17)],GOLD)
-	for dash in range(8):
-		var start := -half+21+dash*(half*2.0-42)/7.0
-		line(Vector2(start,55),Vector2(start+6,55),Color("#d2ac6ba1"),2)
-	draw_rect(Rect2(-16,28,32,17),Color("#a84638"))
-	draw_rect(Rect2(-10,32,20,11),CREAM,false,1.6)
-	ink_path(PackedVector2Array([Vector2(-9,33),Vector2(0,39),Vector2(9,33)]),CREAM,1.4,true)
+		if not ferry_picture:
+			var edge: float = frame * (half - 10)
+			ink_disc(Vector2(edge,22),8,NIGHT,true,-1,true)
+			ink_arc(Vector2(edge,22),4.5,0,TAU,10,Color("#9db0a3"),1.6,true)
+			ink_arc(Vector2(frame*(half-17),-5),8,PI,TAU,12,GOLD,2.5,true)
+	if not ferry_picture:
+		var rocking := sin(animation*2.9)*0.12 if motion else 0.0
+		line(Vector2(half+10,13),Vector2(half+10+rocking*44,-30),CREAM,2)
+		ink_polygon([Vector2(half+10+rocking*44,-30),Vector2(half+41+rocking*55,-22),Vector2(half+10+rocking*38,-17)],GOLD)
+		for dash in range(8):
+			var start := -half+21+dash*(half*2.0-42)/7.0
+			line(Vector2(start,55),Vector2(start+6,55),Color("#d2ac6ba1"),2)
+		draw_rect(Rect2(-16,28,32,17),Color("#a84638"))
+		draw_rect(Rect2(-10,32,20,11),CREAM,false,1.6)
+		ink_path(PackedVector2Array([Vector2(-9,33),Vector2(0,39),Vector2(9,33)]),CREAM,1.4,true)
 	_set_draw_transform()
 
 func mailbag(at: Vector2, translucent: bool) -> void:
@@ -346,8 +402,7 @@ func _draw_score_popup(points: int, center_x: float, elapsed: float, color: Colo
 	var progress := clampf(elapsed/0.6,0,1)
 	var alpha := popup_alpha(progress,motion)
 	var value := "+%d" % points if points > 0 else "0"
-	var extent := heavy.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,40).x
 	var baseline := SCORE_POPUP_BASELINE+popup_offset(progress,motion)
-	var position := Vector2(center_x-extent/2.0,baseline)
+	var position := Vector2(score_popup_left(center_x,value,40),baseline)
 	draw_string_outline(StageInk.display_font(),position,value,HORIZONTAL_ALIGNMENT_LEFT,-1,40,4,Color(NIGHT,alpha))
 	draw_string(StageInk.display_font(),position,value,HORIZONTAL_ALIGNMENT_LEFT,-1,40,Color(color,alpha))

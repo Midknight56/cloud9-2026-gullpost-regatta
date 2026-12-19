@@ -23,3 +23,5 @@
 | 2026-12-19 13:06 | Junie task (Junie Lite) | gp-08-look-foundation | task/look-foundation | finished | 28.1 |
 | 2026-12-19 14:22 | Junie task (Junie Lite) | gp-08b-e2e-fixes | task/look-foundation | finished | 51 |
 | 2026-12-19 14:46 | Junie review (Junie Lite) | gp-08-look-foundation-review | task/look-foundation | finished | 5.6 |
+| 2026-12-19 15:34 | Junie task (Junie Lite) | gp-09-look-scenery | task/look-scenery | finished | 47.2 |
+| 2026-12-19 15:57 | Junie review (Junie Lite) | gp-09-look-scenery-review | task/look-scenery | finished | 4 |

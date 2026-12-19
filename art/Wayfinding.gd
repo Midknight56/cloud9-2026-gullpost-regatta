@@ -21,7 +21,11 @@ func postmark(seconds: float, fold: float, since_contact: float, animated: bool)
 	for cut in range(8):
 		var angle := float(cut)*TAU/8.0
 		ink_arc(hub,66,angle+0.035,angle+TAU/8.0-0.035,11,VERMILION,3.7)
-	mail_gull(hub+Vector2(1,6),3.84,true,fold,seconds)
+	var stand := StageInk.harbor_gull()
+	if stand:
+		draw_texture_rect(stand,Rect2(hub-Vector2(66.2,65.3),Vector2(132.4,130.6)),false)
+	else:
+		mail_gull(hub+Vector2(1,6),3.84,true,fold,seconds)
 	if since_contact >= 0.0:
 		var reveal := minf(1.0,since_contact/0.18) if animated else 1.0
 		for row in range(3):

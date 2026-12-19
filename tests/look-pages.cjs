@@ -10,28 +10,71 @@ const GullpostLogic = require("../booth/booth-logic.js");
 const root = "http://127.0.0.1:8765";
 const origin = new URL(root).origin;
 const booth = path.join(__dirname, "..", "booth");
+const release = path.join(__dirname, "..", "dist", "gullpost-0.4.1");
+const stageOrigin = "http://127.0.0.1:8766";
 const pages = ["board.html", "postcard.html", "booth-guide.html", "shell.html"];
 const backdropPages = ["board.html", "postcard.html", "booth-guide.html"];
-const widths = [390, 1280, 1920];
+const widths = [390, 1280, 1366, 1440, 1920];
 const postcard = GullpostLogic.encodePostcard({ day: "2026-12-19", alias: "Gull 1", points: 380,
 	centered: 2, caught: 5, distance: 321.5, stamps: [100, 100, 60, 60, 60, 0, 0, 0] });
 const report = { cases: [], pageErrors: [], consoleErrors: [], failedRequests: [], externalRequests: [] };
 
-async function countPixelsNear(page, screenshot, target, tolerance) {
-	return page.evaluate(async ({ data, targetColor, channelTolerance }) => {
+async function countPixelsNear(page, screenshot, target, tolerance, sceneRect = null) {
+	return page.evaluate(async ({ data, targetColor, channelTolerance, sampleRect }) => {
 		const bytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
 		const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
 		const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
 		const context = canvas.getContext("2d");
 		context.drawImage(bitmap, 0, 0);
 		bitmap.close();
-		const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+		const left = sampleRect ? Math.floor(sampleRect.x * canvas.width / 1280) : 0;
+		const top = sampleRect ? Math.floor(sampleRect.y * canvas.height / 720) : 0;
+		const width = sampleRect ? Math.max(1, Math.ceil(sampleRect.width * canvas.width / 1280)) : canvas.width;
+		const height = sampleRect ? Math.max(1, Math.ceil(sampleRect.height * canvas.height / 720)) : canvas.height;
+		const pixels = context.getImageData(left, top, Math.min(width, canvas.width - left), Math.min(height, canvas.height - top)).data;
 		let matches = 0;
 		for (let offset = 0; offset < pixels.length; offset += 4) {
 			if (targetColor.every((channel, index) => Math.abs(pixels[offset + index] - channel) <= channelTolerance)) matches += 1;
 		}
 		return matches;
-	}, { data: screenshot.toString("base64"), targetColor: target, channelTolerance: tolerance });
+	}, { data: screenshot.toString("base64"), targetColor: target, channelTolerance: tolerance, sampleRect: sceneRect });
+}
+
+async function screenshotPixel(page, screenshot, x, y) {
+	return page.evaluate(async ({ data, stageX, stageY }) => {
+		const bytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
+		const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+		const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+		const context = canvas.getContext("2d");
+		context.drawImage(bitmap, 0, 0);
+		bitmap.close();
+		const pixel = context.getImageData(Math.round(stageX * canvas.width / 1280), Math.round(stageY * canvas.height / 720), 1, 1).data;
+		return Array.from(pixel).slice(0, 3);
+	}, { data: screenshot.toString("base64"), stageX: x, stageY: y });
+}
+
+async function countNavyBottomBorderPixels(page, screenshot, box) {
+	return page.evaluate(async ({ data, bounds }) => {
+		const bytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
+		const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+		const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+		const context = canvas.getContext("2d");
+		context.drawImage(bitmap, 0, 0);
+		bitmap.close();
+		const y = Math.max(0, Math.min(canvas.height - 1, Math.floor(bounds.y + bounds.height - 2)));
+		const left = Math.max(0, Math.ceil(bounds.x + bounds.width * 0.25));
+		const right = Math.min(canvas.width, Math.floor(bounds.x + bounds.width * 0.75));
+		const row = context.getImageData(left, y, Math.max(1, right - left), 1).data;
+		let matches = 0;
+		for (let offset = 0; offset < row.length; offset += 4) {
+			if (Math.abs(row[offset] - 27) <= 35 && Math.abs(row[offset + 1] - 43) <= 35 && Math.abs(row[offset + 2] - 90) <= 35) matches += 1;
+		}
+		return matches;
+	}, { data: screenshot.toString("base64"), bounds: box });
+}
+
+function colorNear(actual, expected, tolerance = 12) {
+	return expected.every((channel, index) => Math.abs(actual[index] - channel) <= tolerance);
 }
 
 async function backdropStats(page, screenshot) {
@@ -65,6 +108,7 @@ async function main() {
 	const server = spawn("python", ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", booth],
 		{ windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
 	let browser;
+	let stageServer;
 	try {
 		let serverReady = false;
 		for (let attempt = 0; attempt < 30 && !serverReady; attempt += 1) {
@@ -82,7 +126,8 @@ async function main() {
 		report.browser = browser.version();
 		for (const width of widths) {
 			for (const filename of pages) {
-				const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : width === 1280 ? 720 : 1080 },
+				const viewportHeight = width === 390 ? 844 : width === 1280 ? 720 : width === 1366 ? 768 : width === 1440 ? 900 : 1080;
+				const context = await browser.newContext({ viewport: { width, height: viewportHeight },
 					serviceWorkers: "block" });
 				await context.route("**/*", async (route) => {
 					const url = new URL(route.request().url());
@@ -197,10 +242,13 @@ async function main() {
 							range.selectNodeContents(element);
 							const text = range.getBoundingClientRect();
 							const link = element.getBoundingClientRect();
-							return { text: element.textContent.trim(), textBox: { x: text.x, y: text.y, width: text.width, height: text.height }, height: link.height };
+							return { text: element.textContent.trim(), textBox: { x: text.x, y: text.y, width: text.width, height: text.height },
+								x: link.x, y: link.y, width: link.width, height: link.height, bottom: link.bottom };
 						}),
 						scrollWidth: document.documentElement.scrollWidth,
 						clientWidth: document.documentElement.clientWidth,
+						scrollHeight: document.documentElement.scrollHeight,
+						clientHeight: document.documentElement.clientHeight,
 						images: Array.from(document.images).filter((image) => Boolean(image.getAttribute("src")))
 							.map((image) => ({ src: image.currentSrc || image.src, width: image.naturalWidth })),
 						logoVisible: Boolean(document.querySelector("#logo") && !document.querySelector("#logo").hidden),
@@ -237,8 +285,15 @@ async function main() {
 					checks.pointsYellowPixels = yellowPixels;
 				}
 				if (filename === "shell.html") {
+					const viewportShot = width >= 1280 ? await page.screenshot() : null;
+					if (width >= 1280) assert.ok(checks.scrollHeight <= checks.clientHeight, label + " shell page has vertical scroll");
 					for (const link of checks.utilityLinks) {
 						assert.ok(link.height >= 44, label + " utility link is shorter than 44px: " + JSON.stringify(link));
+						if (width >= 1280) {
+							assert.ok(link.bottom <= viewportHeight, label + " utility link bottom is clipped: " + JSON.stringify(link));
+							const bottomBorderPixels = await countNavyBottomBorderPixels(page, viewportShot, link);
+							assert.ok(bottomBorderPixels >= 6, label + " utility link has no navy bottom border row: " + link.text + " (" + bottomBorderPixels + " pixels)");
+						}
 						const text = await page.screenshot({ clip: link.textBox });
 						const navyPixels = await countPixelsNear(page, text, [27, 43, 90], 40);
 						const defaultBluePixels = await countPixelsNear(page, text, [0, 0, 238], 40);
@@ -291,6 +346,47 @@ async function main() {
 				await context.close();
 			}
 		}
+		assert.ok(await fs.stat(path.join(release, "index.pck")).catch(() => null), "Run tools/package.ps1 before checking the real stage canvas.");
+		stageServer = spawn("python", [path.join(release, "serve.py"), "--port", "8766"],
+			{ windowsHide: true, stdio: "ignore" });
+		let stageServerReady = false;
+		for (let attempt = 0; attempt < 30 && !stageServerReady; attempt += 1) {
+			if (stageServer.exitCode !== null) throw Error("Packaged stage server stopped with code " + stageServer.exitCode);
+			try {
+				const response = await fetch(stageOrigin + "/");
+				stageServerReady = response.ok;
+				await response.arrayBuffer();
+			} catch {
+				await new Promise((resolve) => setTimeout(resolve, 100));
+			}
+		}
+		assert.ok(stageServerReady, "Packaged stage server did not start");
+		const stageContext = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: "block" });
+		await stageContext.route("**/*", (route) => route.request().url().startsWith(stageOrigin + "/")
+			? route.continue() : route.abort("internetdisconnected"));
+		const stagePage = await stageContext.newPage();
+		stagePage.on("pageerror", (error) => report.pageErrors.push({ page: "stage", width: 1280, error: error.message }));
+		stagePage.on("console", (entry) => {
+			if (entry.type() === "error") report.consoleErrors.push({ page: "stage", width: 1280, error: entry.text() });
+		});
+		await stagePage.goto(stageOrigin + "/");
+		await stagePage.locator("#canvas").waitFor({ state: "visible", timeout: 30000 });
+		await stagePage.waitForFunction(() => document.documentElement.dataset.lease === "active", null, { timeout: 10000 });
+		await stagePage.waitForFunction(() => Gullpost.state().phase === "attract", null, { timeout: 10000 });
+		const titleCanvas = await stagePage.locator("#canvas").screenshot();
+		const fill = await screenshotPixel(stagePage, titleCanvas, 80, 290);
+		const border = await screenshotPixel(stagePage, titleCanvas, 200, 80);
+		const shadow = await screenshotPixel(stagePage, titleCanvas, 200, 424);
+		const creamPanel = await screenshotPixel(stagePage, titleCanvas, 1200, 225);
+		const navyTextPixels = await countPixelsNear(stagePage, titleCanvas, [27, 43, 90], 36,
+			{ x: 48, y: 130, width: 282, height: 145 });
+		assert.ok(colorNear(fill, [255, 255, 255]), "title sticker fill pixel is not white: " + fill);
+		assert.ok(colorNear(border, [27, 43, 90]), "title sticker border pixel is not navy: " + border);
+		assert.ok(colorNear(shadow, [27, 43, 90]), "title sticker bottom shadow pixel is not navy: " + shadow);
+		assert.ok(colorNear(creamPanel, [255, 246, 214]), "title cream panel pixel is incorrect: " + creamPanel);
+		assert.ok(navyTextPixels > 20, "title area has too few navy text pixels: " + navyTextPixels);
+		report.stageCanvas = { fill, border, shadow, creamPanel, navyTextPixels };
+		await stageContext.close();
 		assert.deepEqual(report.externalRequests, [], "Unexpected requests to another host");
 		assert.deepEqual(report.failedRequests, [], "Failed local requests");
 		assert.deepEqual(report.consoleErrors, [], "Browser console errors");
@@ -301,6 +397,10 @@ async function main() {
 		if (server.exitCode === null && server.signalCode === null) {
 			server.kill();
 			await new Promise((resolve) => server.once("exit", resolve));
+		}
+		if (stageServer && stageServer.exitCode === null && stageServer.signalCode === null) {
+			stageServer.kill();
+			await new Promise((resolve) => stageServer.once("exit", resolve));
 		}
 	}
 }

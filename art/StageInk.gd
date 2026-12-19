@@ -63,6 +63,9 @@ static func printed_gull() -> bool:
 static func printed_quay() -> bool:
 	return plate("res://art/quay.svg",Vector2(912,240)) != null and plate("res://art/piles.svg",Vector2(912,240)) != null
 
+static func harbor_gull() -> Texture2D:
+	return plate("res://art/gull-stand.png",Vector2(662,653))
+
 func mail_gull(at: Vector2, size: float, mirror: bool, fold: float, seconds: float) -> void:
 	if not printed_gull():
 		plain_gull(at,size,mirror,fold,seconds)
