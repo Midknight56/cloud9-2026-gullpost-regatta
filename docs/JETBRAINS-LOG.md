@@ -25,3 +25,6 @@
 | 2026-12-19 14:46 | Junie review (Junie Lite) | gp-08-look-foundation-review | task/look-foundation | finished | 5.6 |
 | 2026-12-19 15:34 | Junie task (Junie Lite) | gp-09-look-scenery | task/look-scenery | finished | 47.2 |
 | 2026-12-19 15:57 | Junie review (Junie Lite) | gp-09-look-scenery-review | task/look-scenery | finished | 4 |
+| 2026-12-19 16:20 | Junie task (Junie Lite) | gp-10-look-hud | task/look-hud | finished | 18.2 |
+| 2026-12-19 17:16 | Junie task (Junie Lite) | gp-10b-headless-links | task/look-hud | finished | 25.7 |
+| 2026-12-19 17:36 | Junie review (Junie Lite) | gp-10-look-hud-review | task/look-hud | finished | 3.3 |

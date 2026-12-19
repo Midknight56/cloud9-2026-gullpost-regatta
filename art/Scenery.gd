@@ -64,7 +64,8 @@ func _draw() -> void:
 	for x in range(961, 1270, 29):
 		draw_line(Vector2(x, 451), Vector2(x - 1, 461), Color("#4b6d6b"), 4, true)
 	lighthouse(1150, 354)
-	if not printed_quay():
+	var crane_picture := plate("res://art/crane-pier.png",Vector2(789,634))
+	if not crane_picture and not printed_quay():
 		wharf()
 
 func _draw_harbor_plate(harbor: Texture2D) -> void:

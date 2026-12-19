@@ -15,9 +15,11 @@ const stageOrigin = "http://127.0.0.1:8766";
 const pages = ["board.html", "postcard.html", "booth-guide.html", "shell.html"];
 const backdropPages = ["board.html", "postcard.html", "booth-guide.html"];
 const widths = [390, 1280, 1366, 1440, 1920];
+const visualEvidence = path.join(__dirname, "..", "docs", "evidence", "0.5.0");
 const postcard = GullpostLogic.encodePostcard({ day: "2026-12-19", alias: "Gull 1", points: 380,
 	centered: 2, caught: 5, distance: 321.5, stamps: [100, 100, 60, 60, 60, 0, 0, 0] });
 const report = { cases: [], pageErrors: [], consoleErrors: [], failedRequests: [], externalRequests: [] };
+const pillVisualFailures = [];
 
 async function countPixelsNear(page, screenshot, target, tolerance, sceneRect = null) {
 	return page.evaluate(async ({ data, targetColor, channelTolerance, sampleRect }) => {
@@ -53,7 +55,7 @@ async function screenshotPixel(page, screenshot, x, y) {
 	}, { data: screenshot.toString("base64"), stageX: x, stageY: y });
 }
 
-async function countNavyBottomBorderPixels(page, screenshot, box) {
+async function countNavyRowPixels(page, screenshot, box, verticalOffset) {
 	return page.evaluate(async ({ data, bounds }) => {
 		const bytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
 		const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
@@ -61,7 +63,8 @@ async function countNavyBottomBorderPixels(page, screenshot, box) {
 		const context = canvas.getContext("2d");
 		context.drawImage(bitmap, 0, 0);
 		bitmap.close();
-		const y = Math.max(0, Math.min(canvas.height - 1, Math.floor(bounds.y + bounds.height - 2)));
+		const y = Math.floor(bounds.y + bounds.height + bounds.verticalOffset);
+		if (y < 0 || y >= canvas.height) return 0;
 		const left = Math.max(0, Math.ceil(bounds.x + bounds.width * 0.25));
 		const right = Math.min(canvas.width, Math.floor(bounds.x + bounds.width * 0.75));
 		const row = context.getImageData(left, y, Math.max(1, right - left), 1).data;
@@ -70,7 +73,7 @@ async function countNavyBottomBorderPixels(page, screenshot, box) {
 			if (Math.abs(row[offset] - 27) <= 35 && Math.abs(row[offset + 1] - 43) <= 35 && Math.abs(row[offset + 2] - 90) <= 35) matches += 1;
 		}
 		return matches;
-	}, { data: screenshot.toString("base64"), bounds: box });
+	}, { data: screenshot.toString("base64"), bounds: { ...box, verticalOffset } });
 }
 
 function colorNear(actual, expected, tolerance = 12) {
@@ -105,6 +108,7 @@ async function backdropStats(page, screenshot) {
 }
 
 async function main() {
+	await fs.mkdir(visualEvidence, { recursive: true });
 	const server = spawn("python", ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", booth],
 		{ windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
 	let browser;
@@ -242,8 +246,14 @@ async function main() {
 							range.selectNodeContents(element);
 							const text = range.getBoundingClientRect();
 							const link = element.getBoundingClientRect();
+							const style = getComputedStyle(element);
+							const shadow = style.boxShadow;
+							const borderBottom = parseFloat(style.borderBottomWidth);
+							const shadowReach = Math.max(0, ...Array.from(shadow.matchAll(/(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)px/g),
+								(match) => Number(match[2]) + Number(match[3]) + Number(match[4])));
 							return { text: element.textContent.trim(), textBox: { x: text.x, y: text.y, width: text.width, height: text.height },
-								x: link.x, y: link.y, width: link.width, height: link.height, bottom: link.bottom };
+								x: link.x, y: link.y, width: link.width, height: link.height, bottom: link.bottom, borderBottom, shadow, shadowReach,
+								visualBottom: link.bottom + borderBottom + shadowReach };
 						}),
 						scrollWidth: document.documentElement.scrollWidth,
 						clientWidth: document.documentElement.clientWidth,
@@ -287,12 +297,24 @@ async function main() {
 				if (filename === "shell.html") {
 					const viewportShot = width >= 1280 ? await page.screenshot() : null;
 					if (width >= 1280) assert.ok(checks.scrollHeight <= checks.clientHeight, label + " shell page has vertical scroll");
+					if (width >= 1280) await fs.writeFile(path.join(visualEvidence, `links-${width}x${viewportHeight}.png`), viewportShot);
 					for (const link of checks.utilityLinks) {
-						assert.ok(link.height >= 44, label + " utility link is shorter than 44px: " + JSON.stringify(link));
+						if (link.height < 44) pillVisualFailures.push({ viewport: `${width}x${viewportHeight}`,
+							text: link.text, reason: "pill shorter than 44px", height: link.height });
 						if (width >= 1280) {
-							assert.ok(link.bottom <= viewportHeight, label + " utility link bottom is clipped: " + JSON.stringify(link));
-							const bottomBorderPixels = await countNavyBottomBorderPixels(page, viewportShot, link);
-							assert.ok(bottomBorderPixels >= 6, label + " utility link has no navy bottom border row: " + link.text + " (" + bottomBorderPixels + " pixels)");
+							const bottomBorderPixels = await countNavyRowPixels(page, viewportShot, link, -2);
+							const shadowPixels = await countNavyRowPixels(page, viewportShot, link, 4);
+							link.bottomBorderPixels = bottomBorderPixels;
+							link.shadowPixels = shadowPixels;
+							if (link.bottom > viewportHeight) pillVisualFailures.push({ viewport: `${width}x${viewportHeight}`,
+								text: link.text, reason: "pill bounding box clipped", bottom: link.bottom, viewportBottom: viewportHeight });
+							if (bottomBorderPixels < 6) pillVisualFailures.push({ viewport: `${width}x${viewportHeight}`,
+								text: link.text, reason: "navy border pixels missing", bottomBorderPixels });
+							if (shadowPixels < 6) pillVisualFailures.push({ viewport: `${width}x${viewportHeight}`,
+								text: link.text, reason: "navy shadow pixels missing", shadowPixels });
+							if (link.visualBottom > viewportHeight) pillVisualFailures.push({ viewport: `${width}x${viewportHeight}`,
+								text: link.text, reason: "border or shadow clipped", bottom: link.bottom, borderBottom: link.borderBottom,
+								shadow: link.shadow, shadowReach: link.shadowReach, visualBottom: link.visualBottom });
 						}
 						const text = await page.screenshot({ clip: link.textBox });
 						const navyPixels = await countPixelsNear(page, text, [27, 43, 90], 40);
@@ -300,6 +322,7 @@ async function main() {
 						assert.ok(navyPixels > 0, label + " utility link text has no navy pixels: " + link.text);
 						assert.equal(defaultBluePixels, 0, label + " utility link text uses default blue: " + link.text);
 					}
+					if (width >= 1280) console.log(`${width}x${viewportHeight} utility pills: ${JSON.stringify(checks.utilityLinks.map(({ text, y, height, bottom, borderBottom, shadow, shadowReach, visualBottom, bottomBorderPixels, shadowPixels }) => ({ text, y, height, bottom, borderBottom, shadow, shadowReach, visualBottom, bottomBorderPixels, shadowPixels })))}`);
 				}
 				if (filename === "postcard.html") {
 					assert.equal(checks.postcardStatsColumns, 2, label + " stats are not in two columns");
@@ -391,7 +414,9 @@ async function main() {
 		assert.deepEqual(report.failedRequests, [], "Failed local requests");
 		assert.deepEqual(report.consoleErrors, [], "Browser console errors");
 		assert.deepEqual(report.pageErrors, [], "Browser page errors");
+		report.pillVisualFailures = pillVisualFailures;
 		console.log(JSON.stringify(report));
+		assert.deepEqual(pillVisualFailures, [], "utility pills and their shadows fit in all measured viewports");
 	} finally {
 		if (browser) await browser.close();
 		if (server.exitCode === null && server.signalCode === null) {

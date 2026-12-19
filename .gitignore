@@ -4,6 +4,7 @@ coverage/
 __pycache__/
 .venv/
 .godot/
+tests/Godot/
 .env*
 *.zst
 *.sqlite*

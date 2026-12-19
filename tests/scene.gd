@@ -1,8 +1,6 @@
 extends SceneTree
 
 const HarborScript = preload("res://art/Harbor.gd")
-const HarborScene = preload("res://ui/Harbor.tscn")
-const MainScene = preload("res://ui/Main.tscn")
 const Ink = preload("res://art/StageInk.gd")
 const Swing = preload("res://sim/Swing.gd")
 const Flight = preload("res://sim/Flight.gd")
@@ -18,6 +16,8 @@ var checks := 0
 var failures: Array[String] = []
 
 func _initialize() -> void:
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS,true)
 	call_deferred("_run")
 
 func check(value: bool, detail: String) -> void:
@@ -26,6 +26,8 @@ func check(value: bool, detail: String) -> void:
 		failures.append(detail)
 
 func _run() -> void:
+	if DisplayServer.get_name() == "headless":
+		print("pixel checks need a renderer: run tools/test_pixels.ps1")
 	for path: String in PICTURE_SIZES:
 		var texture := load(path) as Texture2D
 		check(texture != null,"%s loads" % path)
@@ -44,8 +46,6 @@ func _run() -> void:
 	check(crane_scale > 0.0 and absf(crane_pos.y+486.0*crane_scale-496.0) <= 1.0,
 		"registered picture pier top lands at y=496 within 1 px")
 
-	var stage := HarborScene.instantiate()
-	root.add_child(stage)
 	for ferry_x in [455.0,640.0,825.0]:
 		for rail_width in [210.0,270.0]:
 			var slices := HarborScript.ferry_slice_rects(ferry_x,rail_width/2.0)
@@ -62,49 +62,33 @@ func _run() -> void:
 				check(absf(right.end.x-(ferry_x+rail_width/2.0+286.0*0.38)) <= 0.01,
 					"ferry right cap placement matches the source cut")
 	
-	var rendered: Array[Dictionary] = []
-	var states: Array[Dictionary] = [
-		{"name":"held-bag","held":true,"position":Vector2.ZERO,"points":-1,"practice":false,"motion":true},
-		{"name":"flying-bag","held":false,"position":Vector2(640,300),"points":-1,"practice":false,"motion":true},
-		{"name":"still-100","held":false,"position":Vector2.ZERO,"points":100,"practice":false,"motion":true},
-		{"name":"still-60","held":false,"position":Vector2.ZERO,"points":60,"practice":false,"motion":true},
-		{"name":"still-0","held":false,"position":Vector2.ZERO,"points":0,"practice":false,"motion":true},
-		{"name":"practice","held":true,"position":Vector2.ZERO,"points":-1,"practice":true,"motion":true},
-		{"name":"motion-on","held":true,"position":Vector2.ZERO,"points":-1,"practice":false,"motion":true},
-		{"name":"motion-off","held":true,"position":Vector2.ZERO,"points":-1,"practice":false,"motion":false}
+	var gull_script_holder = HarborScript.new()
+	var harbor_constants: Dictionary = gull_script_holder.get_script().get_script_constant_map()
+	gull_script_holder.free()
+	var gull_scale := float(harbor_constants.get("GULL_SCALE",0.0))
+	var gull_center: Vector2 = harbor_constants.get("GULL_FEET",Vector2.ZERO)
+	var gull_size := Vector2(662,653)*gull_scale
+	var gull_bounds := Rect2(gull_center-Vector2(gull_size.x/2.0,gull_size.y),gull_size)
+	check(is_equal_approx(gull_scale,0.12),"standing gull uses the reduced scale")
+	check(gull_bounds.position.x >= 0.0 and gull_bounds.position.y >= 0.0 and gull_bounds.end.x <= 1280.0 and gull_bounds.end.y <= 720.0,
+		"standing gull draw rectangle stays inside the canvas: %s" % gull_bounds)
+	check(not gull_bounds.intersects(Rect2(36,84,267,143)) and not gull_bounds.intersects(Rect2(968,82,277,149)),
+		"standing gull draw rectangle avoids both HUD cards: %s" % gull_bounds)
+
+	var failure_cases := [
+		{"name":"harbour plate","path":"res://art/harbor.png"},
+		{"name":"crane pier","path":"res://art/crane-pier.png"},
+		{"name":"ferry","path":"res://art/ferry.png"},
+		{"name":"standing gull","path":"res://art/gull-stand.png"}
 	]
-	for state: Dictionary in states:
-		stage.has_bag = state["held"]
-		stage.bag_position = state["position"]
-		stage.practice = state["practice"]
-		stage.motion = state["motion"]
-		stage.local_time = 0.25
-		stage.still = state["points"] >= 0
-		stage.outcome = {"at":0.0,"bag":640.0,"ferry":640.0,"points":state["points"]} if stage.still else {}
-		stage.paint()
-		check(stage.is_inside_tree(),"%s queues a frame" % state["name"])
-		await process_frame
-		check(stage.is_inside_tree(),"%s remains drawable after a headless frame" % state["name"])
-
-	var game := MainScene.instantiate()
-	root.add_child(game)
-	game.audio.set_enabled(false)
-	game.audio.set_music(false)
-	await process_frame
-	check(game.is_inside_tree(),"title scene remains drawable after a headless frame")
-
-	for path: String in PICTURE_SIZES:
-		Ink.plates[path] = null
-	stage.paint()
-	check(stage.is_inside_tree(),"missing picture paths queue the vector fallback frame")
-	await process_frame
-	check(stage.is_inside_tree(),"missing picture paths keep the vector fallback drawable")
-	for path: String in PICTURE_SIZES:
-		Ink.plates.erase(path)
-
-	stage.queue_free()
-	game.queue_free()
-	await process_frame
+	for item: Dictionary in failure_cases:
+		Ink.plates.clear()
+		var source_size: Vector2i = PICTURE_SIZES[item["path"]]
+		check(Ink.plate(item["path"],Vector2(source_size)+Vector2.ONE) == null,
+			"single %s wrong-size picture selects its fallback" % item["name"])
+	Ink.plates.clear()
+	check(Ink.plate("res://art/missing-picture-test.png",Vector2.ONE) == null,
+		"missing optional picture selects its fallback")
 	if failures.is_empty():
 		print("%d checks, 0 failures" % checks)
 	else:

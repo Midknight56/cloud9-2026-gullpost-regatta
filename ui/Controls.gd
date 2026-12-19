@@ -734,25 +734,30 @@ static func unscored_stop_text_color() -> Color:
 func _draw_run() -> void:
 	var index := maxi(0,clock.slot)
 	var stats := clock.score()
-	surface(Rect2(36,84,267,143),Palette.WHITE)
-	label("PRACTICE" if clock.practice else "TODAY'S MAIL RUN",56,119,INK)
-	say("0%d / 08" % (index+1),54,167,39,INK,true,true)
-	say(Course.NAMES[index],57,205,21,INK)
-	surface(Rect2(968,82,277,149),Palette.CREAM)
-	label("POSTAGE EARNED",989,117,INK)
-	say("%d" % stats["points"],986,166,42,INK,true,true)
-	say("/ 800",1104,162,22,INK)
-	say("%d centered  ·  %d caught" % [stats["centered"],stats["caught"]],989,207,17,INK)
+	var left_card := Rect2(36,84,267,143)
+	var right_card := Rect2(968,82,277,149)
+	surface(left_card,Palette.WHITE)
+	label("PRACTICE" if clock.practice else "TODAY'S MAIL RUN",53,111,INK)
+	var badge := Rect2(51,124,56,56)
+	surface(badge,Palette.SUN,4,28,4)
+	centered("%02d" % (index+1),badge.get_center().x,badge.position.y+38,32,INK,true,true)
+	say(Course.NAMES[index],119,150,22,INK,true)
+	say("STOP %d OF 8" % (index+1),119,178,14,INK,true)
+	surface(right_card,Palette.WHITE)
+	label("POSTAGE EARNED",989,112,INK)
+	say("%d" % stats["points"],989,165,48,INK,true,true)
+	say("/ 800",1106,160,22,INK,true)
+	say("%d centered  ·  %d caught" % [stats["centered"],stats["caught"]],989,203,18,INK,true)
 	surface(Rect2(979,250,254,35),Palette.WHITE,4,17,5)
 	var wind: float = Course.STOPS[index].z
-	centered(_breeze(wind),1106 if wind == 0 else 1132,274,16,INK,true)
+	centered(_breeze(wind),1108 if wind == 0 else 1136,274,16,INK,true)
 	if wind != 0.0:
-		# Keep the direction cue above the live windsock in every breeze.
 		var vector := Vector2(signf(wind)*(10+absf(wind)*0.12),0)
 		var tip := Vector2(1016,267)+vector
-		rule(tip-vector*2,tip,GOLD,3)
-		rule(tip,tip+Vector2(-signf(wind)*8,-6),GOLD,3)
-		rule(tip,tip+Vector2(-signf(wind)*8,6),GOLD,3)
+		var arrow_color: Color = Palette.MINT if wind > 0.0 else Palette.TOMATO
+		rule(tip-vector*2,tip,arrow_color,3)
+		rule(tip,tip+Vector2(-signf(wind)*8,-6),arrow_color,3)
+		rule(tip,tip+Vector2(-signf(wind)*8,6),arrow_color,3)
 	var hit := clock.outcome
 	var body := "Rope swing + moving deck" if hit.is_empty() else ""
 	var grade := INK
@@ -766,33 +771,95 @@ func _draw_run() -> void:
 	elif clock.flight != null:
 		body = "Momentum carries the bag"
 	surface(Rect2(36,300,300,121),Palette.WHITE)
-	say(_delivery_text(),53,348,25,grade,true)
-	if not hit.is_empty():
+	say(_delivery_text(),53,348,22,grade,true)
+	if not hit.is_empty() and not hit.get("timeout",false):
 		centered("+%d" % hit["points"] if hit["points"] > 0 else "0",290,348,20,grade,true)
-	say(body,53,384,19,INK)
+	say(body,53,382,18,INK,true)
 	if hit.is_empty() and clock.flight == null:
 		var fraction := maxf(0,1.0-clock.slot_tick/420.0)
-		draw_rect(Rect2(54,399,263,4),Palette.DEEP_MINT)
-		draw_rect(Rect2(54,399,263*fraction,4),GOLD)
-	var marks_start := 43
+		var bar := Rect2(54,397,263,18)
+		var outline := StyleBoxFlat.new()
+		outline.bg_color = Palette.NAVY
+		outline.set_corner_radius_all(9)
+		draw_style_box(outline,bar)
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = Palette.MINT if fraction > 0.66 else (Palette.SUN if fraction > 0.33 else Palette.TOMATO)
+		fill.set_corner_radius_all(6)
+		var fill_width := 257.0*fraction
+		if fill_width > 0.0:
+			draw_style_box(fill,Rect2(57,400,fill_width,12))
+	var elapsed := float(clock.slot_tick)*Course.STEP-float(hit.get("at",0.0)) if not hit.is_empty() else -1.0
+	if not hit.is_empty():
+		_draw_confetti(hit,elapsed)
+		_draw_mascot_bubble(hit,elapsed)
 	for stamp in range(8):
-		var x := marks_start + stamp * 55
 		var scored := stamp < clock.slots.size()
 		var points := int(clock.slots[stamp]["points"]) if scored else -1
-		var tone := TEAL if points == 60 else (GOLD if points == 100 else (RED if scored else LIGHT))
-		surface(Rect2(x,646,43,43),Palette.WHITE,4,10,4)
-		if points > 0:
-			draw_set_transform(Vector2(x+22,667),-0.24 if points == 60 else 0.0)
-			envelope(Vector2.ZERO,19,tone)
-			draw_set_transform(Vector2.ZERO)
-		elif scored:
-			for offset in [-6,0,6]:
-				ink_disc(Vector2(x+22+offset,667),1.8,tone)
-		else:
-			centered("%d" % (stamp+1),x+22,674,17,unscored_stop_text_color())
-	say("SPACE / ENTER / TAP / A",516,675,17,PAPER,true)
+		var tone: Color = Palette.MINT if points == 100 else (Palette.SUN if points == 60 else (Palette.TOMATO if scored else Palette.CREAM))
+		_draw_stamp(Vector2(64+stamp*55,667),tone,points)
+	surface(Rect2(482,643,256,50),Palette.WHITE,4,24,4)
+	centered("SPACE / ENTER / TAP / A",610,675,18,INK,true)
 	if clock.practice:
-			say("Dots show the predicted flight.",777,675,17,Palette.MINT)
+		surface(Rect2(759,643,481,50),Palette.CREAM,4,24,4)
+		say("Dots show the predicted flight.",779,675,18,INK,true)
+
+func _draw_stamp(center: Vector2, fill: Color, points: int) -> void:
+	var scallop := PackedVector2Array()
+	for index in range(36):
+		var angle := TAU*float(index)/36.0
+		var radius := 19.0+1.5*cos(angle*12.0)
+		scallop.append(center+Vector2.from_angle(angle)*radius)
+	draw_colored_polygon(scallop,fill)
+	if points < 0:
+		for index in range(0,scallop.size(),2):
+			draw_line(scallop[index],scallop[(index+1)%scallop.size()],Palette.NAVY,2.4,true)
+	else:
+		var outline := scallop.duplicate()
+		outline.append(outline[0])
+		draw_polyline(outline,Palette.NAVY,2.4,true)
+		if points == 100 or points == 60:
+			draw_line(center+Vector2(-7,1),center+Vector2(-2,6),Palette.NAVY,3.2,true)
+			draw_line(center+Vector2(-2,6),center+Vector2(8,-6),Palette.NAVY,3.2,true)
+		else:
+			draw_line(center+Vector2(-6,-6),center+Vector2(6,6),Palette.NAVY,3.2,true)
+			draw_line(center+Vector2(6,-6),center+Vector2(-6,6),Palette.NAVY,3.2,true)
+
+func _draw_confetti(hit: Dictionary, elapsed: float) -> void:
+	if reduce_motion or elapsed < 0.0 or elapsed >= 1.0:
+		return
+	var colors: Array[Color] = [Palette.SUN,Palette.MINT,Palette.TOMATO,Palette.SKY]
+	var progress := clampf(elapsed,0.0,1.0)
+	var landing_x := clampf(float(hit.get("bag",640.0)),0.0,1280.0)
+	for index in range(28):
+		var angle := TAU*float(index)/28.0+progress*0.45
+		var spread := 8.0+float(index%7)*3.2
+		var x := landing_x+cos(angle)*spread
+		var y := Flight.DECK_Y-16.0-float((index*11)%24)+progress*(42.0+float(index%5)*5.0)
+		var size := 3.0+float(index%3)
+		draw_rect(Rect2(x-size/2.0,y-size/2.0,size,size),colors[index%colors.size()],true)
+
+func _draw_mascot_bubble(hit: Dictionary, elapsed: float) -> void:
+	if elapsed < 0.0 or elapsed >= 1.4:
+		return
+	var bubble := Rect2(40,470,170,126)
+	var tail := PackedVector2Array([Vector2(73,588),Vector2(91,588),Vector2(82,619)])
+	var shadow_tail := PackedVector2Array()
+	for point in tail:
+		shadow_tail.append(point+Vector2(0,5))
+	draw_colored_polygon(shadow_tail,Palette.NAVY)
+	surface(bubble,Palette.WHITE,5,24,7)
+	draw_colored_polygon(tail,Palette.WHITE)
+	tail.append(tail[0])
+	draw_polyline(tail,Palette.NAVY,4.0,true)
+	var points := int(hit.get("points",0))
+	var picture := "mascot-cheer.png" if points == 100 else ("mascot-wink.png" if points > 0 else "mascot-gasp.png")
+	var mascot := StageInk.plate("res://art/"+picture,Vector2(300,300))
+	if mascot:
+		draw_texture_rect(mascot,Rect2(53,481,56,56),false)
+	else:
+		mail_gull(Vector2(81,525),0.72,false,0.0,0.0)
+	var message := "HATCH SEALED" if points == 100 else ("DECK CATCH" if points > 0 else ("TOO LATE" if hit.get("timeout",false) else "OVERBOARD!"))
+	centered(message,125,574,18,INK,true)
 
 func _draw_panel() -> void:
 	draw_rect(Rect2(0,0,1280,720),Color(Palette.NAVY,0.75))

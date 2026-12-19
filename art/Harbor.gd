@@ -23,6 +23,8 @@ const FERRY_DECK_END := 902.0
 const FERRY_SOURCE_WIDTH := 1188.0
 const FERRY_SOURCE_HEIGHT := 509.0
 const FERRY_DECK_MID_Y := 306.0
+const GULL_SCALE := 0.12
+const GULL_FEET := Vector2(450,99)
 
 var animation := 0.0
 var motion := true
@@ -104,7 +106,7 @@ func _draw() -> void:
 	ferry_wake(ferry_x)
 	# The tide and wake run behind both rows of timbers. The live deck
 	# stays in front of them even at the leftmost end of its crossing.
-	if (not harbor_picture or not crane_picture) and printed_quay():
+	if not crane_picture and printed_quay():
 		var pier_rect := Rect2(0,496,456,120)
 		draw_texture_rect(plate("res://art/piles.svg",Vector2(912,240)),pier_rect,false)
 		draw_texture_rect(plate("res://art/quay.svg",Vector2(912,240)),pier_rect,false)
@@ -198,8 +200,10 @@ func draw_crane_picture(picture: Texture2D) -> void:
 	draw_texture_rect(picture,Rect2(CRANE_POS,Vector2(789,634)*CRANE_SCALE),false)
 	var gull := StageInk.harbor_gull()
 	if gull:
-		var gull_size := Vector2(gull.get_width(),gull.get_height())*0.20
-		draw_texture_rect(gull,Rect2(Vector2(570,86)-Vector2(gull_size.x/2.0,gull_size.y),gull_size),false)
+		var gull_size := Vector2(gull.get_width(),gull.get_height())*GULL_SCALE
+		draw_texture_rect(gull,Rect2(GULL_FEET-Vector2(gull_size.x/2.0,gull_size.y),gull_size),false)
+	else:
+		mail_gull(GULL_FEET-Vector2(0,16),1.2,false,wing_fold,animation if motion else 0.0)
 	ink_disc(Swing.PIVOT,13.0,NIGHT,true,-1.0,true)
 
 func birds() -> void:
