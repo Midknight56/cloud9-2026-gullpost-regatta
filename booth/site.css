@@ -164,7 +164,7 @@ h1, h2, .disp { font-family: "Lilita One", sans-serif; font-weight: 400; }
 
 #initials {
 	position: absolute;
-	top: 4px;
+	top: 16px;
 	left: 50%;
 	z-index: 5;
 	display: flex;
@@ -172,16 +172,18 @@ h1, h2, .disp { font-family: "Lilita One", sans-serif; font-weight: 400; }
 	align-items: center;
 	gap: 12px;
 	max-width: 96%;
-	padding: 8px 12px;
+	padding: 3px 12px;
 	transform: translateX(-50%);
-	border: 4px solid var(--navy);
+	border: 3px solid var(--navy);
 	border-radius: 24px;
 	background: var(--white);
 	white-space: nowrap;
 }
-#initials button { min-height: 40px; padding-block: 8px; line-height: 16px; }
+/* The bar is 44 px high: 32 px controls, 3 px padding and a 3 px edge. It floats 16 px under the top edge,
+   so it ends 60 px down and keeps 12 px clear of the results card that starts 72 px down at 1280x720. */
+#initials button { min-height: 32px; padding-block: 3px; line-height: 16px; }
 #initials label { color: var(--navy); font-weight: 700; }
-#initials input { width: 5rem; min-height: 40px; padding: .45rem; border: 3px solid var(--navy); border-radius: 14px; background: var(--cream); color: var(--navy); font: inherit; font-weight: 700; text-align: center; text-transform: uppercase; }
+#initials input { width: 5rem; min-height: 32px; padding: .1rem .45rem; border: 3px solid var(--navy); border-radius: 14px; background: var(--cream); color: var(--navy); font: inherit; font-weight: 700; text-align: center; text-transform: uppercase; }
 #initials span { color: var(--steel-text); font-variant-numeric: tabular-nums; }
 .mobile-controls { display: none; }
 .screen-reader { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
@@ -190,7 +192,9 @@ h1, h2, .disp { font-family: "Lilita One", sans-serif; font-weight: 400; }
 	.game-shell main { max-width: 100%; }
 	.utility { position: static; padding: 16px; }
 	#loader { position: relative; inset: auto; max-height: none; margin: 16px; }
-	#initials { position: relative; flex-wrap: wrap; justify-content: center; white-space: normal; }
+	#initials { position: relative; top: auto; flex-wrap: wrap; justify-content: center; white-space: normal; padding: 8px 12px; border-width: 4px; }
+	#initials button { min-height: 40px; padding-block: 8px; }
+	#initials input { min-height: 40px; padding: .45rem; }
 	#canvas { pointer-events: none; }
 	.mobile-controls { background: #fffffff2; }
 

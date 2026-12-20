@@ -151,9 +151,18 @@ async function main() {
 							return box.width > 0 && box.top >= 0 && box.left >= 0 && box.bottom <= innerHeight && box.right <= innerWidth;
 						};
 						const bounds = document.querySelector("#canvas").getBoundingClientRect();
-						return { fills: Math.abs(bounds.width - Math.min(innerWidth, innerHeight * 16 / 9)) < 1, scrolled: scrollY, initials: inside(document.getElementById("initials")), canvas: inside(document.getElementById("canvas")) };
+						const bar = document.getElementById("initials").getBoundingClientRect();
+						// The results card starts at y 72 of the 720 unit canvas.
+						return { fills: Math.abs(bounds.width - Math.min(innerWidth, innerHeight * 16 / 9)) < 1, scrolled: scrollY, initials: inside(document.getElementById("initials")), canvas: inside(document.getElementById("canvas")),
+							barTop: bar.top, barHeight: bar.height, barBottom: bar.bottom, canvasTop: bounds.top, cardTop: bounds.top + 72 * bounds.height / 720 };
 					});
-					assert.deepEqual(fit, { fills: true, scrolled: 0, initials: true, canvas: true }, `initials bar and game fit at ${width}x${height}`);
+					const { barTop, barHeight, barBottom, canvasTop, cardTop, ...basic } = fit;
+					assert.deepEqual(basic, { fills: true, scrolled: 0, initials: true, canvas: true }, `initials bar and game fit at ${width}x${height}`);
+					// The bar holds controls: 16 px under the top edge of the game picture, 44 px high, and clear of the results card.
+					assert.ok(barTop >= 15.99 && barTop - canvasTop >= 15.99 && barTop - canvasTop <= 16.5, `initials bar is 16 px from the top at ${width}x${height}: ${barTop - canvasTop} under the picture, ${barTop} under the window`);
+					assert.ok(barHeight >= 43.99 && barHeight <= 48.01, `initials bar is 44 to 48 px high at ${width}x${height}: ${barHeight}`);
+					// The layout rule keeps 12 px between neighbours: at 1280x720 the card starts 72 px down, so the bar ends by 60 px.
+					assert.ok(cardTop - barBottom >= 11.99, `initials bar keeps 12 px above the results card at ${width}x${height}: bar bottom ${barBottom}, card top ${cardTop}`);
 					if (process.env.GULLPOST_SHOTS) await game.screenshot({ path: path.join(process.env.GULLPOST_SHOTS, `fit-${width}x${height}.png`) });
 				}
 				await game.setViewportSize({ width: 1280, height: 775 });
