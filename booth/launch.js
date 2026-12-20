@@ -162,7 +162,7 @@
 				["Difficulty  ·  " + (state.difficulty === "booth" ? "Booth" : "Pro"), "difficulty"],
 				["Credits", "credits"], ["Back", "back"]]);
 		} else if (state.panel) {
-			if (state.panel === "credits") mobileReadout.textContent = "Original music and cues. The vector art was drawn for this game. See the booth guide for credits.";
+			if (state.panel === "credits") mobileReadout.textContent = "Original music and cues. Pictures made for this project. See the booth guide for credits.";
 			buttons([["Back", "back"]]);
 		} else if (state.phase === "attract" || state.phase === "results") {
 			buttons([["Practice", "practice"], ["How to play", "help"], ["Settings", "settings"]]);

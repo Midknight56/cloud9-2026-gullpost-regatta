@@ -1,4 +1,4 @@
-# Film shot list (Gullpost Regatta 0.4.1, 2:43)
+# Film shot list (Gullpost Regatta 0.5.0, 2:43)
 
 Made by `docs/film/capture.mjs` (real headless Chrome on the packaged build, two visitors really play) and `docs/film/assemble.py` (cuts, captions, sound). The voice is the free Kokoro voice (`af_heart`) added with `voice.py`. Captions are in [captions.srt](captions.srt), the same text as the burned in captions and the spoken lines.
 

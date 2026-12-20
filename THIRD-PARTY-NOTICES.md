@@ -1,6 +1,6 @@
 # Gullpost asset and dependency notices
 
-- The gull, bay, timber pier and hull were drawn for this project. The shipped artwork is built from SVG paths and live Godot drawings.
+- The pictures (harbour, crane and pier, ferry, gulls and mascots) were made for this project. The older vector layers in `art/*.svg` are drawn in code and stay as the fallback if a picture fails to load.
 - The crane, mailbags, tide markers and score postcard use Godot paths and shapes. The static postmark icon is in `booth/postmark.svg` in the source and `postmark.svg` in the offline folder.
 - The eight landmark masks in `art/landmarks.svg` and the mast seal in `booth/postmark.svg` are original vector drawings. The same stop masks mark the shoreline and the postcard.
 - The original 16-bar plucked melody, reed replies, surf loop and crossing cues are synthesized locally by `audio/HarborAudio.gd` in the game source. No voice, track or sample is imported.

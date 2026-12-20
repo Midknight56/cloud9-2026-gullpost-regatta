@@ -1,7 +1,7 @@
-// Records the film takes for Gullpost Regatta from the packaged 0.4.1 build.
+// Records the film takes for Gullpost Regatta from the packaged 0.5.0 build.
 // Real headless Chrome, 1920x1080, every page recorded frame by frame (Chrome screencast, kept at 30 per second),
 // plus the game's own sound (taken from the page's audio graph). Nothing is staged: two visitors really play.
-// Run: node docs/film/capture.mjs <output folder>   (needs dist/extract-0.4.1 from `python tests/package_check.py --extract`)
+// Run: node docs/film/capture.mjs <output folder>   (needs dist/extract-0.5.0 from `python tests/package_check.py --extract`)
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -12,7 +12,7 @@ const repo = path.resolve(import.meta.dirname, '..', '..');
 const require = createRequire(path.join(repo, 'tests', 'package.json'));
 const { chromium } = require('playwright');
 const out = path.resolve(process.argv[2] || 'films/gullpost-regatta');
-const extract = path.join(repo, 'dist', 'extract-0.4.1');
+const extract = path.join(repo, 'dist', 'extract-0.5.0');
 const ORIGIN = 'http://127.0.0.1:8765';
 const VIEWER = 'http://127.0.0.1:8790';
 const DROPS = [2000, 750, 2460, 950, 635, 3100, 2190, 2210]; // ms after each ferry appears (the same timing the tests use)
@@ -186,7 +186,7 @@ async function show(name, file, seconds, { from = 0, to = 0 } = {}) {
   await sleep(Math.max(0, seconds * 1000 - (now() - start) * 1000));
   await stopRecorder(name);
 }
-await show('v-e2e', 'docs/E2E-0.4.x.md', 9);
+await show('v-e2e', 'docs/E2E.md', 9);
 await show('v-outside', 'docs/OUTSIDE-CHECK.md', 6);
 await show('v-task', 'docs/tasks/04-host-booth.md', 5.5);
 await show('v-log', 'docs/JETBRAINS-LOG.md', 5);

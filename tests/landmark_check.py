@@ -7,9 +7,9 @@ from PIL import Image
 
 
 dist = Path(__file__).resolve().parents[1] / "dist"
-release = dist / "evidence-0.4.1"
-fallback = dist / "fallback-0.4.1" / "dist" / "evidence-0.4.1"
-bare = dist / "bare-0.4.1" / "dist" / "evidence-0.4.1"
+release = dist / "evidence-0.5.0"
+fallback = dist / "fallback-0.5.0" / "dist" / "evidence-0.5.0"
+bare = dist / "bare-0.5.0" / "dist" / "evidence-0.5.0"
 harbor_ink = (48, 85, 92)
 stamp_inks = {(40, 100, 81), (25, 70, 88), (162, 55, 43)}
 
@@ -58,7 +58,7 @@ def masks(folder, matte=None):
 
 def run(folder):
     report = json.loads((folder / "booth.json").read_text(encoding="utf-8"))
-    archive = folder.parent / "gullpost-0.4.1-offline.zip"
+    archive = folder.parent / "gullpost-0.5.0-offline.zip"
     assert report["releaseSha256"] == sha256(archive.read_bytes()).hexdigest()
     assert report["extracted"] and not any(report[k] for k in ("external", "pageErrors", "consoleErrors"))
     return report

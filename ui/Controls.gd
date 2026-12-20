@@ -763,7 +763,7 @@ func _draw() -> void:
 		return
 	surface(Rect2(0,623,1280,97),Palette.CREAM,4,24,4)
 	surface(Rect2(472,644,50,47),Palette.WHITE,3,18,4)
-	centered("0.4.1",497,674,15,INK,true)
+	centered("0.5.0",497,674,15,INK,true)
 	surface(Rect2(528,644,205,47),Palette.SUN,3,22,4)
 	centered("SPACE / ENTER / TAP / A",630,674,13,INK,true)
 	if clock.phase == Regatta.Phase.ATTRACT:
@@ -1013,9 +1013,9 @@ func _draw_panel() -> void:
 		var panel := Rect2(115,123,1050,487)
 		_panel_surface(panel,"Credits")
 		say("Original course, music and harbor cues. Built in Godot.",157,278,23,INK)
-		say("Four vector illustrations were drawn for this game.",157,328,23,INK)
+		say("Pictures made for this project. Fonts: Lilita One and Fredoka.",157,328,23,INK)
 		say("See the booth guide for artwork, engine and font notices.",157,378,23,INK)
-		say("Version 0.4.1  /  Course " + Course.ID,157,460,20,INK,true)
+		say("Version 0.5.0  /  Course " + Course.ID,157,460,20,INK,true)
 	elif screen == "confirm":
 		var panel := Rect2(322,235,636,297)
 		_panel_surface(panel,"End turn")

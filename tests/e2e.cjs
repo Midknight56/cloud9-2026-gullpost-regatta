@@ -11,7 +11,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 const { inflateSync } = require("node:zlib");
 
 const repo = path.join(__dirname, "..");
-let release = path.join(repo, "dist", "extract-0.4.1");
+let release = path.join(repo, "dist", "extract-0.5.0");
 const origin = "http://127.0.0.1:8765";
 const resultPath = path.join(repo, "docs", "e2e-results.json");
 const matrixPath = path.join(__dirname, `.e2e-qr-matrix-${process.pid}.txt`);
@@ -25,7 +25,7 @@ const rowNames = [
 	"100 accelerated visitors and heap", "QR pixels and rendered size"
 ];
 const rows = [];
-const report = { package: "dist/gullpost-0.4.1-offline.zip", rows, errors: { page: [], console: [], external: [] } };
+const report = { package: "dist/gullpost-0.5.0-offline.zip", rows, errors: { page: [], console: [], external: [] } };
 
 function record(number, viewport, result, measurement) {
 	rows.push({ row: number, name: rowNames[number - 1], viewport, result, measurement: String(measurement) });
@@ -894,7 +894,7 @@ async function main() {
 			"    assert all((target / name).read_bytes() == package.read(name) for name in names), 'extracted bytes differ from ZIP'",
 			"print(f'{len(names)} packaged files extracted and verified from ZIP')"
 		].join("\n");
-		execFileSync("python", ["-c", extractCode, path.join(repo, "dist", "gullpost-0.4.1-offline.zip"), temporaryExtract],
+		execFileSync("python", ["-c", extractCode, path.join(repo, "dist", "gullpost-0.5.0-offline.zip"), temporaryExtract],
 			{ cwd: repo, windowsHide: true, stdio: "inherit" });
 		release = temporaryExtract;
 	}

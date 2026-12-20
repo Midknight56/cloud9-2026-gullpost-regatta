@@ -132,8 +132,8 @@ if (process.argv.includes("--memory")) {
 	const path = require("node:path");
 	const {createHash} = require("node:crypto");
 	const dist = path.dirname(path.dirname(release));
-	const proof = JSON.parse(fs.readFileSync(path.join(dist,"evidence-0.4.1","booth-memory-0.4.1.json"),"utf8"));
-	const zip = fs.readFileSync(path.join(dist,"gullpost-0.4.1-offline.zip"));
+	const proof = JSON.parse(fs.readFileSync(path.join(dist,"evidence-0.5.0","booth-memory-0.5.0.json"),"utf8"));
+	const zip = fs.readFileSync(path.join(dist,"gullpost-0.5.0-offline.zip"));
 	assert.equal(proof.release,createHash("sha256").update(zip).digest("hex"));
 	assert.equal(proof.instrumentGL,true);
 	for(const mode of ["public-clock","direct-clock","wall"]) {

@@ -12,7 +12,7 @@
 
 ## In short
 
-Gullpost Regatta 0.4.1 is a one-button booth game for visitors waiting for their next match. Time eight crane drops, stamp an illustrated harbor postcard and see your daily rank. The game runs in Godot 4.7.2 with GDScript and WebGL 2. The companion board uses browser-local IndexedDB. It reads results while the booth is offline.
+Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their next match. Time eight crane drops, stamp an illustrated harbor postcard and see your daily rank. The game runs in Godot 4.7.2 with GDScript and WebGL 2. The companion board uses browser-local IndexedDB. It reads results while the booth is offline.
 
 ## Play in one minute
 
@@ -46,7 +46,7 @@ The booth exports a single-threaded Compatibility build. The [versioned bridge](
 
 The folded wing and wheel on the crane gull repeat in the title and scoreboard seal. Each shoreline silhouette comes from one of [eight vector masks](art/landmarks.svg). Look for the same shape on the postcard. The deck line stays fixed while the hull rocks. A silent demonstration drops on tick 243. The title receives its cancellation once the bag reaches the hatch.
 
-The 0.3.0 artwork was drawn for this project. The game draws new vector layers for the courier, low headlands, pier and hull. The envelope wing, eye, wheel, wind and score marks move independently. The [art notes](docs/ART-DIRECTION.md) show how the source drawings fit the course.
+The 0.5.0 build draws a harbour picture, a crane and pier, a ferry, a standing gull and three mascot poses, all made for this project. The older vector layers stay in `art/` as the fallback if a picture fails to load. The envelope wing, eye, wheel, wind and score marks move independently. The [art notes](docs/ART-DIRECTION.md) describe the look.
 
 The [original music](audio/HarborAudio.gd) spans 16 bars at 96 BPM. A plucked D major pentatonic phrase gets a lower reed reply, thins on stops five and six, then settles on D. It follows only the crossing clock. Impacts briefly lower the music. A missed delivery splashes and a late one earns a dry tap.
 
@@ -82,10 +82,10 @@ godot --headless --path . --script res://tests/run.gd
 godot --headless --path . --script res://tests/controls.gd
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/package.ps1
 python -B tests/package_check.py --manifest
-python dist/gullpost-0.4.1/serve.py
+python dist/gullpost-0.5.0/serve.py
 ```
 
-Open [the game](http://127.0.0.1:8765/) and [the board](http://127.0.0.1:8765/board.html). Press Ctrl+C in the server terminal to stop. Open both links in the same browser profile. The offline ZIP goes to `dist/gullpost-0.4.1-offline.zip`. Packaging checks all 24 files and matches the ZIP contents against the served release.
+Open [the game](http://127.0.0.1:8765/) and [the board](http://127.0.0.1:8765/board.html). Press Ctrl+C in the server terminal to stop. Open both links in the same browser profile. The offline ZIP goes to `dist/gullpost-0.5.0-offline.zip`. Packaging checks all 24 files and matches the ZIP contents against the served release.
 
 For browser automation, use Node 24 and the Playwright package declared in [package.json](tests/package.json). The runners launch an isolated, headless Chrome session and own their own loopback server. Stop an existing booth server before running them.
 
@@ -106,7 +106,7 @@ python -B tests/mix_check.py
 $env:GULLPOST_PROBES = $null
 ```
 
-Leave `GULLPOST_TURNS` unset for the standard run. The repeat test advances the browser clock through 100 muted turns. The real-time test extracts the ZIP and compares the sum of each visitor's eight deliveries with the saved score. Its regular feedback figure measures the state event. The separate probe records the first changed countdown pixels, the browser mix and timing evidence under `dist/evidence-0.4.1/output`.
+Leave `GULLPOST_TURNS` unset for the standard run. The repeat test advances the browser clock through 100 muted turns. The real-time test extracts the ZIP and compares the sum of each visitor's eight deliveries with the saved score. Its regular feedback figure measures the state event. The separate probe records the first changed countdown pixels, the browser mix and timing evidence under `dist/evidence-0.5.0/output`.
 
 The optional GL observer adds a registry reference to the Godot script in a disposable browser session. It leaves the package on disk intact. Omit `GULLPOST_MEMORY_GL` and the separate `--memory` check for a memory run with the ordinary script.
 

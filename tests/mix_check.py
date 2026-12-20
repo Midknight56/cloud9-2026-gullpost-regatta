@@ -7,7 +7,7 @@ import json
 import sys
 import wave
 
-folder = Path(__file__).resolve().parents[1] / "dist/evidence-0.4.1/output"
+folder = Path(__file__).resolve().parents[1] / "dist/evidence-0.5.0/output"
 if len(sys.argv) == 2:
     folder = Path(sys.argv[1])
 report = json.loads((folder / "booth.json").read_text())

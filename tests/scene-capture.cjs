@@ -11,7 +11,7 @@ const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
 const repo = path.join(__dirname, "..");
-const release = path.join(repo, "dist", "gullpost-0.4.1");
+const release = path.join(repo, "dist", "gullpost-0.5.0");
 const origin = "http://127.0.0.1:8766";
 const output = path.join(repo, "docs", "evidence", "0.5.0");
 const ferryNames = ["Breakwater", "Old Lantern", "Sunward Shoal", "East Lock", "Salt Wharf", "Tern Channel", "Signal Point", "Outer Light"];
