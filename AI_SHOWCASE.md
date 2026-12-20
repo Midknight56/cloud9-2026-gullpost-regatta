@@ -4,7 +4,6 @@ Every claim here has a row in [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md). Th
 
 ## Tools
 
-
 JetBrains Junie (the Junie Lite plan, run by script with the model fixed) wrote the 0.4.0 changes task by task. For the 0.5.0 look pass it ran ten more tasks (gp-07 to gp-11b) and five reviews, each with its own row in the log. An earlier WebStorm 2026.3.1 command line inspection of the host pages (three promise findings, recorded in [docs/STATUS.md](docs/STATUS.md)) led to tests of blocked storage. JetBrains Rider 2026.3.1 ran its command line inspection on the Godot project with [scripts/inspect.ps1](scripts/inspect.ps1). A lead engineer wrote each task file, read every diff, ran the tests and fixed what Junie got wrong.
 
 ## One real problem
