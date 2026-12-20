@@ -11,9 +11,6 @@ const PICTURE_SIZES := {
 	"res://art/ferry-c.png": Vector2i(1188,509),
 	"res://art/mailbag-c.png": Vector2i(102,160),
 	"res://art/wake-c.png": Vector2i(555,75),
-	"res://art/harbor.png": Vector2i(1920,1080),
-	"res://art/crane-pier.png": Vector2i(789,634),
-	"res://art/ferry.png": Vector2i(1188,509),
 	"res://art/gull-stand.png": Vector2i(662,653)
 }
 
@@ -38,6 +35,10 @@ func _run() -> void:
 		check(texture != null,"%s loads" % path)
 		if texture:
 			check(Vector2i(texture.get_width(),texture.get_height()) == PICTURE_SIZES[path],"%s has its exact source size" % path)
+
+	# The -c pictures replaced these three. Nothing loads them, so they must not ship (1.8 MB).
+	for retired: String in ["res://art/harbor.png","res://art/crane-pier.png","res://art/ferry.png"]:
+		check(not FileAccess.file_exists(retired),"%s is retired and stays out of the export" % retired)
 
 	var script_holder = HarborScript.new()
 	var constants: Dictionary = script_holder.get_script().get_script_constant_map()
@@ -90,9 +91,6 @@ func _run() -> void:
 		{"name":"new crane","path":"res://art/crane-pier-c.png"},
 		{"name":"new ferry","path":"res://art/ferry-c.png"},
 		{"name":"mailbag","path":"res://art/mailbag-c.png"},
-		{"name":"harbour plate","path":"res://art/harbor.png"},
-		{"name":"crane pier","path":"res://art/crane-pier.png"},
-		{"name":"ferry","path":"res://art/ferry.png"},
 		{"name":"standing gull","path":"res://art/gull-stand.png"}
 	]
 	for item: Dictionary in failure_cases:
