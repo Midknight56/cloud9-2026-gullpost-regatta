@@ -1,5 +1,30 @@
 # Gullpost Regatta verification
 
+## 0.5.0 look edition · December 20, 2026
+
+The rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 adds the harbour look (see the [README](../README.md)). The Godot suites and the picture suites ran on the final code, then the package and the end to end run.
+
+| Check | Result |
+| --- | --- |
+| `res://tests/run.gd` | 57,697 checks, 0 failures |
+| `res://tests/controls.gd` | 468 injected control checks, 0 failures |
+| `res://tests/difficulty.gd` | 3,397 checks, 0 failures |
+| `res://tests/booth_godot.gd` | 74 checks, 0 failures |
+| `res://tests/action.gd` | 6,153 checks, 0 failures |
+| `res://tests/look.gd` | 123 checks, 0 failures |
+| `res://tests/scene.gd` | 73 checks, 0 failures |
+| `res://tests/hud.gd` | 352,937 checks, 0 failures |
+| `res://tests/screens.gd` | 323 checks, 0 failures |
+| `tools/test_pixels.ps1` | 18 scene, 70 hud and 25 screen picture checks, 0 failures |
+| `node tests/logic.cjs` | 16 checks, 0 failures (QR matrix decoded by OpenCV) |
+| `node tests/host.cjs`, `look-pages.cjs`, `booth-input.cjs`, `booth-portrait.cjs`, `booth.cjs`, `booth-repeat.cjs` | pass on the 0.5.0 package |
+| `node tests/booth-faults.cjs` | 18 offline cases, 0 errors, 0 outside requests |
+| `node tests/e2e.cjs` | 36 of 36 rows pass, see [E2E.md](E2E.md) |
+
+Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,976,134 bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 1,098 reports, triaged.
+
+Not verified: physical controls, a venue display and human play of the Booth setting.
+
 ## 0.4.0 booth edition · December 18, 2026
 
 Pro difficulty is unchanged: 57,697 model checks pass. A new Booth setting widens ferries 5 to 8. It is the default for now. Precision (the total distance from the hatch over eight drops) breaks ties. Initials, a QR postcard, a staff PIN and a `booth.json` file are new. The bag is drawn 1.6 times larger with a score pop-up, a splash and a short shake.

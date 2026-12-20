@@ -1,5 +1,20 @@
 # Rider inspection record
 
+## 0.5.0 (20 December 2026, 4:47 PM)
+
+[scripts/inspect.ps1](../scripts/inspect.ps1) ran JetBrains Rider 2026.3.1 from the command line with the [Contest profile](../.idea/inspectionProfiles/Contest.xml) on the whole project, on a clean copy that holds only the tracked files. It needs no window and no licence prompt. It finished in 70 seconds with exit code 0 and wrote 27 result files with 1,098 reports. Rider reads GDScript, so the Godot code was inspected too. The project has grown since the 0.4.0 run below (new pages, tests and art scripts), so the count is higher.
+
+| Inspection | Reports | Note |
+| --- | ---: | --- |
+| GDScript: field type can be specified | 72 | Type hints: 55 in `tests/`, 8 in `ui/`, 5 in `sim/` and 4 in `art/`. Style only. |
+| GDScript: string name member usage | 17 | All in `tests/`. Style only. |
+| GDScript reader errors | 156 | 18 lines in 6 files. Nine of them hold a remainder written without spaces, such as `index%3`, which Rider's GDScript reader does not accept. The other nine follow them. Godot runs these files and its test suites pass. |
+| JavaScript unresolved reference | 405 | Node names such as `require` (115), `process` (86), `__dirname` (21) and `module` (12) in the Node test files, and test helper names such as `waitFor` (24) and `setFixedTime` (17). Rider has no Node typings here. |
+| Grammar and style (Grazie) | 224 | Prose in the booth pages (104), the docs (96) and comments. |
+| Other (CSS, HTML links, duplicated code, JS style) | 224 | Includes 62 reports about the design mock page `docs/design/tiny-harbour-mock.html`, 51 loose equality reports in the vendored QR encoder `booth/qrcodegen.js` and 18 unused CSS reports in `booth/site.css`. |
+
+Nothing was changed because of this run. The Node names are real in Node, where those tests run. The GDScript hints are style suggestions and the tests pass as written. A later pass could add types and put spaces round `%`.
+
 ## 0.4.0 booth edition (18 December 2026, 2:46 PM)
 
 [scripts/inspect.ps1](../scripts/inspect.ps1) ran JetBrains Rider 2026.3.1 from the command line with the [Contest profile](../.idea/inspectionProfiles/Contest.xml) on the whole project. It needs no window and no licence prompt. It finished in 49 seconds with exit code 0 and wrote 23 result files with 584 reports. Rider reads GDScript, so the Godot code was inspected too.
