@@ -19,8 +19,9 @@ const DROPS = [2000, 750, 2460, 950, 635, 3100, 2190, 2210]; // ms after each fe
 const NAMES = ['Breakwater', 'Old Lantern', 'Sunward Shoal', 'East Lock', 'Salt Wharf', 'Tern Channel', 'Signal Point', 'Outer Light'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-fs.rmSync(out, { recursive: true, force: true });
+// empty the output folder (not the folder itself: Windows refuses to delete a folder that a shell stands in)
 fs.mkdirSync(out, { recursive: true });
+for (const entry of fs.readdirSync(out)) fs.rmSync(path.join(out, entry), { recursive: true, force: true });
 
 // A tiny viewer for repo files: large plain text that scrolls slowly, so the film shows the real files.
 const viewerServer = http.createServer((req, res) => {
@@ -69,7 +70,7 @@ const AUDIO_HOOK = () => {
   });
 };
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars'] });
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars', '--mute-audio'] });
 const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
 await context.addInitScript(AUDIO_HOOK);
 const outside = [];
@@ -162,12 +163,23 @@ const link = await game.evaluate((id) => {
 const card = await context.newPage();
 await card.goto(link);
 mark['card-open'] = now() - t0;
+// record only once the page shows its text, then force one repaint so the screencast sends the finished card
+await card.waitForFunction(() => document.body.innerText.includes('AB'), null, { timeout: 8000 });
+await sleep(900);
 await recorder('card', card);
+await card.evaluate(() => { document.body.style.opacity = '0.99'; requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.opacity = ''; })); });
 const run2 = await visitor(56.0, 'v2', null);
 await at(mark['v2-results'] + 8.3);           // the score screen resets by itself
 mark['v2-reset'] = now() - t0;
 await game.evaluate(() => { Gullpost.receive('practice-down'); Gullpost.receive('up'); });
 mark['practice'] = now() - t0;
+// two real drops in practice (the same timing as a ranked run), so the film shows the projected path and a landing
+for (const stop of [0, 1]) {
+  await game.waitForFunction((ferry) => Gullpost.state().label.startsWith(ferry), NAMES[stop], { timeout: 9000 });
+  await sleep(Math.max(0, DROPS[stop] - 30));
+  await game.keyboard.press('Space');
+  await game.waitForFunction(() => /sealed|catch|Overboard|Too late/.test(Gullpost.state().label), null, { timeout: 4000 });
+}
 await at(mark['practice'] + 11);
 mark['end-game'] = now() - t0;
 const audio = await game.evaluate(() => window.__stopRec());
