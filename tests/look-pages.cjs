@@ -15,7 +15,7 @@ const stageOrigin = "http://127.0.0.1:8766";
 const pages = ["board.html", "postcard.html", "booth-guide.html", "shell.html"];
 const backdropPages = ["board.html", "postcard.html", "booth-guide.html"];
 const widths = [390, 1280, 1366, 1440, 1920];
-const visualEvidence = path.join(__dirname, "..", "docs", "evidence", "0.5.0");
+const visualEvidence = process.env.GULLPOST_SHOTS || path.join(__dirname, "..", "docs", "evidence", "0.5.0");
 const postcard = GullpostLogic.encodePostcard({ day: "2026-12-19", alias: "Gull 1", points: 380,
 	centered: 2, caught: 5, distance: 321.5, stamps: [100, 100, 60, 60, 60, 0, 0, 0] });
 const report = { cases: [], pageErrors: [], consoleErrors: [], failedRequests: [], externalRequests: [] };
@@ -326,6 +326,7 @@ async function main() {
 				}
 				if (filename === "postcard.html") {
 					assert.equal(checks.postcardStatsColumns, 2, label + " stats are not in two columns");
+					assert.equal(await page.locator(".stamp use").count(), 8, label + " eight route pictures");
 					assert.equal(checks.stamps.length, 8, label + " does not show all eight stamps");
 					assert.ok(checks.stamps.every((stamp) => ["Sealed", "Caught", "Missed"].includes(stamp)), label + " has an unlabeled stamp");
 					if (width === 1920) {
@@ -396,6 +397,11 @@ async function main() {
 		await stagePage.locator("#canvas").waitFor({ state: "visible", timeout: 30000 });
 		await stagePage.waitForFunction(() => document.documentElement.dataset.lease === "active", null, { timeout: 10000 });
 		await stagePage.waitForFunction(() => Gullpost.state().phase === "attract", null, { timeout: 10000 });
+		const layout = await stagePage.locator("#canvas").evaluate(canvas => {
+			const style = getComputedStyle(canvas.parentElement);
+			return [style.borderRadius, style.boxShadow, getComputedStyle(canvas).borderRadius];
+		});
+		assert.deepEqual(layout, ["0px", "none", "0px"], "square full harbour");
 		const titleCanvas = await stagePage.locator("#canvas").screenshot();
 		const fill = await screenshotPixel(stagePage, titleCanvas, 80, 290);
 		const border = await screenshotPixel(stagePage, titleCanvas, 200, 80);

@@ -68,6 +68,19 @@ async function run() {
 				await control.waitFor({ state:"visible" });
 				await wait(page,() => document.documentElement.dataset.lease === "active");
 				if (kind === "mixed") {
+					await page.setViewportSize({width:844,height:390});
+					const dock = await page.locator("#canvas").boundingBox();
+					const tap = await control.boundingBox();
+					assert.ok(dock.x+dock.width <= tap.x && tap.height >= 44 && tap.x+tap.width <= 844-16);
+					const links = await page.locator(".utility a").all();
+					assert.equal(links.length, 2);
+					for (const link of links) {
+						const bounds = await link.boundingBox();
+						assert.ok(bounds && bounds.y >= dock.y+dock.height+12 && bounds.y+bounds.height <= 390-16,
+							"landscape links clear the canvas and bottom edge");
+					}
+					await page.screenshot({path:path.join(evidence,"landscape-title.png")});
+					await page.setViewportSize({width:390,height:844});
 					const actions = page.locator("#mobile-actions");
 					const command = async (name) => actions.getByRole("button",{name,exact:true}).tap();
 					await command("Settings");

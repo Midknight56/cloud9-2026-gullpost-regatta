@@ -30,9 +30,10 @@ async function clickCanvas(page,x,y) {
 // Measure the actual composited HUD. Timestamp receipt before PNG decoding.
 // There is no dependency on the game's phase event to decide when a pixel changed.
 async function countdown(page,session) {
+	const box = await page.locator("#canvas").boundingBox();
 	const requested = performance.now();
 	const shot = await session.send("Page.captureScreenshot",{
-		format:"png", fromSurface:true, clip:{x:56,y:395,width:16,height:12,scale:1}
+		format:"png", fromSurface:true, clip:{x:box.x+960*box.width/1280-4,y:box.y+341*box.height/720-6,width:16,height:12,scale:1}
 	});
 	const received = performance.now();
 	const rgba = await page.evaluate(async data => {
@@ -130,29 +131,29 @@ async function main() {
 		await game.locator("#canvas").waitFor({ state: "visible", timeout: 25000 });
 		await game.waitForFunction(() => document.documentElement.dataset.lease === "active", { timeout: 8000 });
 		await game.screenshot({ path: path.join(evidence, "01-attract.png") });
-		await clickCanvas(game,812,670);
+		await clickCanvas(game,620,666);
 		await game.waitForFunction(() => Gullpost.state().panel === "help");
 		await game.screenshot({ path:path.join(evidence,"01-help.png") });
 		await game.keyboard.press("Escape");
 		await game.waitForFunction(() => Gullpost.state().panel === "");
-		await clickCanvas(game,1153,672);
+		await clickCanvas(game,1075,666);
 		await game.waitForFunction(() => document.activeElement.id === "board-link",null,{timeout:1500});
 		await game.screenshot({ path: path.join(evidence, "10-scoreboard-link.png") });
 		await game.locator("#canvas").focus();
-		await clickCanvas(game,970,669);
+		await clickCanvas(game,832,666);
 		await game.waitForFunction(() => Gullpost.state().panel === "settings", null, { timeout: 3500 });
 		await game.screenshot({ path: path.join(evidence, "02-settings.png") });
-		await clickCanvas(game,910,550);
+		await clickCanvas(game,831,564);
 		await game.waitForFunction(()=>Gullpost.state().panel === "credits");
 		await game.screenshot({ path:path.join(evidence,"02-credits.png") });
 		await game.keyboard.press("Escape");
 		await game.waitForFunction(()=>Gullpost.state().panel === "settings");
 		// The canvas is letterboxed differently at each viewport size; use its 1280x720 coordinates instead of page pixels.
-		for (const [y, option] of [[258,"audio"],[321,"music"],[384,"motion"],[447,"contrast"]]) {
+		for (const [y, option] of [[236,"audio"],[300,"music"],[364,"motion"],[428,"contrast"]]) {
 			const before = await game.evaluate((name) => Gullpost.state()[name],option);
-			await clickCanvas(game,645,y);
+			await clickCanvas(game,1022,y);
 			await game.waitForFunction(({name,value}) => Gullpost.state()[name] !== value,{name:option,value:before},{timeout:1000});
-			await clickCanvas(game,645,y);
+			await clickCanvas(game,1022,y);
 			await game.waitForFunction(({name,value}) => Gullpost.state()[name] === value,{name:option,value:before},{timeout:1000});
 		}
 		await game.keyboard.press("Escape");
@@ -208,12 +209,12 @@ async function main() {
 					do {
 						after = await countdown(game,cdp);
 						captures.push(after);
-					} while (after.rgba[0] > 100 && performance.now()-pressed < 380);
+					} while (after.rgba[1] > 100 && performance.now()-pressed < 380);
 					const elapsed = after.received-pressed;
 					const interval = after.received-(captures.at(-2)?.received || pressed);
 					pixels.push({pressed,elapsed,interval,before,captures});
 					await fs.writeFile(path.join(evidence,"pixels.json"),JSON.stringify(pixels));
-					assert.ok(before.rgba[0]>190 && before.rgba[1]>135 && before.rgba[2]<160,JSON.stringify(before.rgba));
+					assert.ok(before.rgba[0]<130 && before.rgba[1]>190 && before.rgba[2]>140,JSON.stringify(before.rgba));
 					assert.ok(after.rgba[0]>=10 && after.rgba[0]<50 && after.rgba[2]>48,JSON.stringify(after.rgba));
 				}
 				await game.waitForFunction(() => !Gullpost.state().label.endsWith("Tap to drop"), null, { timeout: 1000 });
@@ -228,13 +229,13 @@ async function main() {
 				if (index === 0 && stop === 3) {
 					await game.setViewportSize({ width: 1024, height: 631 });
 					try {
-						// Dock margins keep the links row visible, so assert the responsive canvas layout instead of window-sized backing pixels.
+						// Float links without reserving rows or resizing the play field.
 						await game.waitForFunction(() => {
 							const canvas = document.getElementById("canvas");
 							const rect = canvas.getBoundingClientRect();
 							const aspect = canvas.clientWidth / canvas.clientHeight;
 							return canvas.width === Math.round(canvas.clientWidth * Math.min(2, window.devicePixelRatio)) &&
-								canvas.clientWidth >= 940 && canvas.clientWidth <= 1024 &&
+								canvas.clientWidth === 1024 && canvas.clientHeight === 576 && canvas.height === Math.round(576 * Math.min(2, devicePixelRatio)) &&
 								Math.abs(aspect - 16 / 9) <= (16 / 9) * 0.01 &&
 								rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight;
 						}, null, { timeout:1000 });
@@ -248,6 +249,11 @@ async function main() {
 					}
 					assert.equal(await game.evaluate(() => Gullpost.state().phase),"play");
 					await game.setViewportSize({ width: 1280, height: 775 });
+					await game.waitForFunction(() => {
+						const canvas = document.getElementById("canvas");
+						return canvas.clientWidth === 1280 && canvas.clientHeight === 720 &&
+							canvas.width === Math.round(1280 * Math.min(2, devicePixelRatio));
+					});
 				}
 			}
 			await game.waitForFunction(() => Gullpost.state().phase === "results", null, { timeout: 6500 });

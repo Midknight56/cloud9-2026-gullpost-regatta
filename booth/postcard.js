@@ -43,7 +43,12 @@
 			const ferry = document.createElement("span");
 			ferry.className = "stamp-ferry";
 			ferry.textContent = ferries[index];
-			item.append(mark, status, ferry);
+			const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+			icon.setAttribute("aria-hidden", "true");
+			const use = document.createElementNS(icon.namespaceURI, "use");
+			use.setAttribute("href", "#stop-" + index);
+			icon.append(use);
+			item.append(icon, mark, status, ferry);
 			return item;
 		}));
 		main.hidden = false;

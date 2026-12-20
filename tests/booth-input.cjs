@@ -12,6 +12,7 @@ function fixture() {
 	const button = Object.assign(new EventTarget(), { setPointerCapture() {} });
 	const window = new EventTarget();
 	const document = new EventTarget();
+	document.body = { dataset:{} };
 	const commandsRow = { dataset:{}, replaceChildren(...buttons) { this.buttons = buttons; } };
 	document.getElementById = (id) => {
 		if (id === "mobile-tap") return button;
@@ -32,7 +33,7 @@ function fixture() {
 		return input;
 	}
 	return {
-		commands, window,
+		commands, window, document,
 		action:(label) => commandsRow.buttons.find((item) => item.textContent === label),
 		event,
 		pointer:(type,id) => event(button,type,{ pointerId:id,button:0 }),
@@ -45,6 +46,12 @@ function fixture() {
 }
 
 const tests = [
+	["floating links", ({document, phase}) => {
+		for (const state of ["attract","cue","play","paused","results"]) {
+			phase(state);
+			assert.equal(document.body.dataset.busy, String(!["attract","paused"].includes(state)));
+		}
+	}],
 	["overlapping pointers", ({pointer,commands}) => {
 		pointer("pointerdown",1);
 		pointer("pointerdown",2);

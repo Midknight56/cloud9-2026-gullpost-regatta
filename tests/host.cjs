@@ -150,9 +150,10 @@ async function main() {
 							const box = element.getBoundingClientRect();
 							return box.width > 0 && box.top >= 0 && box.left >= 0 && box.bottom <= innerHeight && box.right <= innerWidth;
 						};
-						return { scrolled: scrollY, initials: inside(document.getElementById("initials")), canvas: inside(document.getElementById("canvas")) };
+						const bounds = document.querySelector("#canvas").getBoundingClientRect();
+						return { fills: Math.abs(bounds.width - Math.min(innerWidth, innerHeight * 16 / 9)) < 1, scrolled: scrollY, initials: inside(document.getElementById("initials")), canvas: inside(document.getElementById("canvas")) };
 					});
-					assert.deepEqual(fit, { scrolled: 0, initials: true, canvas: true }, `initials bar and game fit at ${width}x${height}`);
+					assert.deepEqual(fit, { fills: true, scrolled: 0, initials: true, canvas: true }, `initials bar and game fit at ${width}x${height}`);
 					if (process.env.GULLPOST_SHOTS) await game.screenshot({ path: path.join(process.env.GULLPOST_SHOTS, `fit-${width}x${height}.png`) });
 				}
 				await game.setViewportSize({ width: 1280, height: 775 });

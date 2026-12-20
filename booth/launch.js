@@ -120,6 +120,7 @@
 
 	document.addEventListener("gullpost:board", () => {
 		const link = document.getElementById("board-link");
+		document.body.dataset.busy = "false";
 		link.focus({ preventScroll: true });
 		link.scrollIntoView({ block: "nearest" });
 	});
@@ -143,6 +144,7 @@
 	}
 
 	document.addEventListener("gullpost:state", ({ detail: state }) => {
+		document.body.dataset.busy = String(Boolean(state.panel) || !["attract","paused"].includes(state.phase));
 		const phaseLabels = { attract: "Tap to play", cue: "Ferry approaching", play: "Drop mailbag",
 			results: "Next guest", paused: "Paused" };
 		mobileReadout.textContent = state.label;

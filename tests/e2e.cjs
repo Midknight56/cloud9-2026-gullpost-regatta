@@ -12,8 +12,9 @@ const { inflateSync } = require("node:zlib");
 
 const repo = path.join(__dirname, "..");
 let release = path.join(repo, "dist", "extract-0.5.0");
-const origin = "http://127.0.0.1:8765";
-const resultPath = path.join(repo, "docs", "e2e-results.json");
+const port = Number(process.env.GULLPOST_E2E_PORT || 8765);
+const origin = "http://127.0.0.1:" + port;
+const resultPath = process.env.GULLPOST_REPORT || path.join(repo, "docs", "e2e-results.json");
 const matrixPath = path.join(__dirname, `.e2e-qr-matrix-${process.pid}.txt`);
 const names = ["Breakwater", "Old Lantern", "Sunward Shoal", "East Lock", "Salt Wharf", "Tern Channel", "Signal Point", "Outer Light"];
 const dropTimes = [2000, 750, 2460, 950, 635, 3100, 2190, 2210];
@@ -115,7 +116,7 @@ async function startRankedThroughButton(page, context) {
 	if (!new Set(["attract", "results"]).has(before.phase)) {
 		throw Error(`${context}: cannot start a ranked turn from ${JSON.stringify(before)}`);
 	}
-	await clickCanvas(page, 150, 669);
+	await clickCanvas(page, 195, 666);
 	try {
 		await page.waitForFunction(() => Gullpost.state().phase === "cue", null, { timeout: 3500 });
 	} catch {
@@ -224,27 +225,27 @@ async function insertTieRows(board) {
 }
 
 async function settingsScenario(game, board) {
-	await clickCanvas(game, 970, 669);
+	await clickCanvas(game, 832, 666);
 	await game.waitForFunction(() => Gullpost.state().panel === "settings", null, { timeout: 3000 });
 	const changes = [
-		{ key: "audio", y: 258, expected: false }, { key: "music", y: 321, expected: false },
-		{ key: "motion", y: 384, expected: true }, { key: "contrast", y: 447, expected: true }
+		{ key: "audio", y: 236, expected: false }, { key: "music", y: 300, expected: false },
+		{ key: "motion", y: 364, expected: true }, { key: "contrast", y: 428, expected: true }
 	];
 	for (const item of changes) {
 		const before = await game.evaluate((key) => Gullpost.state()[key], item.key);
-		await clickCanvas(game, 645, item.y);
+		await clickCanvas(game, 1022, item.y);
 		await game.waitForFunction(({ key, value }) => Gullpost.state()[key] !== value, { key: item.key, value: before }, { timeout: 1500 });
 		assert.equal(await game.evaluate((key) => Gullpost.state()[key], item.key), item.expected, `${item.key} did not toggle to its expected value`);
 	}
-	await clickCanvas(game, 690, 510);
+	await clickCanvas(game, 1022, 492);
 	await game.waitForFunction(() => Gullpost.state().difficulty === "pro", null, { timeout: 1500 });
-	await clickCanvas(game, 690, 510);
+	await clickCanvas(game, 1022, 492);
 	await game.waitForFunction(() => Gullpost.state().difficulty === "booth", null, { timeout: 1500 });
-	await clickCanvas(game, 910, 550);
+	await clickCanvas(game, 831, 564);
 	await game.waitForFunction(() => Gullpost.state().panel === "credits", null, { timeout: 1500 });
-	await clickCanvas(game, 1068, 550);
+	await clickCanvas(game, 1030, 564);
 	await game.waitForFunction(() => Gullpost.state().panel === "settings", null, { timeout: 1500 });
-	await clickCanvas(game, 1068, 550);
+	await clickCanvas(game, 1030, 564);
 	await game.waitForFunction(() => Gullpost.state().panel === "", null, { timeout: 1500 });
 	await game.waitForTimeout(1000);
 	await game.reload();
@@ -362,17 +363,22 @@ async function runViewport(browser, width, height, server) {
 			const canvas = await game.locator("#canvas").boundingBox();
 			const scale = canvas.width / 1280;
 			const titleSkill = await game.screenshot({ clip: { x: canvas.x + 56 * scale, y: canvas.y + 296 * scale,
-				width: 352 * scale, height: 68 * scale } });
+				width: 352 * scale, height: 44 * scale } });
 			const image = decodePng(titleSkill);
 			let skillInk = 0;
+			const lines = [0,0];
 			for (let index = 0; index < image.pixels.length; index += image.channels) {
 				const [red, green, blue] = image.pixels.subarray(index, index + 3);
-				if (Math.abs(red - 188) < 30 && Math.abs(green - 230) < 30 && Math.abs(blue - 213) < 30) skillInk += 1;
+				if (Math.abs(red - 27) < 30 && Math.abs(green - 43) < 30 && Math.abs(blue - 90) < 30) {
+					skillInk += 1;
+					lines[Number(index >= image.stride * image.height / 2)]++;
+				}
 			}
 			assert.equal(await game.locator("#canvas").isVisible(), true, "title canvas is not visible");
 			assert.equal(await game.evaluate(() => document.documentElement.dataset.lease), "active", "booth lease is not active");
 			assert.equal(state.phase, "attract", `title state is ${JSON.stringify(state)}`);
-			assert.ok(skillInk > 20, `title skill line has only ${skillInk} teal pixels in its rendered title area`);
+			assert.ok(lines.every(n => n > 20), "navy type on both title lines");
+			assert.ok(skillInk > 20, `title skill line has only ${skillInk} navy pixels in its rendered title area`);
 			assert.deepEqual(localErrors.page, [], "page error occurred before title check");
 			assert.deepEqual(localErrors.console, [], "console error occurred before title check");
 			return `lease=active, phase=${state.phase}, title skill line pixels=${skillInk}, pageErrors=0, consoleErrors=0`;
@@ -417,8 +423,8 @@ async function runViewport(browser, width, height, server) {
 					postcard: inside({ left: canvas.left + 140 * scale, top: canvas.top + 72 * scale,
 						right: canvas.left + (140 + 994) * scale, bottom: canvas.top + (72 + 512) * scale,
 						width: 994 * scale, height: 512 * scale }),
-					nextGuest: inside({ left: canvas.left + 32 * scale, top: canvas.top + 643 * scale,
-						right: canvas.left + 266 * scale, bottom: canvas.top + 696 * scale, width: 234 * scale, height: 53 * scale }),
+					nextGuest: inside({ left: canvas.left + 78 * scale, top: canvas.top + 638 * scale,
+						right: canvas.left + 312 * scale, bottom: canvas.top + 694 * scale, width: 234 * scale, height: 56 * scale }),
 					resetCountdown: inside({ left: canvas.left + 925 * scale, top: canvas.top + 548 * scale,
 						right: canvas.left + 1080 * scale, bottom: canvas.top + 575 * scale, width: 155 * scale, height: 27 * scale }) };
 			}, firstRun);
@@ -526,7 +532,7 @@ async function runViewport(browser, width, height, server) {
 		await check(8, viewport, async () => {
 			const before = { alias: await game.evaluate((id) => Gullpost.alias(id), firstRun) };
 			const nextStart = performance.now();
-			await clickCanvas(game, 150, 669);
+			await clickCanvas(game, 195, 666);
 			await game.waitForFunction(() => Gullpost.state().phase === "cue", null, { timeout: 3500 });
 			const second = await game.evaluate(() => ({ run: Gullpost.state().run, alias: Gullpost.alias(Gullpost.state().run), phase: Gullpost.state().phase }));
 			secondRun = second.run;
@@ -611,7 +617,7 @@ async function runViewport(browser, width, height, server) {
 		await check(10, viewport, async () => {
 			const countBefore = await board.evaluate(() => GullpostBoard.readBoard().then((items) => items.length));
 			await resetPhaseCapture(game);
-			await clickCanvas(game, 354, 669);
+			await clickCanvas(game, 418, 666);
 			await game.waitForFunction(() => Gullpost.state().phase === "cue", null, { timeout: 3500 });
 			await fastForward(game, board, 2200);
 			assert.equal(await phase(game), "play", "practice did not enter play");
@@ -655,9 +661,9 @@ async function runViewport(browser, width, height, server) {
 					outlinePixels += maxOutline;
 				}
 			}
-			// The practice hint moved above the footer so it no longer overlaps Pause.
-			const hint = await game.screenshot({ clip: { x: canvas.x + 846 * canvas.width / 1280,
-				y: canvas.y + 566 * canvas.height / 720, width: 394 * canvas.width / 1280, height: 44 * canvas.height / 720 } });
+			// Read the hint to the right of the moving cabin.
+			const hint = await game.screenshot({ clip: { x: canvas.x + 1034 * canvas.width / 1280,
+				y: canvas.y + 458 * canvas.height / 720, width: 216 * canvas.width / 1280, height: 40 * canvas.height / 720 } });
 			const hintImage = decodePng(hint);
 			let hintPixels = 0;
 			for (let index = 0; index < hintImage.pixels.length; index += hintImage.channels) {
@@ -687,9 +693,9 @@ async function runViewport(browser, width, height, server) {
 			await startRankedThroughButton(game, "Pause/resume scenario");
 			await fastForward(game, board, 2200);
 			const before = await game.evaluate(() => Gullpost.state().run);
-			await clickCanvas(game, 1174, 669);
+			await clickCanvas(game, 1211, 663);
 			await game.waitForFunction(() => Gullpost.state().phase === "paused", null, { timeout: 1500 });
-			await clickCanvas(game, 492, 435);
+			await clickCanvas(game, 477, 423);
 			await game.waitForFunction(() => Gullpost.state().phase === "play", null, { timeout: 2000 });
 			assert.equal(await game.evaluate(() => Gullpost.state().run), before, "resume in practice changed the interrupted run id");
 			const beforeCount = await board.evaluate(() => GullpostBoard.readBoard().then((items) => items.length));
@@ -697,23 +703,23 @@ async function runViewport(browser, width, height, server) {
 			assert.equal(await phase(game), "results", "resumed practice did not finish");
 			assert.match(await game.evaluate(() => Gullpost.state().label), /Practice\s+·\s+no daily ranking/);
 			assert.equal(await board.evaluate(() => GullpostBoard.readBoard().then((items) => items.length)), beforeCount, "resumed practice created a ranked row");
-			await clickCanvas(game, 150, 669);
+			await clickCanvas(game, 195, 666);
 			await game.waitForFunction(() => Gullpost.state().phase === "cue", null, { timeout: 3500 });
 			const nextRun = await game.evaluate(() => Gullpost.state().run);
 			assert.ok(nextRun && nextRun !== before, "Next guest did not start a fresh ranked ticket");
 			await fastForward(game, board, 2200);
-			await clickCanvas(game, 1174, 669);
+			await clickCanvas(game, 1211, 663);
 			await game.waitForFunction(() => Gullpost.state().phase === "paused", null, { timeout: 1500 });
-			await clickCanvas(game, 784, 435);
+			await clickCanvas(game, 803, 423);
 			await game.waitForFunction(() => Gullpost.state().phase === "cue", null, { timeout: 1500 });
 			const freshRun = await game.evaluate(() => Gullpost.state().run);
 			assert.ok(freshRun && freshRun !== nextRun, `Fresh turn reused ${nextRun}: ${freshRun}`);
 			await fastForward(game, board, 2200);
-			await clickCanvas(game, 1174, 669);
+			await clickCanvas(game, 1211, 663);
 			await game.waitForFunction(() => Gullpost.state().phase === "paused", null, { timeout: 1500 });
-			await clickCanvas(game, 640, 508);
+			await clickCanvas(game, 640, 504);
 			await game.waitForFunction(() => Gullpost.state().panel === "confirm", null, { timeout: 1500 });
-			await clickCanvas(game, 640, 480);
+			await clickCanvas(game, 751, 564);
 			await game.waitForFunction(() => Gullpost.state().phase === "attract" && Gullpost.state().panel === "", null, { timeout: 2000 });
 			return `Resume in practice ended unranked; Next guest=${nextRun}; Fresh turn=${freshRun}; End turn confirmation returned to title`;
 		});
@@ -737,14 +743,14 @@ async function runViewport(browser, width, height, server) {
 			});
 			assert.equal(await phase(game), "paused", "returning to the page resumed an interrupted turn automatically");
 			assert.equal(await board.evaluate(() => GullpostBoard.readBoard().then((items) => items.length)), beforeCount, "interrupted run created a board row");
-			await clickCanvas(game, 784, 435);
+			await clickCanvas(game, 803, 423);
 			await game.waitForFunction(() => Gullpost.state().phase === "cue", null, { timeout: 2000 });
 			await fastForward(game, board, 2200);
-			await clickCanvas(game, 1174, 669);
+			await clickCanvas(game, 1211, 663);
 			await game.waitForFunction(() => Gullpost.state().phase === "paused", null, { timeout: 1500 });
-			await clickCanvas(game, 640, 508);
+			await clickCanvas(game, 640, 504);
 			await game.waitForFunction(() => Gullpost.state().panel === "confirm", null, { timeout: 1500 });
-			await clickCanvas(game, 640, 480);
+			await clickCanvas(game, 751, 564);
 			await game.waitForFunction(() => Gullpost.state().phase === "attract", null, { timeout: 2000 });
 			return `blur + hidden visibility paused run; visible return stayed paused; board rows=${beforeCount}; test cleanup returned to title`;
 		});
@@ -898,7 +904,7 @@ async function main() {
 			{ cwd: repo, windowsHide: true, stdio: "inherit" });
 		release = temporaryExtract;
 	}
-	const server = spawn("python", [path.join(release, "serve.py")], { cwd: repo, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+	const server = spawn("python", [path.join(release, "serve.py"), "--port", String(port)], { cwd: repo, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
 	let browser;
 	try {
 		await waitForServer(server);
