@@ -222,6 +222,8 @@ func _run() -> void:
 		check(count_near(image,Palette.SUN,0.12,Rect2i(945,82,163,80)) > 500,state+" earned postage")
 		check(count_near(image,Palette.SUN,0.12,Rect2i(318,639,57,54)) > 200,state+" first sealed")
 		check(count_near(image,Color("#cbe2f9"),0.12,Rect2i(394,639,57,54)) > 200,state+" second caught")
+		# The "Next . stop" label sits on its own white pill, right of the words, so the lighthouse cannot clash with it.
+		check(count_near(image,Palette.WHITE,0.04,Rect2i(1185,311,22,18)) > 330,state+" next stop label sits on a white pill")
 
 	if failures.is_empty():
 		print("%d checks, 0 failures" % checks)

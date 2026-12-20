@@ -967,11 +967,9 @@ func _draw_prompt(index: int, ready: bool) -> void:
 	var tag: String = ("Practice  ·  " if clock.practice else "Next  ·  ")+Course.NAMES[index]
 	if not ready:
 		tag = "Mail in flight"
-	var label_at := Vector2(1079,324)
-	var label_width := heavy.get_string_size(tag,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
-	for offset in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
-		say(tag,label_at.x-label_width/2+offset.x,label_at.y+offset.y,18,Color.WHITE,true)
-	centered(tag,1079,324,18,INK,true)
+	# A white pill like the wind card keeps the words readable over the lighthouse and the jetty.
+	surface(Layout.NEXT,Color.WHITE,3,14,3)
+	centered(tag,Layout.NEXT.get_center().x,Layout.NEXT.position.y+19.5,16,INK,true)
 	surface(Layout.TIMER,INK,0,7,0)
 	if not ready:
 		return

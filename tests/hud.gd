@@ -50,7 +50,8 @@ func check_bubble_clear(game: Node2D, state_name: String) -> void:
 	check_hud_boxes_clear(game,state_name)
 
 func check_hud_boxes_clear(game: Node2D, state_name: String) -> void:
-	var boxes: Array[Rect2] = [Layout.STOP,Layout.SCORE,Layout.WIND,Layout.TIMER,Layout.KEYS]
+	# The next stop pill and the countdown bar under it are one group.
+	var boxes: Array[Rect2] = [Layout.STOP,Layout.SCORE,Layout.WIND,Layout.NEXT.merge(Layout.TIMER),Layout.KEYS]
 	if game._can_prompt():
 		boxes.append(Layout.GUIDE if game.clock.practice else Layout.PROMPT)
 	if game.clock.practice:
@@ -66,6 +67,11 @@ func check_hud_boxes_clear(game: Node2D, state_name: String) -> void:
 			check(not boxes[i].grow(11.99).intersects(boxes[j]),state_name+" cards and controls keep a 12 unit gap")
 
 func check_sweep() -> void:
+	check(Layout.NEXT.position.y-Layout.WIND.end.y >= 11.99,"next stop pill keeps 12 units under the wind card")
+	check(Layout.NEXT.size.x == Layout.TIMER.size.x and Layout.NEXT.position.x == Layout.TIMER.position.x and Layout.NEXT.end.y <= Layout.TIMER.position.y+1.0,
+		"next stop pill sits on the countdown bar")
+	check(Layout.PROMPT.position.y-Layout.TIMER.end.y >= 11.99 and Layout.GUIDE.position.y-Layout.TIMER.end.y >= 11.99,
+		"the tap pills keep 12 units under the countdown bar")
 	# Independent painted limits including rocking, shake and filtering.
 	for half in [105.0,134.7,135.0]:
 		for step in range(3701):
