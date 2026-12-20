@@ -24,8 +24,8 @@ A booth game needs a fair tie-break and a way to make the late ferries winnable.
 
 ## Proof
 
-- `res://tests/run.gd`: 57,697 checks, 0 failures. Plus 451 control checks, 3,397 difficulty checks, 62 booth checks, 6,141 action checks, 123 look checks, 48 scene checks, 1,123 HUD checks and 256 screen checks. The picture checks (18 + 31 + 25) run in a tiny off screen window.
-- `node tests/e2e.cjs`: 36 of 36 rows on the packaged 0.5.0 build at 1280 by 720 and 1920 by 1080, offline, with 100 guests in a row and heap growth of 2.21 percent. No game fault was found. [docs/E2E.md](docs/E2E.md)
+- `res://tests/run.gd`: 57,697 checks, 0 failures. Plus 468 control checks, 3,397 difficulty checks, 74 booth checks, 6,153 action checks, 123 look checks, 73 scene checks, 352,937 HUD checks and 323 screen checks. The picture checks (18 + 70 + 25) run in a tiny off screen window.
+- `node tests/e2e.cjs`: 36 of 36 rows on the packaged 0.5.0 build at 1280 by 720 and 1920 by 1080, offline, with 100 guests in a row and heap growth of 2.3 percent. No game fault was found. [docs/E2E.md](docs/E2E.md)
 - `node tests/host.cjs`: three ranked turns in headless Chrome with every booth feature on. A second program (OpenCV) decodes the game's QR code to the same link as the postcard page.
 - `node tests/booth.cjs` and five more packaged checks pass on the 0.5.0 ZIP.
-- Rider inspection: 584 reports, 59 of them GDScript style hints. [docs/RIDER.md](docs/RIDER.md)
+- Rider inspection: 1,098 reports, 89 of them GDScript style hints. [docs/RIDER.md](docs/RIDER.md)
