@@ -32,3 +32,4 @@
 | 2026-12-19 18:47 | Junie review (Junie Lite) | gp-11-look-screens-review | task/look-screens | finished | 3 |
 | 2026-12-19 19:04 | Junie task (Junie Lite) | gp-11b-last-fixes | task/look-screens | finished | 16.1 |
 | 2026-12-19 20:06 | lane lead, by hand | 0.5.0 text and version pass: credits line and notices say the pictures were made for this project, README art paragraph, version 0.4.1 to 0.5.0 in 24 files, E2E doc renamed to docs/E2E.md and rebuilt from the 0.5.0 run, AI_SHOWCASE lines | task/release-0.5.0 | finished | n/a |
+| 2026-12-19 22:24 | lane lead, by hand | review fixes on the look match build: AI_SHOWCASE.md shortened, 12 unit gap under the countdown bar (with a test for every HUD box), round pause button swallows taps only inside its circle (with a test), three unused pictures removed (1.8 MB), page backdrop made from the new harbour picture | task/match-c-lane | finished | n/a |
