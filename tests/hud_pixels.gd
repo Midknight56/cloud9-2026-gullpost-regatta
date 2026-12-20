@@ -136,7 +136,7 @@ func _run() -> void:
 
 	var capture_states := {"held":true,"flying":true,"sealed":true,"caught":true,"missed":true,"practice":true}
 	var frames: Dictionary = {}
-	var states := ["held","flying","sealed","caught","missed","practice","wind","motion-on","motion-off","ready","crossing","far-left","far-right"]
+	var states := ["held","flying","sealed","caught","missed","practice","wind","motion-on","motion-off","ready","crossing","far-left","far-right","line-60"]
 	var evidence_dir := ProjectSettings.globalize_path("user://evidence")
 	var directory_error := DirAccess.make_dir_recursive_absolute(evidence_dir)
 	check(directory_error == OK,"HUD pixel evidence folder is available")
@@ -159,6 +159,13 @@ func _run() -> void:
 				game.clock.slot_tick = 90
 			"sealed": set_outcome(game,100)
 			"caught": set_outcome(game,60)
+			"line-60":
+				# A deck catch 60 units right of the hatch, long after the contact shake has ended.
+				set_outcome(game,60,0.2)
+				game.clock.outcome["bag"] = 700.0
+				game.clock.outcome["error"] = 60.0
+				# The scene node gets the outcome in _process, which this suite switches off.
+				game.stage.outcome = game.clock.outcome
 			"missed": set_outcome(game,0)
 			"practice":
 				game.clock.practice = true
@@ -224,6 +231,11 @@ func _run() -> void:
 		check(count_near(image,Color("#cbe2f9"),0.12,Rect2i(394,639,57,54)) > 200,state+" second caught")
 		# The "Next . stop" label sits on its own white pill, right of the words, so the lighthouse cannot clash with it.
 		check(count_near(image,Palette.WHITE,0.04,Rect2i(1185,311,22,18)) > 330,state+" next stop label sits on a white pill")
+
+	# The distance line of a 60 is white inside a mint edge, so it does not melt into the mint rail.
+	var line_frame: Image = frames["line-60"]
+	check(count_near(line_frame,Palette.WHITE,0.05,Rect2i(662,548,16,5)) > 28,"a 60 point distance line has a white core on the mint rail")
+	check(count_near(line_frame,Palette.MINT,0.10,Rect2i(662,552,16,1)) > 12,"a 60 point distance line has a mint edge")
 
 	if failures.is_empty():
 		print("%d checks, 0 failures" % checks)

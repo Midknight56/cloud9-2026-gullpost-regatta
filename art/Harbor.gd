@@ -363,8 +363,14 @@ func landing(hit: Dictionary) -> void:
 	var half := Course.deck_half(slot,practice,difficulty)
 	var end := Vector2(rail_endpoint(center.x,at.x,half),center.y+5)
 	center.y += 5
-	for width in [12.0 if contrast else 10.0,5.0]:
-		var tint := NIGHT if width > 5 else color
+	var edge := 12.0 if contrast else 10.0
+	var layers: Array = [[edge,NIGHT],[5.0,color]]
+	if hit["points"] == 60:
+		# A deck catch is mint like the rail under it: a white core inside a mint edge keeps the line readable.
+		layers = [[edge,NIGHT],[7.0,color],[3.0,WHITE]]
+	for layer: Array in layers:
+		var width: float = layer[0]
+		var tint: Color = layer[1]
 		if end != center:
 			line(center,end,tint,width)
 		ink_disc(end,width/2.0,tint)
