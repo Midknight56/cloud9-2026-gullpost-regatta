@@ -62,7 +62,8 @@ func check_hud_boxes_clear(game: Node2D, state_name: String) -> void:
 			boxes.append(button.get_rect())
 	for i in range(boxes.size()):
 		for j in range(i+1,boxes.size()):
-			check(not boxes[i].intersects(boxes[j]),state_name+" cards and controls clear")
+			# The layout rule is 12 units between neighbours; 11.99 absorbs float rounding of the pins.
+			check(not boxes[i].grow(11.99).intersects(boxes[j]),state_name+" cards and controls keep a 12 unit gap")
 
 func check_sweep() -> void:
 	# Independent painted limits including rocking, shake and filtering.

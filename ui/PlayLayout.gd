@@ -3,7 +3,7 @@ extends RefCounted
 const STOP := Rect2(34.67,29.33,373.33,112)
 const SCORE := Rect2(917.33,26.67,328,194.67)
 const WIND := Rect2(917.33,238.67,328,56)
-const PROMPT := Rect2(706.67,357.33,288,69.33)
+const PROMPT := Rect2(706.67,360,288,69.33)
 const GUIDE := Rect2(943,360,288,69.33)
 const TIMER := Rect2(946,334,268,14)
 const HINT := Rect2(1034,458,216,40)
