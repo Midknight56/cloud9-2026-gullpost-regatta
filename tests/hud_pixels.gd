@@ -1,4 +1,6 @@
-extends SceneTree
+extends Node
+
+signal finished(status: int)
 
 const MainScene = preload("res://ui/Main.tscn")
 const Regatta = preload("res://sim/Regatta.gd")
@@ -8,12 +10,11 @@ const Palette = preload("res://art/Palette.gd")
 var checks := 0
 var failures: Array[String] = []
 
-func _initialize() -> void:
+func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
 		printerr("NO RENDERER")
-		quit(2)
+		finished.emit(2)
 		return
-	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS,true)
 	call_deferred("_run")
 
 func check(value: bool, detail: String) -> void:
@@ -37,6 +38,24 @@ func count_confetti_pixels(image: Image, bounds: Rect2i) -> int:
 	for color in [Palette.SUN,Palette.MINT,Palette.TOMATO,Palette.SKY]:
 		count += count_near(image,color,0.05,bounds)
 	return count
+
+func portrait_matches(image: Image, pose: String, width: float) -> bool:
+	# Compare opaque samples to each original picture, including feather shading.
+	var texture := load("res://art/reactions/mascot-"+pose+".png") as Texture2D
+	if not texture:
+		return false
+	var source := texture.get_image()
+	var scale_by := width/source.get_width()
+	var sampled := 0
+	var matched := 0
+	for y in range(450,mini(718,445+int(scale_by*source.get_height())),4):
+		for x in range(20,mini(208,13+int(width)),4):
+			var reference := source.get_pixel(int((x+0.5-13.33)/scale_by),int((y+0.5-445.33)/scale_by))
+			if reference.a > 0.98:
+				sampled += 1
+				if near_color(image.get_pixel(x,y),reference,0.09):
+					matched += 1
+	return sampled > 1200 and matched > sampled*0.92
 
 func pixel(image: Image, point: Vector2, color: Color, detail: String) -> void:
 	check(near_color(image.get_pixel(roundi(point.x),roundi(point.y)),color),detail)
@@ -64,15 +83,15 @@ func wait_for_renderer(previous_frames: int, viewport: SubViewport) -> bool:
 	var deadline := Time.get_ticks_msec()+15000
 	while (Engine.get_frames_drawn() <= previous_frames or not viewport_has_frame(viewport)) and Time.get_ticks_msec() < deadline:
 		RenderingServer.force_draw()
-		await process_frame
+		await get_tree().process_frame
 	return Engine.get_frames_drawn() > previous_frames and viewport_has_frame(viewport)
 
 func render(viewport: SubViewport, game: Node2D) -> Image:
 	game.queue_redraw()
 	game.get_node("Harbor").queue_redraw()
-	await process_frame
+	await get_tree().process_frame
 	RenderingServer.force_draw()
-	await process_frame
+	await get_tree().process_frame
 	RenderingServer.force_draw()
 	return viewport.get_texture().get_image()
 
@@ -81,23 +100,23 @@ func _run() -> void:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(1280,720)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	root.add_child(viewport)
+	add_child(viewport)
 	var display := TextureRect.new()
 	display.texture = viewport.get_texture()
 	display.size = Vector2(64,64)
 	display.stretch_mode = TextureRect.STRETCH_SCALE
 	display.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(display)
+	add_child(display)
 	var game := MainScene.instantiate() as Node2D
 	viewport.add_child(game)
 	game.set_process(false)
 	game.audio.set_enabled(false)
 	game.audio.set_music(false)
-	await process_frame
+	await get_tree().process_frame
 	RenderingServer.force_draw()
 	if not await wait_for_renderer(frames_before,viewport):
 		printerr("NO RENDERER")
-		quit(2)
+		finished.emit(2)
 		return
 
 	game.clock.phase = Regatta.Phase.PLAY
@@ -117,8 +136,8 @@ func _run() -> void:
 
 	var capture_states := {"held":true,"flying":true,"sealed":true,"caught":true,"missed":true,"practice":true}
 	var frames: Dictionary = {}
-	var states := ["held","flying","sealed","caught","missed","practice","wind","motion-on","motion-off"]
-	var evidence_dir := ProjectSettings.globalize_path("res://docs/evidence/0.5.0")
+	var states := ["held","flying","sealed","caught","missed","practice","wind","motion-on","motion-off","ready","crossing","far-left","far-right"]
+	var evidence_dir := ProjectSettings.globalize_path("user://evidence")
 	var directory_error := DirAccess.make_dir_recursive_absolute(evidence_dir)
 	check(directory_error == OK,"HUD pixel evidence folder is available")
 	for state_name: String in states:
@@ -144,6 +163,11 @@ func _run() -> void:
 			"practice":
 				game.clock.practice = true
 				game.clock.slot_tick = 90
+			"ready","crossing","far-left","far-right":
+				game.clock.slot = 2
+				game.clock.slots.append({"slot":0,"points":100,"error":0.0,"at":2.4})
+				game.clock.slots.append({"slot":1,"points":60,"error":58.7,"at":1.2})
+				game.clock.slot_tick = {"ready":300,"crossing":293,"far-left":74,"far-right":402}[state_name]
 			"motion-on":
 				set_outcome(game,100)
 				game.stage.motion = true
@@ -151,6 +175,8 @@ func _run() -> void:
 				set_outcome(game,100)
 				game.reduce_motion = true
 				game.stage.motion = false
+		game.stage.slot = game.clock.slot
+		game.stage.practice = game.clock.practice
 		game.stage.still = not game.clock.outcome.is_empty()
 		game.stage.local_time = game.clock.slot_tick*Course.STEP
 		game._sync_buttons()
@@ -163,39 +189,44 @@ func _run() -> void:
 			check(save_error == OK,"saved hud-" + state_name + ".png")
 
 	var held: Image = frames["held"]
-	if held.get_width() == 1280 and held.get_height() == 720:
-		pixel(held,Vector2(1000,100),Palette.WHITE,"right HUD card is a white sticker")
-		check(count_near(held,Palette.SUN,0.12,Rect2i(52,127,53,53)) > 0,"stop badge has a visible sun fill")
-		pixel(held,Vector2(1200,267),Palette.WHITE,"wind pill is visible on screen")
-		pixel(held,Vector2(60,406),Palette.MINT,"countdown bar has a visible mint fill")
-		pixel(held,Vector2(72,671),Palette.CREAM,"pending stamp has a visible cream fill")
-		# The key prompt now shares the yellow footer pill instead of a separate white card.
-		pixel(held,Vector2(700,685),Palette.SUN,"bottom key pill is visible on screen")
-	var wind: Image = frames["wind"]
-	if wind.get_width() == 1280 and wind.get_height() == 720:
-		check(count_near(wind,Palette.MINT,0.12,Rect2i(1024,260,16,15)) > 0,"with-wind arrow pixels are mint on screen")
+	pixel(held,Vector2(940,110),Palette.WHITE,"right HUD card is a white sticker")
+	check(count_near(held,Palette.TOMATO,0.12,Rect2i(54,48,76,76)) > 800,"red stop number badge")
+	pixel(held,Vector2(1190,253),Palette.WHITE,"wind pill is visible on screen")
+	pixel(held,Vector2(960,341),Palette.MINT,"countdown bar has a visible mint fill")
+	check(count_near(held,Palette.TOMATO,0.12,Rect2i(316,630,61,54)) > 300,"first pending stamp is red")
+	check(count_near(held,Palette.WHITE,0.08,Rect2i(945,654,206,20)) > 100,"key hints on the water")
+	for x in [1200,1216]:
+		check(count_near(held,Palette.NAVY,0.05,Rect2i(x,652,7,22)) > 60,"pause bar %d" % x)
+	pixel(frames["wind"],Vector2(1200,267),Palette.NAVY,"active wind arrow")
+	check(count_near(frames["practice"],Palette.NAVY,0.05,Rect2i(1042,466,200,24)) > 150,"practice hint ink")
 
-	var sealed: Image = frames["sealed"]
-	var caught: Image = frames["caught"]
-	var missed: Image = frames["missed"]
-	if sealed.get_width() == 1280 and sealed.get_height() == 720:
-		pixel(sealed,Vector2(72,671),Palette.MINT,"sealed stamp has a visible mint fill")
-		pixel(sealed,Vector2(170,480),Palette.WHITE,"sealed mascot speech bubble is visible")
-		check(count_confetti_pixels(sealed,Rect2i(620,520,56,60)) > 0,"sealed result confetti colours are visible near the landing point")
-	if caught.get_width() == 1280 and caught.get_height() == 720:
-		pixel(caught,Vector2(72,671),Palette.SUN,"caught stamp has a visible sun fill")
-		check(count_confetti_pixels(caught,Rect2i(620,520,56,60)) == 0,"caught 60 result has no confetti colours near the landing point")
-	if missed.get_width() == 1280 and missed.get_height() == 720:
-		pixel(missed,Vector2(72,671),Palette.TOMATO,"missed stamp has a visible tomato fill")
-		check(count_confetti_pixels(missed,Rect2i(620,520,56,60)) == 0,"missed 0 result has no confetti colours near the landing point")
-	var reduced: Image = frames["motion-off"]
-	if reduced.get_width() == 1280 and reduced.get_height() == 720:
-		check(count_confetti_pixels(reduced,Rect2i(620,520,56,60)) == 0,"reduced motion suppresses all confetti colours")
+	var bounds := Rect2i(612,501,56,36)
+	var quiet := count_confetti_pixels(frames["motion-off"],bounds)
+	for state in ["sealed","caught","missed"]:
+		var color: Color = {"sealed":Palette.SUN,"caught":Color("#cbe2f9"),"missed":Palette.TOMATO}[state]
+		var image: Image = frames[state]
+		check(count_near(image,color,0.12,Rect2i(318,639,57,54)) > 200,state+" completed stamp colour")
+		check(count_near(image,Palette.WHITE,0.04,Rect2i(46,249,202,100)) > 8500,state+" upper speech")
+		var pose: String = {"sealed":"cheer","caught":"wink","missed":"gasp"}[state]
+		check(portrait_matches(image,pose,200 if state == "sealed" else 240),state+" large portrait")
+		var confetti := count_confetti_pixels(image,bounds)
+		check(confetti > quiet+80 if state == "sealed" else confetti == quiet,state+" confetti relative to quiet deck")
+	check(count_confetti_pixels(frames["motion-on"],bounds) > quiet+80,"reduced motion suppresses confetti")
+
+	for state in ["ready","far-right","crossing","far-left"]:
+		var lower: bool = state in ["ready","far-right"]
+		var area := Rect2i(240,462,245,100) if lower else Rect2i(46,249,202,100)
+		var image: Image = frames[state]
+		check(count_near(image,Palette.WHITE,0.04,area) > 8500,state+" correct receipt pocket")
+		check(count_near(image,Palette.WHITE,0.04,Rect2i(740,369,232,43)) > 3000,state+" active prompt")
+		check(count_near(image,Palette.SUN,0.12,Rect2i(945,82,163,80)) > 500,state+" earned postage")
+		check(count_near(image,Palette.SUN,0.12,Rect2i(318,639,57,54)) > 200,state+" first sealed")
+		check(count_near(image,Color("#cbe2f9"),0.12,Rect2i(394,639,57,54)) > 200,state+" second caught")
 
 	if failures.is_empty():
 		print("%d checks, 0 failures" % checks)
 	else:
 		for failure in failures:
-			printerr("FAIL: " + failure)
+			print("FAIL: " + failure)
 		print("%d checks, %d failures" % [checks,failures.size()])
-	quit(0 if failures.is_empty() else 1)
+	finished.emit(0 if failures.is_empty() else 1)
