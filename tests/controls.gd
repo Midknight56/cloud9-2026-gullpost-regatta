@@ -259,6 +259,7 @@ func _run() -> void:
 	check(game.clock.phase == Regatta.Phase.CUE and game.held_sources.has("key-%d" % KEY_ENTER),"next guest starts with a fresh press")
 	check_booth_bridge(game)
 	check_receipt(game)
+	check_pause_corner(game)
 	print("%d injected control checks, %d failures" % [checks,failures.size()])
 	for detail in failures:
 		printerr(detail)
@@ -431,6 +432,22 @@ func check_sound(game) -> void:
 	sound.sound("seal")
 	for voice in sound.get_children():
 		check(not voice.playing,"master mute overrides all voices")
+
+func check_pause_corner(game) -> void:
+	# The pause button is a circle inside a 66 x 66 square. Only the circle may swallow a tap.
+	game.held_sources.clear()
+	game.screen = ""
+	game.foreground = true
+	game.clock.begin(0)
+	for tick in range(1,21):
+		game.clock.frame(tick*100000)
+	var pause: Button = game.buttons.pause
+	game._unhandled_input(start_input("mouse",true,pause.position+Vector2(4,4)))
+	check(game.held_sources.has("mouse"),"a tap in the corner of the pause square, outside the round button, is a play tap")
+	game.held_sources.clear()
+	game._unhandled_input(start_input("mouse",true,pause.position+pause.size/2.0))
+	check(not game.held_sources.has("mouse"),"a tap on the round pause button never counts as a play tap")
+	game.held_sources.clear()
 
 func check_receipt(game) -> void:
 	game.held_sources.clear()

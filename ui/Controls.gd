@@ -508,7 +508,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		var source := _source(event)
 		if source.is_empty():
 			return
-		if clock.phase == Regatta.Phase.PLAY and (Layout.ROUTE.has_point(event.position) or buttons.pause.get_rect().has_point(event.position)):
+		# The pause button is round: only its circle, not the square around it, swallows a tap.
+		var pause_box: Rect2 = buttons.pause.get_rect()
+		var on_pause: bool = event.position.distance_to(pause_box.get_center()) <= pause_box.size.x / 2.0
+		if clock.phase == Regatta.Phase.PLAY and (Layout.ROUTE.has_point(event.position) or on_pause):
 			get_viewport().set_input_as_handled()
 			return
 		if not Rect2(0,0,1280,720).has_point(event.position):
