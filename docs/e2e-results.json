@@ -6,14 +6,14 @@
       "name": "Title and runtime health",
       "viewport": "1280x720",
       "result": "PASS",
-      "measurement": "lease=active, phase=attract, title skill line pixels=390, pageErrors=0, consoleErrors=0"
+      "measurement": "lease=active, phase=attract, title skill line pixels=407, pageErrors=0, consoleErrors=0"
     },
     {
       "row": 2,
       "name": "Ranked run and score",
       "viewport": "1280x720",
       "result": "PASS",
-      "measurement": "run=gullpost-regatta/0.4.1/G01/2026-12-19/924f31be-8d7b-4cd5-986b-2b35ae7d58f7, screen=520, board=520, elapsed=42210ms"
+      "measurement": "run=gullpost-regatta/0.4.1/G01/2026-12-19/b58ebe91-d88c-4375-a29e-618f7ec36747, screen=520, board=520, elapsed=42221ms"
     },
     {
       "row": 3,
@@ -27,49 +27,49 @@
       "name": "Initials and postcard",
       "viewport": "1280x720",
       "result": "PASS",
-      "measurement": "input=a1b -> AB; board=AB; postcard points=520, total miss=591"
+      "measurement": "input=a1b -> AB; board=AB; postcard points=520, total miss=599"
     },
     {
       "row": 5,
       "name": "Initials timeout",
       "viewport": "1280x720",
       "result": "PASS",
-      "measurement": "bar hid in 6250ms; board alias remained Puffin 306"
+      "measurement": "bar hid in 6250ms; board alias remained Gull 734"
     },
     {
       "row": 6,
       "name": "QR destination",
       "viewport": "1280x720",
       "result": "PASS",
-      "measurement": "decoded QR link matches http://127.0.0.1:8765/postcard.html#v=1&d=2026-12-19&a=AB&p=520&c=4&k=6&m=590.639&s=100,60,100,0,0,60,100,100; postcard shows AB, 520 points"
+      "measurement": "decoded QR link matches http://127.0.0.1:8765/postcard.html#v=1&d=2026-12-19&a=AB&p=520&c=4&k=6&m=598.624&s=100,60,100,0,0,60,100,100; postcard shows AB, 520 points"
     },
     {
       "row": 7,
       "name": "Live board order and tie break",
       "viewport": "1280x720",
       "result": "PASS",
-      "measurement": "board rows=2; top visitor order=gullpost-regatta/0.4.1/G01/2026-12-19/924f31be-8d7b-4cd5-986b-2b35ae7d58f7,gullpost-regatta/0.4.1/G01/2026-12-19/a609d4ec-cc28-4878-8072-55f13564f784; ties=Near Tie A:1,Near Tie B:1,Far Tie:3; navigations=1"
+      "measurement": "board rows=2; top visitor order=gullpost-regatta/0.4.1/G01/2026-12-19/b4908911-68ee-408b-8fe8-a190666c542a,gullpost-regatta/0.4.1/G01/2026-12-19/b58ebe91-d88c-4375-a29e-618f7ec36747; ties=Near Tie A:1,Near Tie B:1,Far Tie:3; navigations=1"
     },
     {
       "row": 8,
       "name": "Next guest handoff",
       "viewport": "1280x720",
       "result": "PASS",
-      "measurement": "visitor 2 alias=Puffin 306; run changed; initials/QR clear; cue remained released; start-to-start=43268ms; second score=520, board=520"
+      "measurement": "visitor 2 alias=Gull 734; run changed; initials/QR clear; cue remained released; start-to-start=43346ms; second score=520, board=520"
     },
     {
       "row": 9,
       "name": "Automatic score reset",
       "viewport": "1280x720",
       "result": "PASS",
-      "measurement": "score screen returned to title after 8000ms of virtual game time"
+      "measurement": "score screen returned to title after 7997ms of virtual game time"
     },
     {
       "row": 10,
       "name": "Practice run",
       "viewport": "1280x720",
       "result": "PASS",
-      "measurement": "projected dots=15/15, outline pixels=542, hint pixels=2059; practice unranked; rows stayed 5; initials hidden and QR empty"
+      "measurement": "projected dots=15/15, outline pixels=542, hint pixels=2669; practice unranked; rows stayed 5; initials hidden and QR empty"
     },
     {
       "row": 11,
@@ -83,7 +83,7 @@
       "name": "Pause, resume and end turn",
       "viewport": "1280x720",
       "result": "PASS",
-      "measurement": "Resume in practice ended unranked; Next guest=gullpost-regatta/0.4.1/G01/2026-12-19/2bc8e4e3-283d-40d8-a612-abe725dd8b78; Fresh turn=gullpost-regatta/0.4.1/G01/2026-12-19/198dd131-3e75-4da8-bb1d-b2a94e603c5d; End turn confirmation returned to title"
+      "measurement": "Resume in practice ended unranked; Next guest=gullpost-regatta/0.4.1/G01/2026-12-19/f151be32-ca28-4a11-a03f-12900a5e6d48; Fresh turn=gullpost-regatta/0.4.1/G01/2026-12-19/045f2dad-d029-42fa-81b7-01188661b319; End turn confirmation returned to title"
     },
     {
       "row": 13,
@@ -118,7 +118,7 @@
       "name": "100 accelerated visitors and heap",
       "viewport": "1280x720",
       "result": "PASS",
-      "measurement": "100 distinct new rows; visible rows=10; heap10=10441192, heap100=10671636, drift=2.21%"
+      "measurement": "100 distinct new rows; visible rows=10; heap10=10437572, heap100=10671984, drift=2.25%"
     },
     {
       "row": 18,
@@ -132,14 +132,14 @@
       "name": "Title and runtime health",
       "viewport": "1920x1080",
       "result": "PASS",
-      "measurement": "lease=active, phase=attract, title skill line pixels=573, pageErrors=0, consoleErrors=0"
+      "measurement": "lease=active, phase=attract, title skill line pixels=598, pageErrors=0, consoleErrors=0"
     },
     {
       "row": 2,
       "name": "Ranked run and score",
       "viewport": "1920x1080",
       "result": "PASS",
-      "measurement": "run=gullpost-regatta/0.4.1/G01/2026-12-19/bc56b0c3-d81b-4af5-bead-8a4415e133a1, screen=520, board=520, elapsed=42245ms"
+      "measurement": "run=gullpost-regatta/0.4.1/G01/2026-12-19/aff8eb92-592c-4913-8a39-acbb8259ecf1, screen=520, board=520, elapsed=42297ms"
     },
     {
       "row": 3,
@@ -153,35 +153,35 @@
       "name": "Initials and postcard",
       "viewport": "1920x1080",
       "result": "PASS",
-      "measurement": "input=a1b -> AB; board=AB; postcard points=520, total miss=597"
+      "measurement": "input=a1b -> AB; board=AB; postcard points=520, total miss=596"
     },
     {
       "row": 5,
       "name": "Initials timeout",
       "viewport": "1920x1080",
       "result": "PASS",
-      "measurement": "bar hid in 6250ms; board alias remained Puffin 796"
+      "measurement": "bar hid in 6250ms; board alias remained Tern 039"
     },
     {
       "row": 6,
       "name": "QR destination",
       "viewport": "1920x1080",
       "result": "PASS",
-      "measurement": "decoded QR link matches http://127.0.0.1:8765/postcard.html#v=1&d=2026-12-19&a=AB&p=520&c=4&k=6&m=596.854&s=100,60,100,0,0,60,100,100; postcard shows AB, 520 points"
+      "measurement": "decoded QR link matches http://127.0.0.1:8765/postcard.html#v=1&d=2026-12-19&a=AB&p=520&c=4&k=6&m=595.986&s=100,60,100,0,0,60,100,100; postcard shows AB, 520 points"
     },
     {
       "row": 7,
       "name": "Live board order and tie break",
       "viewport": "1920x1080",
       "result": "PASS",
-      "measurement": "board rows=2; top visitor order=gullpost-regatta/0.4.1/G01/2026-12-19/bc56b0c3-d81b-4af5-bead-8a4415e133a1,gullpost-regatta/0.4.1/G01/2026-12-19/016de69e-21f9-4a49-ac4f-d91cdc068166; ties=Near Tie A:1,Near Tie B:1,Far Tie:3; navigations=1"
+      "measurement": "board rows=2; top visitor order=gullpost-regatta/0.4.1/G01/2026-12-19/be2d5276-e91e-4dc3-a71e-755e4b7f3944,gullpost-regatta/0.4.1/G01/2026-12-19/aff8eb92-592c-4913-8a39-acbb8259ecf1; ties=Near Tie A:1,Near Tie B:1,Far Tie:3; navigations=1"
     },
     {
       "row": 8,
       "name": "Next guest handoff",
       "viewport": "1920x1080",
       "result": "PASS",
-      "measurement": "visitor 2 alias=Puffin 796; run changed; initials/QR clear; cue remained released; start-to-start=43206ms; second score=520, board=520"
+      "measurement": "visitor 2 alias=Tern 039; run changed; initials/QR clear; cue remained released; start-to-start=43463ms; second score=520, board=520"
     },
     {
       "row": 9,
@@ -195,7 +195,7 @@
       "name": "Practice run",
       "viewport": "1920x1080",
       "result": "PASS",
-      "measurement": "projected dots=15/15, outline pixels=486, hint pixels=5851; practice unranked; rows stayed 5; initials hidden and QR empty"
+      "measurement": "projected dots=15/15, outline pixels=486, hint pixels=6959; practice unranked; rows stayed 5; initials hidden and QR empty"
     },
     {
       "row": 11,
@@ -209,7 +209,7 @@
       "name": "Pause, resume and end turn",
       "viewport": "1920x1080",
       "result": "PASS",
-      "measurement": "Resume in practice ended unranked; Next guest=gullpost-regatta/0.4.1/G01/2026-12-19/cf0203be-fe85-41c8-a428-43b415363446; Fresh turn=gullpost-regatta/0.4.1/G01/2026-12-19/d23d2215-3f4c-4651-b95b-2972b8611214; End turn confirmation returned to title"
+      "measurement": "Resume in practice ended unranked; Next guest=gullpost-regatta/0.4.1/G01/2026-12-19/fbd0734e-6c6d-4a4f-baf1-b669219d1ab5; Fresh turn=gullpost-regatta/0.4.1/G01/2026-12-19/6ca21ff1-8fb2-4048-87a4-03029be1af89; End turn confirmation returned to title"
     },
     {
       "row": 13,
@@ -244,7 +244,7 @@
       "name": "100 accelerated visitors and heap",
       "viewport": "1920x1080",
       "result": "PASS",
-      "measurement": "100 distinct new rows; visible rows=10; heap10=10438896, heap100=10670912, drift=2.22%"
+      "measurement": "100 distinct new rows; visible rows=10; heap10=10435556, heap100=10662336, drift=2.17%"
     },
     {
       "row": 18,
@@ -260,8 +260,8 @@
     "external": []
   },
   "browser": "159.0.8154.110",
-  "freeMemoryAtStart": 63527055360,
-  "freeMemoryBefore1280x720": 63526985728,
-  "lastQrImageBytes": 1981,
-  "freeMemoryBefore1920x1080": 63232819200
+  "freeMemoryAtStart": 67921416192,
+  "freeMemoryBefore1280x720": 67921416192,
+  "lastQrImageBytes": 1966,
+  "freeMemoryBefore1920x1080": 65489788928
 }

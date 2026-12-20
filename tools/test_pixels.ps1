@@ -15,7 +15,7 @@ try {
 	$env:LOCALAPPDATA = $appDataRoot
 	$env:XDG_DATA_HOME = $appDataRoot
 	$env:XDG_CONFIG_HOME = $appDataRoot
-	foreach ($suite in @('scene_pixels', 'hud_pixels')) {
+	foreach ($suite in @('scene_pixels', 'hud_pixels', 'screens_pixels')) {
 		Write-Host "Running $suite with a 64x64 off-screen render window and dummy audio."
 		$arguments = @('--path', $projectRoot, '--screen', '1', '--resolution', '64x64', '--position', '-6000,-6000',
 			'--audio-driver', 'Dummy', '--script', "res://tests/$suite.gd")

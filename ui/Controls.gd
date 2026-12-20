@@ -15,6 +15,7 @@ var audio := HarborAudio.new()
 var bridge: Variant
 var web_callback: JavaScriptObject
 var buttons: Dictionary = {}
+var switches: Dictionary = {}
 var prefs := ConfigFile.new()
 var screen := ""
 var animation := 0.0
@@ -101,11 +102,11 @@ func _build_buttons() -> void:
 		["board", "Scoreboard", Rect2(1056,643,192,53)],
 		["pause", "Pause", Rect2(1100,643,148,53)],
 		["back", "Back", Rect2(994,522,150,55)],
-		["sound", "Sound on", Rect2(463,232,370,52)],
-		["music", "Music on", Rect2(463,295,370,52)],
-		["motion", "Motion full", Rect2(463,358,370,52)],
-		["contrast", "Contrast standard", Rect2(463,421,370,52)],
-		["difficulty", "Difficulty  ·  Booth", Rect2(463,484,370,52)],
+		["sound", "All sound", Rect2(463,232,370,52)],
+		["music", "Music", Rect2(463,295,370,52)],
+		["motion", "Motion", Rect2(463,358,370,52)],
+		["contrast", "Contrast", Rect2(463,421,370,52)],
+		["difficulty", "Difficulty", Rect2(463,484,370,52)],
 		["credits", "Credits", Rect2(849,522,129,55)],
 		["resume", "Resume in practice", Rect2(355,407,275,57)],
 		["restart", "Fresh turn", Rect2(647,407,275,57)],
@@ -118,15 +119,110 @@ func _build_buttons() -> void:
 		var bounds: Rect2 = detail[2]
 		button.position = bounds.position
 		button.size = bounds.size
+		button.set_meta("base_position",bounds.position)
+		button.set_meta("hovered",false)
+		button.set_meta("is_pressed",false)
+		button.set_meta("visual_disabled",false)
 		button.z_index = 4
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.add_theme_font_size_override("font_size", 20)
-		button.add_theme_font_override("font", heavy)
+		button.add_theme_font_override("font", StageInk.text_font(700))
+		if detail[0] in ["sound","music","motion","contrast","difficulty"]:
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			_add_switch(button,detail[0])
 		if detail[0] in ["play","practice","restart","resume"]:
 			button.gui_input.connect(_hold_start_input)
 		button.pressed.connect(_action.bind(detail[0]))
+		button.mouse_entered.connect(_button_hover.bind(detail[0]))
+		button.mouse_exited.connect(_button_exit.bind(detail[0]))
+		button.button_down.connect(_button_down.bind(detail[0]))
+		button.button_up.connect(_button_up.bind(detail[0]))
 		add_child(button)
 		buttons[detail[0]] = button
+	_sync_buttons()
+
+func _add_switch(button: Button, key: String) -> void:
+	var pill := Panel.new()
+	pill.name = "SwitchPill"
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill.position = Vector2(150,12)
+	pill.size = Vector2(64,28)
+	var shell := StyleBoxFlat.new()
+	shell.bg_color = Palette.CREAM
+	shell.border_color = Palette.NAVY
+	shell.set_border_width_all(3)
+	shell.set_corner_radius_all(14)
+	pill.add_theme_stylebox_override("panel",shell)
+	var knob := Panel.new()
+	knob.name = "Knob"
+	knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	knob.position = Vector2(5,4)
+	knob.size = Vector2(20,20)
+	var knob_style := StyleBoxFlat.new()
+	knob_style.bg_color = Palette.WHITE
+	knob_style.set_corner_radius_all(10)
+	knob.add_theme_stylebox_override("panel",knob_style)
+	pill.add_child(knob)
+	button.add_child(pill)
+	switches[key] = {"pill":pill,"knob":knob}
+
+func _switch_on(key: String) -> bool:
+	match key:
+		"sound": return sound_enabled
+		"music": return music_enabled
+		"motion": return not reduce_motion
+		"contrast": return contrast
+		"difficulty": return difficulty == "booth"
+	return false
+
+func _sync_switches() -> void:
+	for key: String in switches:
+		var parts: Dictionary = switches[key]
+		var pill: Panel = parts["pill"]
+		var knob: Panel = parts["knob"]
+		var on := _switch_on(key)
+		var style := pill.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		style.bg_color = Palette.MINT if on else Palette.CREAM
+		pill.add_theme_stylebox_override("panel",style)
+		knob.position.x = 39 if on else 5
+
+func _button_hover(key: String) -> void:
+	if buttons.has(key):
+		buttons[key].set_meta("hovered",true)
+		_update_button_position(key)
+
+func _button_exit(key: String) -> void:
+	if buttons.has(key):
+		buttons[key].set_meta("hovered",false)
+		buttons[key].set_meta("is_pressed",false)
+		_update_button_position(key)
+
+func _button_down(key: String) -> void:
+	if buttons.has(key):
+		buttons[key].set_meta("is_pressed",true)
+		_update_button_position(key)
+
+func _button_up(key: String) -> void:
+	if buttons.has(key):
+		buttons[key].set_meta("is_pressed",false)
+		_update_button_position(key)
+
+func _update_button_position(key: String) -> void:
+	var button: Button = buttons[key]
+	var offset := Vector2.ZERO
+	if button.get_meta("is_pressed"):
+		offset.y = 3.0
+	elif button.get_meta("hovered") and not reduce_motion:
+		offset.y = -2.0
+	button.position = button.get_meta("base_position") + offset
+
+func _set_button_disabled(key: String, disabled: bool) -> void:
+	if not buttons.has(key):
+		return
+	var button: Button = buttons[key]
+	button.set_meta("visual_disabled",disabled)
+	button.mouse_filter = Control.MOUSE_FILTER_IGNORE if disabled else Control.MOUSE_FILTER_STOP
+	button.focus_mode = Control.FOCUS_NONE if disabled else Control.FOCUS_ALL
 	_sync_buttons()
 
 func _sync_buttons() -> void:
@@ -134,16 +230,21 @@ func _sync_buttons() -> void:
 		return
 	for key: String in buttons:
 		var button: Button = buttons[key]
+		button.position = button.get_meta("base_position")
+		var visually_disabled: bool = button.disabled or button.get_meta("visual_disabled",false)
 		var primary := key == "play" or key == "restart" or key == "resume"
-		var base := GOLD if primary else (PAPER if contrast else Palette.WHITE)
-		var text_color := INK
+		var danger := key == "quit" or key == "confirm"
+		var disabled_fill := Color(Palette.CREAM,0.6)
+		var base: Color = disabled_fill if visually_disabled else (Palette.TOMATO if danger else (Palette.SUN if primary else Palette.WHITE))
+		var text_color: Color = Palette.STEEL if visually_disabled else (Palette.WHITE if danger else Palette.NAVY)
 		button.add_theme_color_override("font_color",text_color)
 		button.add_theme_color_override("font_hover_color",text_color)
 		button.add_theme_color_override("font_pressed_color",text_color)
 		button.add_theme_color_override("font_focus_color",text_color)
-		for state in ["normal","hover","pressed","focus"]:
+		button.add_theme_color_override("font_disabled_color",Palette.STEEL)
+		for state in ["normal","hover","pressed","focus","disabled"]:
 			var style := StyleBoxFlat.new()
-			style.set_corner_radius_all(18)
+			style.set_corner_radius_all(22)
 			style.bg_color = base
 			style.border_color = Palette.NAVY
 			style.set_border_width_all(4)
@@ -155,24 +256,31 @@ func _sync_buttons() -> void:
 			style.content_margin_top = 8
 			style.content_margin_bottom = 8
 			if state == "hover":
-				style.bg_color = base.lightened(0.08)
+				style.bg_color = base.lightened(0.08) if not visually_disabled else base
 			elif state == "pressed":
-				style.bg_color = base.darkened(0.04)
+				style.bg_color = base.darkened(0.04) if not visually_disabled else base
 			elif state == "focus":
 				style.draw_center = false
-				style.set_border_width_all(4)
+				style.bg_color = Color.TRANSPARENT
+				style.border_color = Palette.SKY
+				style.set_border_width_all(3)
+				style.shadow_size = 0
+				style.shadow_offset = Vector2.ZERO
+				style.set_corner_radius_all(25)
 				style.expand_margin_top = 3
 				style.expand_margin_bottom = 3
 				style.expand_margin_left = 3
 				style.expand_margin_right = 3
+			elif state == "disabled":
+				style.bg_color = disabled_fill
 			button.add_theme_stylebox_override(state,style)
 		button.hide()
 	if screen == "settings":
-		buttons["sound"].text = "Sound  ·  " + ("On" if sound_enabled else "Off")
-		buttons["music"].text = "Music  ·  " + ("On" if music_enabled else "Off") + ("" if sound_enabled else "  (muted)")
-		buttons["motion"].text = "Motion  ·  " + ("Reduced" if reduce_motion else "Full")
-		buttons["contrast"].text = "Contrast  ·  " + ("High" if contrast else "Standard")
-		buttons["difficulty"].text = "Difficulty  ·  " + ("Booth" if difficulty == "booth" else "Pro")
+		buttons["sound"].text = "All sound"
+		buttons["music"].text = "Music"
+		buttons["motion"].text = "Motion"
+		buttons["contrast"].text = "Contrast"
+		buttons["difficulty"].text = "Difficulty"
 		_show(["sound","music","motion","contrast","difficulty","credits","back"])
 	elif screen != "":
 		_show(["back","confirm"] if screen == "confirm" else ["back"])
@@ -186,12 +294,17 @@ func _sync_buttons() -> void:
 		_show(["resume","restart","quit"])
 	else:
 		_show(["pause"])
+	_sync_switches()
+	for key: String in buttons:
+		_update_button_position(key)
 
 func _show(keys: Array) -> void:
 	for key in keys:
 		buttons[key].show()
 
 func _action(action: String) -> void:
+	if buttons.has(action) and buttons[action].get_meta("visual_disabled",false):
+		return
 	match action:
 		"play": _begin(false)
 		"practice": _begin(true)
@@ -520,7 +633,7 @@ func _process(delta: float) -> void:
 		shown_bag = clock.flight.point(time-clock.flight.release_time)
 	if clock.phase == Regatta.Phase.ATTRACT or clock.phase == Regatta.Phase.CUE or clock.phase == Regatta.Phase.RESULTS:
 		slot = 0
-		time = fmod(animation,5.0) if clock.phase == Regatta.Phase.ATTRACT else 0.0
+		time = fmod(animation,5.0) if clock.phase == Regatta.Phase.ATTRACT and not reduce_motion else 0.0
 		outcome = {}
 		is_still = false
 		held_bag = true
@@ -648,32 +761,37 @@ func _delivery_text() -> String:
 func _draw() -> void:
 	if heavy == null:
 		return
-	draw_rect(Rect2(0,623,1280,97),Palette.NAVY)
-	rule(Vector2(0,623),Vector2(1280,623),GOLD,3)
+	surface(Rect2(0,623,1280,97),Palette.CREAM,4,24,4)
+	surface(Rect2(472,644,50,47),Palette.WHITE,3,18,4)
+	centered("0.4.1",497,674,15,INK,true)
+	surface(Rect2(528,644,205,47),Palette.SUN,3,22,4)
+	centered("SPACE / ENTER / TAP / A",630,674,13,INK,true)
 	if clock.phase == Regatta.Phase.ATTRACT:
 		_draw_title()
 	elif clock.phase == Regatta.Phase.CUE:
 		surface(Rect2(420,308,440,153),Palette.WHITE)
-		centered("FIRST FERRY APPROACHING",640,351,21,INK,true)
-		centered("Release the start control",640,393,26,INK,true)
-		centered("Opening in %d" % maxi(1,ceili((Regatta.CUE_TICKS-clock.tick)*Course.STEP)),640,429,18,INK)
+		surface(Rect2(428,316,424,44),Palette.SUN,0,18,0)
+		centered("First ferry approaching",640,347,22,INK,true,true)
+		centered("Release the start control",640,394,23,INK,true)
+		centered("Opening in %d" % maxi(1,ceili((Regatta.CUE_TICKS-clock.tick)*Course.STEP)),640,431,18,INK)
 		label("AMBER HATCH  /  AIM FOR ITS CENTER",36,683)
 	elif clock.phase == Regatta.Phase.PLAY or clock.phase == Regatta.Phase.PAUSED:
 		_draw_run()
 	if screen == "" and board_note != "" and [Regatta.Phase.ATTRACT,Regatta.Phase.RESULTS].has(clock.phase):
-		surface(Rect2(444,645,276,49),Palette.WHITE,4,18,5)
-		centered(board_note,582,675,15,INK,true)
+		surface(Rect2(444,571,392,41),Palette.WHITE,3,18,4)
+		centered(_fit_title_line(board_note,360,15)["text"],640,597,15,INK,true)
 	if screen != "" or clock.phase == Regatta.Phase.PAUSED:
 		_draw_panel()
 
 func _draw_title() -> void:
-	postmark(animation if stage.motion else 0.0,stage.wing_fold,stage.local_time-float(ghost_hit["at"]),stage.motion)
 	surface(Rect2(36,77,388,342),Palette.WHITE)
 	rule(Vector2(59,129),Vector2(399,129),GOLD,3)
 	label("COASTAL MAIL SERVICE",61,114,INK)
-	envelope(Vector2(380,108),26,GOLD)
-	say("Gullpost",56,198,62,INK,true,true)
-	say("Regatta",56,267,62,INK,true,true)
+	var title_font := StageInk.display_font()
+	draw_string(title_font,Vector2(60,204),"Gullpost",HORIZONTAL_ALIGNMENT_LEFT,-1,64,GOLD)
+	draw_string(title_font,Vector2(56,200),"Gullpost",HORIZONTAL_ALIGNMENT_LEFT,-1,64,INK)
+	draw_string(title_font,Vector2(60,275),"Regatta",HORIZONTAL_ALIGNMENT_LEFT,-1,64,GOLD)
+	draw_string(title_font,Vector2(56,271),"Regatta",HORIZONTAL_ALIGNMENT_LEFT,-1,64,INK)
 	var rows := title_baselines(0)
 	rule(Vector2(59,float(rows["rule"])),Vector2(399,float(rows["rule"])),GOLD,3)
 	var copy := title_copy()
@@ -681,11 +799,17 @@ func _draw_title() -> void:
 	rows = title_baselines(skill_lines.size())
 	for index in range(skill_lines.size()):
 		say(skill_lines[index],56,float(rows["skill_first"])+index*24,22,INK,true)
-		say(str(copy["lead"]),56,float(rows["lead"]),20,INK)
+	say(str(copy["lead"]),56,float(rows["lead"]),20,INK)
 	var booth_fit := _fit_title_line(str(copy["booth"]),352,16)
 	say(booth_fit["text"],56,float(rows["booth"]),int(booth_fit["size"]),INK)
 	rule(Vector2(373,float(rows["booth"])+4),Vector2(399,float(rows["booth"])+4),booth_accent,3)
 	label("SPACE / ENTER / TOUCH / A",56,float(rows["keys"]),INK)
+	surface(Rect2(437,174,178,180),Palette.CREAM,4,26,7)
+	var standing_gull := StageInk.harbor_gull()
+	if standing_gull:
+		draw_texture_rect(standing_gull,Rect2(440,177,172,170),false)
+	else:
+		mail_gull(Vector2(526,264),2.6,false,stage.wing_fold,stage.local_time)
 	surface(Rect2(975,75,270,163),Palette.CREAM)
 	label("DEPARTURES  /  " + Course.ID,998,108,INK)
 	say("The mail run",997,152,29,INK,true,true)
@@ -797,11 +921,9 @@ func _draw_run() -> void:
 		var points := int(clock.slots[stamp]["points"]) if scored else -1
 		var tone: Color = Palette.MINT if points == 100 else (Palette.SUN if points == 60 else (Palette.TOMATO if scored else Palette.CREAM))
 		_draw_stamp(Vector2(64+stamp*55,667),tone,points)
-	surface(Rect2(482,643,256,50),Palette.WHITE,4,24,4)
-	centered("SPACE / ENTER / TAP / A",610,675,18,INK,true)
 	if clock.practice:
-		surface(Rect2(759,643,481,50),Palette.CREAM,4,24,4)
-		say("Dots show the predicted flight.",779,675,18,INK,true)
+		surface(Rect2(846,566,394,44),Palette.CREAM,4,22,4)
+		say("Dots show the predicted flight.",862,595,17,INK,true)
 
 func _draw_stamp(center: Vector2, fill: Color, points: int) -> void:
 	var scallop := PackedVector2Array()
@@ -825,7 +947,7 @@ func _draw_stamp(center: Vector2, fill: Color, points: int) -> void:
 			draw_line(center+Vector2(6,-6),center+Vector2(-6,6),Palette.NAVY,3.2,true)
 
 func _draw_confetti(hit: Dictionary, elapsed: float) -> void:
-	if reduce_motion or elapsed < 0.0 or elapsed >= 1.0:
+	if int(hit.get("points",0)) != 100 or reduce_motion or elapsed < 0.0 or elapsed >= 1.0:
 		return
 	var colors: Array[Color] = [Palette.SUN,Palette.MINT,Palette.TOMATO,Palette.SKY]
 	var progress := clampf(elapsed,0.0,1.0)
@@ -862,44 +984,49 @@ func _draw_mascot_bubble(hit: Dictionary, elapsed: float) -> void:
 	centered(message,125,574,18,INK,true)
 
 func _draw_panel() -> void:
-	draw_rect(Rect2(0,0,1280,720),Color(Palette.NAVY,0.75))
+	draw_rect(Rect2(0,0,1280,720),Color(Palette.NAVY,0.38))
 	if screen == "settings":
-		surface(Rect2(115,123,1050,487),Palette.WHITE)
-		label("GULLPOST REGATTA",154,174,INK)
-		say("Settings",151,232,51,INK,true,true)
-		say("These choices stay on this kiosk.",864,222,17,INK)
-		say("All sound",153,265,20,INK)
-		say("Plucked tune and reeds",153,328,20,INK)
-		say("Decorative motion",153,391,20,INK)
-		say("Bright deck markings",153,454,20,INK)
-		say("Difficulty",153,517,20,INK)
-		say("Booth widens the last four ferries.",153,568,18,INK)
+		var panel := Rect2(115,123,1050,487)
+		_panel_surface(panel,"Settings")
+		say("Sound and music",153,270,21,INK,true)
+		say("Use the music switch for the tune only.",153,292,16,Palette.STEEL)
+		say("Motion",153,340,21,INK,true)
+		say("Reduced motion keeps the screen still.",153,362,16,Palette.STEEL)
+		say("Contrast",153,410,21,INK,true)
+		say("Bright markings stay easy to follow.",153,432,16,Palette.STEEL)
+		say("Difficulty",153,480,21,INK,true)
+		say("Booth widens the last four ferries.",153,502,16,Palette.STEEL)
+		say("Touch each pill to change its setting.",153,561,17,INK)
 	elif screen == "help":
-		surface(Rect2(115,123,1050,487),Palette.CREAM)
-		label("THE FIRST CROSSING",156,176,INK)
-		say("Lead the ferry",152,237,51,INK,true,true)
+		var panel := Rect2(115,123,1050,487)
+		_panel_surface(panel,"How to play")
+		say("Lead the ferry",157,248,35,INK,true,true)
 		var skill_help := "Lead the target. The same timing as a skillshot."
 		if StageInk.text_font(600).get_string_size(skill_help,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x <= 1018:
-			say(skill_help,157,273,18,INK)
-		say("1  Release the start key or lift your finger.",157,298,25,INK)
-		say("2  Tap again while the bag swings toward the ferry.",157,349,25,INK)
-		say("3  Where will the hatch be when the bag lands?",157,400,25,INK)
-		say("100  Hatch     60  Deck     0  Water",157,463,21,INK,true)
-		say("Practice shows the path and gives you a wider deck.",157,556,19,INK)
+			say(skill_help,157,278,18,INK)
+		say("1  Release the start key or lift your finger.",157,320,23,INK)
+		say("2  Tap again while the bag swings toward the ferry.",157,370,23,INK)
+		say("3  Aim for where the hatch will be when the bag lands.",157,420,23,INK)
+		say("100  Hatch     60  Deck     0  Water",157,481,21,INK,true)
+		say("Practice shows the path and gives you a wider deck.",157,548,19,INK)
 	elif screen == "credits":
-		surface(Rect2(115,123,1050,487),Palette.WHITE)
-		label("POSTMARKS",156,176,INK)
-		say("Credits",152,237,51,INK,true,true)
-		say("Original course, music and harbor cues. Built in Godot.",157,303,23,INK)
-		say("Four vector illustrations were drawn for this game.",157,347,23,INK)
-		say("See the booth guide for artwork, engine and font notices.",157,391,23,INK)
-		say("Version 0.4.1  /  Course " + Course.ID,157,468,20,INK,true)
+		var panel := Rect2(115,123,1050,487)
+		_panel_surface(panel,"Credits")
+		say("Original course, music and harbor cues. Built in Godot.",157,278,23,INK)
+		say("Four vector illustrations were drawn for this game.",157,328,23,INK)
+		say("See the booth guide for artwork, engine and font notices.",157,378,23,INK)
+		say("Version 0.4.1  /  Course " + Course.ID,157,460,20,INK,true)
 	elif screen == "confirm":
-		surface(Rect2(322,235,636,297),Palette.CREAM)
-		centered("End this crossing?",640,312,35,INK,true,true)
-		centered("The current postcard will be discarded.",640,365,22,INK)
+		var panel := Rect2(322,235,636,297)
+		_panel_surface(panel,"End turn")
+		centered("The current postcard will be discarded.",640,370,22,INK)
 	else:
-		surface(Rect2(313,188,654,366),Palette.WHITE)
-		centered("Run paused",640,268,43,INK,true,true)
-		centered(clock.reason,640,317,21,INK)
-		centered("The route stays open for ten seconds.",640,356,19,INK)
+		var panel := Rect2(313,188,654,366)
+		_panel_surface(panel,"Paused")
+		centered(clock.reason,640,327,21,INK)
+		centered("The route stays open for ten seconds.",640,366,19,INK)
+
+func _panel_surface(rect: Rect2, heading: String) -> void:
+	surface(rect,Palette.WHITE,8,28,10)
+	surface(Rect2(rect.position+Vector2(8,8),Vector2(rect.size.x-16,68)),Palette.SUN,0,20,0)
+	say(heading,rect.position.x+38,rect.position.y+55,34,INK,true,true)

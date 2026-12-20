@@ -10,6 +10,9 @@ const LEFT_CARD := Rect2(36,84,267,143)
 const RIGHT_CARD := Rect2(968,82,277,149)
 const BUBBLE := Rect2(40,470,170,150)
 const FERRY := Rect2(455,420,370,200)
+const VERSION_PILL := Rect2(472,644,50,47)
+const KEY_PILL := Rect2(528,644,205,47)
+const PRACTICE_HINT := Rect2(846,566,394,44)
 
 var checks := 0
 var failures: Array[String] = []
@@ -46,6 +49,33 @@ func check_bubble_clear(game: Node2D, state_name: String) -> void:
 		var point: Vector2 = game.clock.flight.point(maxf(0.0,(game.clock.slot_tick-game.clock.release_tick)*Course.STEP))
 		var bag_bounds := Rect2(point-Vector2(18,18),Vector2(36,36))
 		check(not BUBBLE.intersects(bag_bounds),state_name + " mascot bubble avoids the bag")
+	check_hud_boxes_clear(game,state_name)
+
+func check_hud_boxes_clear(game: Node2D, state_name: String) -> void:
+	var boxes: Array[Dictionary] = [
+		{"name":"left HUD card","bounds":LEFT_CARD},
+		{"name":"right HUD card","bounds":RIGHT_CARD},
+		{"name":"ferry","bounds":FERRY},
+		{"name":"footer version","bounds":VERSION_PILL},
+		{"name":"footer keys","bounds":KEY_PILL}
+	]
+	if not game.clock.outcome.is_empty():
+		boxes.append({"name":"result bubble","bounds":BUBBLE})
+	if game.clock.phase == Regatta.Phase.PLAY:
+		for stamp in range(8):
+			boxes.append({"name":"stamp %d" % (stamp+1),"bounds":Rect2(44+stamp*55,647,40,40)})
+		if game.clock.practice:
+			boxes.append({"name":"practice hint","bounds":PRACTICE_HINT})
+	for key: String in game.buttons:
+		var button: Button = game.buttons[key]
+		if button.visible:
+			boxes.append({"name":"%s button" % key,"bounds":Rect2(button.position,button.size)})
+	for first in range(boxes.size()):
+		for second in range(first+1,boxes.size()):
+			var first_box: Dictionary = boxes[first]
+			var second_box: Dictionary = boxes[second]
+			check(not (first_box["bounds"] as Rect2).intersects(second_box["bounds"] as Rect2),
+				"%s %s avoids %s" % [state_name,first_box["name"],second_box["name"]])
 
 func _run() -> void:
 	if DisplayServer.get_name() == "headless":

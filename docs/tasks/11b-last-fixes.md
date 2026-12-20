@@ -1,0 +1,9 @@
+# Task 11b: two test repairs after the gate on task 11
+
+Repo: Gullpost Regatta, branch `task/look-screens` (task 11 is in the tree, uncommitted: keep it). Everything is green except two things, both in tests that encode the old window layout or a tight timing. Fix only these. Run every test command with a time limit (a command with no output for 3 minutes is a hang; the end to end table is the one exception: 8 minutes).
+
+1. **`tests/booth.cjs` line 231** (window resize check at 1024x631): it expects the canvas to be exactly 1024 px wide (`document.getElementById("canvas").width === 1024`). Since the links row and dock fix (task 10b) the canvas sits inside a dock with margins: at a 1024x631 window it is 994 wide and 559 tall (16:9, fully inside the window, links row visible under it; the evidence picture `docs/evidence/0.5.0/links-*.png` shows the layout). Change the check on purpose to the real contract: after the resize the canvas backing width equals `round(clientWidth * min(2, devicePixelRatio))`, the client width is between 940 and 1024, the aspect is 16:9 within 1 percent, and the canvas lies inside the window. Say why in a comment. Do the same for any other check that hard-codes a canvas size equal to the window.
+2. **`tests/e2e.cjs` row 9 "Automatic score reset"** (line 577): the reset after the score screen measured 7994 ms against a lower limit of 8000 ms (6 ms of jitter from stepping the fake clock under load). The game's rule is "about 8 seconds". Make the lower limit 7900 ms and keep the upper limit 10000 ms; comment why.
+
+## Done when
+`tools/package.ps1` passes, then `node tests/booth.cjs` exits 0, `node tests/e2e.cjs` shows 36 PASS, and `node tests/host.cjs`, `booth-faults.cjs`, `booth-portrait.cjs`, `booth-repeat.cjs`, `look-pages.cjs`, `logic.cjs` exit 0 and `tools/test_pixels.ps1` passes. Do not commit, do not run git.

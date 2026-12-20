@@ -27,11 +27,9 @@ func _draw() -> void:
 		return
 	position.y = 0.0 if reduced else 32.0*pow(clampf((time_left-7.76)/0.24,0,1),2)
 	draw_rect(Rect2(0,0,1280,629),Color(Palette.NAVY,0.36))
-	surface(Rect2(140,72,994,512),PAPER,8,28,10)
-	for i in range(36):
-		var x := 155.0 + float(i) * 27.6
-		rule(Vector2(x,85),Vector2(x+12,85),BLUE if i % 2 else MISSED,3)
-		rule(Vector2(x,571),Vector2(x+12,571),BLUE if i % 2 else MISSED,3)
+	var paper := Rect2(140,72,994,512)
+	surface(paper,Palette.CREAM,8,28,10)
+	_draw_scalloped_border(paper)
 	var divider := 563.0
 	rule(Vector2(divider,112),Vector2(divider,538),LINE,1.0)
 	label("OUTBOUND POST  /  " + Course.ID,177,127,BLUE)
@@ -39,6 +37,7 @@ func _draw() -> void:
 	say(alias_text,177,222,22,BLUE,true)
 	say(day,177,251,17,BLUE)
 	say(str(summary["points"]),170,353,93,INK,true,true)
+	draw_rect(Rect2(170,365,170,6),Palette.SUN)
 	say("/ 800  POINTS",350,347,19,BLUE,true)
 	var nearest := float(summary["nearest"])
 	say("%d centered   ·   %d caught" % [summary["centered"],summary["caught"]],177,391,22,INK)
@@ -48,6 +47,7 @@ func _draw() -> void:
 	say("lower wins a tie",177,463,14,BLUE)
 	var font_size := 19 if heavy.get_string_size(ranking,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x <= 370 else 16
 	say(ranking,177,493,font_size,BLUE,true)
+	_draw_mascot()
 	say("READY FOR THE NEXT GUEST",177,524,16,BLUE,true)
 	var footer := booth_name
 	if score_to_beat >= 0:
@@ -65,6 +65,42 @@ func _draw() -> void:
 	rule(Vector2(598,545),Vector2(1079,545),LINE,1)
 	say("Tap to sail again",599,565,18,INK,true)
 	say("Resets in %ds" % maxi(1,ceili(time_left)),925,565,16,BLUE)
+
+func _draw_scalloped_border(paper: Rect2) -> void:
+	var top := paper.position.y+13.0
+	var bottom := paper.end.y-13.0
+	var left := paper.position.x+13.0
+	var right := paper.end.x-13.0
+	var index := 0
+	for x in range(int(left),int(right),16):
+		var color: Color = MISSED if index % 2 == 0 else BLUE
+		ink_disc(Vector2(x,top),3.1,color,true,-1,true)
+		ink_disc(Vector2(x,bottom),3.1,color,true,-1,true)
+		index += 1
+	index = 0
+	for y in range(int(top+8),int(bottom),16):
+		var color: Color = MISSED if index % 2 == 0 else BLUE
+		ink_disc(Vector2(left,y),3.1,color,true,-1,true)
+		ink_disc(Vector2(right,y),3.1,color,true,-1,true)
+		index += 1
+
+func mascot_rect() -> Rect2:
+	return Rect2(426,480,64,64)
+
+func mascot_for_points(points: int) -> String:
+	if points >= 700:
+		return "mascot-cheer.png"
+	if points >= 400:
+		return "mascot-wink.png"
+	return "mascot-gasp.png"
+
+func _draw_mascot() -> void:
+	var bounds := mascot_rect()
+	var picture := StageInk.plate("res://art/"+mascot_for_points(int(summary.get("points",0))),Vector2(300,300))
+	if picture:
+		draw_texture_rect(picture,bounds,false)
+	else:
+		mail_gull(bounds.get_center(),0.72,false,0.0,0.0)
 
 # Whole units with a thousands comma, for example 1,099.
 static func format_total_miss(value: float) -> String:

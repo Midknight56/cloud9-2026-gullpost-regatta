@@ -32,6 +32,12 @@ func count_near(image: Image, target: Color, tolerance: float, bounds: Rect2i) -
 				found += 1
 	return found
 
+func count_confetti_pixels(image: Image, bounds: Rect2i) -> int:
+	var count := 0
+	for color in [Palette.SUN,Palette.MINT,Palette.TOMATO,Palette.SKY]:
+		count += count_near(image,color,0.05,bounds)
+	return count
+
 func pixel(image: Image, point: Vector2, color: Color, detail: String) -> void:
 	check(near_color(image.get_pixel(roundi(point.x),roundi(point.y)),color),detail)
 
@@ -163,7 +169,8 @@ func _run() -> void:
 		pixel(held,Vector2(1200,267),Palette.WHITE,"wind pill is visible on screen")
 		pixel(held,Vector2(60,406),Palette.MINT,"countdown bar has a visible mint fill")
 		pixel(held,Vector2(72,671),Palette.CREAM,"pending stamp has a visible cream fill")
-		pixel(held,Vector2(700,685),Palette.WHITE,"tap prompt pill is visible on screen")
+		# The key prompt now shares the yellow footer pill instead of a separate white card.
+		pixel(held,Vector2(700,685),Palette.SUN,"bottom key pill is visible on screen")
 	var wind: Image = frames["wind"]
 	if wind.get_width() == 1280 and wind.get_height() == 720:
 		check(count_near(wind,Palette.MINT,0.12,Rect2i(1024,260,16,15)) > 0,"with-wind arrow pixels are mint on screen")
@@ -174,14 +181,16 @@ func _run() -> void:
 	if sealed.get_width() == 1280 and sealed.get_height() == 720:
 		pixel(sealed,Vector2(72,671),Palette.MINT,"sealed stamp has a visible mint fill")
 		pixel(sealed,Vector2(170,480),Palette.WHITE,"sealed mascot speech bubble is visible")
-		pixel(sealed,Vector2(648,531),Palette.SUN,"sealed result confetti squares are visible on screen")
+		check(count_confetti_pixels(sealed,Rect2i(620,520,56,60)) > 0,"sealed result confetti colours are visible near the landing point")
 	if caught.get_width() == 1280 and caught.get_height() == 720:
 		pixel(caught,Vector2(72,671),Palette.SUN,"caught stamp has a visible sun fill")
+		check(count_confetti_pixels(caught,Rect2i(620,520,56,60)) == 0,"caught 60 result has no confetti colours near the landing point")
 	if missed.get_width() == 1280 and missed.get_height() == 720:
 		pixel(missed,Vector2(72,671),Palette.TOMATO,"missed stamp has a visible tomato fill")
+		check(count_confetti_pixels(missed,Rect2i(620,520,56,60)) == 0,"missed 0 result has no confetti colours near the landing point")
 	var reduced: Image = frames["motion-off"]
 	if reduced.get_width() == 1280 and reduced.get_height() == 720:
-		check(not near_color(reduced.get_pixel(648,531),Palette.SUN),"reduced motion suppresses the confetti squares")
+		check(count_confetti_pixels(reduced,Rect2i(620,520,56,60)) == 0,"reduced motion suppresses all confetti colours")
 
 	if failures.is_empty():
 		print("%d checks, 0 failures" % checks)

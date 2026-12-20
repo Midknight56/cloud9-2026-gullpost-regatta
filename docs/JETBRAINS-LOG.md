@@ -28,3 +28,6 @@
 | 2026-12-19 16:20 | Junie task (Junie Lite) | gp-10-look-hud | task/look-hud | finished | 18.2 |
 | 2026-12-19 17:16 | Junie task (Junie Lite) | gp-10b-headless-links | task/look-hud | finished | 25.7 |
 | 2026-12-19 17:36 | Junie review (Junie Lite) | gp-10-look-hud-review | task/look-hud | finished | 3.3 |
+| 2026-12-19 18:22 | Junie task (Junie Lite) | gp-11-look-screens | task/look-screens | finished | 43.9 |
+| 2026-12-19 18:47 | Junie review (Junie Lite) | gp-11-look-screens-review | task/look-screens | finished | 3 |
+| 2026-12-19 19:04 | Junie task (Junie Lite) | gp-11b-last-fixes | task/look-screens | finished | 16.1 |
