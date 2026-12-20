@@ -13,7 +13,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 const repo = path.join(__dirname, "..");
 const release = path.join(repo, "dist", "gullpost-0.5.0");
 const origin = "http://127.0.0.1:8766";
-const output = path.join(repo, "docs", "evidence", "0.5.0");
+const output = process.env.GULLPOST_SHOTS || path.join(repo, "docs", "evidence", "0.5.0");
 const ferryNames = ["Breakwater", "Old Lantern", "Sunward Shoal", "East Lock", "Salt Wharf", "Tern Channel", "Signal Point", "Outer Light"];
 const dropTimes = [2000, 750, 2460, 950, 635, 3100, 2190, 2210];
 
@@ -112,8 +112,8 @@ async function main() {
 
 		const capture = async (name) => page.locator("#canvas").screenshot({ path: path.join(output, `scene-${name}.png`) });
 		const titlePng = decodePng(await capture("title"));
-		const harbor = decodePng(await fs.readFile(path.join(repo, "art", "harbor.png")));
-		const crane = decodePng(await fs.readFile(path.join(repo, "art", "crane-pier.png")));
+		const harbor = decodePng(await fs.readFile(path.join(repo, "art", "harbor-c.png")));
+		const crane = decodePng(await fs.readFile(path.join(repo, "art", "crane-pier-c.png")));
 		assert.ok(Math.abs(titlePng.width / titlePng.height - 1280 / 720) < 0.01,
 			`title canvas aspect=${titlePng.width}x${titlePng.height}`);
 		const scenePixel = (x, y) => pixel(titlePng, Math.round(x * titlePng.width / 1280), Math.round(y * titlePng.height / 720));
@@ -124,39 +124,39 @@ async function main() {
 		const seaSource = platePixel(1200, 600);
 		assert.ok(colorDistance(sky, skySource) <= 35, `title sky pixel ${sky} differs from harbor plate ${skySource}`);
 		assert.ok(colorDistance(sea, seaSource) <= 35, `title sea pixel ${sea} differs from harbor plate ${seaSource}`);
-		const jib = scenePixel(520, 68);
-		const jibSource = pixel(crane, Math.round((520 + 227) / 1.117), Math.round((68 + 46) / 1.117));
-		const jibAlpha = jibSource[3] / 255;
-		const harborUnderJib = platePixel(520, 68);
-		const expectedJib = jibSource.slice(0, 3).map((channel, index) => Math.round(channel * jibAlpha + harborUnderJib[index] * (1 - jibAlpha)));
-		assert.ok(jibAlpha > 0.8, `crane test pixel is not opaque enough: ${jibSource}`);
-		assert.ok(colorDistance(jib, expectedJib) <= 45, `rendered jib pixel ${jib} differs from picture ${expectedJib}`);
-		assert.ok(colorDistance(jib, [219, 148, 76]) > 25, `jib still has the old vector polygon colour: ${jib}`);
-		console.log(`title canvas pixels: sky=${sky}, sea=${sea}, jib=${jib}`);
+		const tower = scenePixel(341, 453);
+		const towerSource = pixel(crane, Math.round((341 + 228) / 1.117), Math.round((453 + 47) / 1.117));
+		const towerAlpha = towerSource[3] / 255;
+		const harborUnderTower = platePixel(341, 453);
+		const expectedTower = towerSource.slice(0, 3).map((channel, index) => Math.round(channel * towerAlpha + harborUnderTower[index] * (1 - towerAlpha)));
+		assert.ok(towerAlpha > 0.8, `crane test pixel is not opaque enough: ${towerSource}`);
+		assert.ok(colorDistance(tower, expectedTower) <= 45, `rendered tower pixel ${tower} differs from picture ${expectedTower}`);
+		assert.ok(colorDistance(tower, [219, 148, 76]) > 25, `tower still has the old vector polygon colour: ${tower}`);
+		console.log(`title canvas pixels: sky=${sky}, sea=${sea}, tower=${tower}`);
 
 		const setMotion = async (reduced) => {
 			const before = await page.evaluate(() => Gullpost.state().motion);
 			if (before !== reduced) {
-				await clickCanvas(page, 645, 384);
+				await clickCanvas(page, 1022, 364);
 				await page.waitForFunction((value) => Gullpost.state().motion === value, reduced, { timeout: 2000 });
 			}
 		};
-		await clickCanvas(page, 970, 669);
+		await clickCanvas(page, 832, 666);
 		await page.waitForFunction(() => Gullpost.state().panel === "settings", null, { timeout: 3000 });
 		await setMotion(false);
-		await clickCanvas(page, 1068, 550);
+		await clickCanvas(page, 1030, 564);
 		await page.waitForFunction(() => Gullpost.state().panel === "", null, { timeout: 1500 });
 		await capture("motion-on");
-		await clickCanvas(page, 970, 669);
+		await clickCanvas(page, 832, 666);
 		await page.waitForFunction(() => Gullpost.state().panel === "settings", null, { timeout: 3000 });
 		await setMotion(true);
-		await clickCanvas(page, 1068, 550);
+		await clickCanvas(page, 1030, 564);
 		await page.waitForFunction(() => Gullpost.state().panel === "", null, { timeout: 1500 });
 		await capture("motion-off");
-		await clickCanvas(page, 970, 669);
+		await clickCanvas(page, 832, 666);
 		await page.waitForFunction(() => Gullpost.state().panel === "settings", null, { timeout: 3000 });
 		await setMotion(false);
-		await clickCanvas(page, 1068, 550);
+		await clickCanvas(page, 1030, 564);
 		await page.waitForFunction(() => Gullpost.state().panel === "", null, { timeout: 1500 });
 
 		await page.locator("#canvas").focus();
@@ -183,7 +183,7 @@ async function main() {
 		}
 		await page.waitForFunction(() => Gullpost.state().phase === "results", null, { timeout: 6500 });
 		await page.waitForFunction(() => Gullpost.state().phase === "attract", null, { timeout: 15000 });
-		await clickCanvas(page, 354, 669);
+		await clickCanvas(page, 418, 666);
 		await page.waitForFunction(() => Gullpost.state().phase === "cue", null, { timeout: 3500 });
 		await page.waitForFunction(() => Gullpost.state().phase === "play", null, { timeout: 4000 });
 		await capture("practice");

@@ -6,6 +6,11 @@ const Swing = preload("res://sim/Swing.gd")
 const Flight = preload("res://sim/Flight.gd")
 
 const PICTURE_SIZES := {
+	"res://art/harbor-c.png": Vector2i(1920,1080),
+	"res://art/crane-pier-c.png": Vector2i(789,634),
+	"res://art/ferry-c.png": Vector2i(1188,509),
+	"res://art/mailbag-c.png": Vector2i(102,160),
+	"res://art/wake-c.png": Vector2i(555,75),
 	"res://art/harbor.png": Vector2i(1920,1080),
 	"res://art/crane-pier.png": Vector2i(789,634),
 	"res://art/ferry.png": Vector2i(1188,509),
@@ -47,7 +52,7 @@ func _run() -> void:
 		"registered picture pier top lands at y=496 within 1 px")
 
 	for ferry_x in [455.0,640.0,825.0]:
-		for rail_width in [210.0,270.0]:
+		for rail_width in [210.0,269.4,270.0]:
 			var slices := HarborScript.ferry_slice_rects(ferry_x,rail_width/2.0)
 			check(slices.size() == 3,"ferry at %.0f has three slices for %.0f px rail" % [ferry_x,rail_width])
 			if slices.size() == 3:
@@ -72,10 +77,19 @@ func _run() -> void:
 	check(is_equal_approx(gull_scale,0.12),"standing gull uses the reduced scale")
 	check(gull_bounds.position.x >= 0.0 and gull_bounds.position.y >= 0.0 and gull_bounds.end.x <= 1280.0 and gull_bounds.end.y <= 720.0,
 		"standing gull draw rectangle stays inside the canvas: %s" % gull_bounds)
-	check(not gull_bounds.intersects(Rect2(36,84,267,143)) and not gull_bounds.intersects(Rect2(968,82,277,149)),
+	check(not gull_bounds.intersects(Rect2(34,29,374,121)) and not gull_bounds.intersects(Rect2(917,26,329,204)),
 		"standing gull draw rectangle avoids both HUD cards: %s" % gull_bounds)
 
+	var boom := Ink.crane_plate().get_image()
+	var tip := Vector2i(crane_tip)
+	check(boom.get_pixelv(tip).a > 0.8,"jib is painted at the real pivot")
+	var foot := Vector2i((gull_center-crane_pos)/crane_scale)
+	check(boom.get_pixelv(foot).a > 0.5,"gull feet meet the beam")
 	var failure_cases := [
+		{"name":"new harbour","path":"res://art/harbor-c.png"},
+		{"name":"new crane","path":"res://art/crane-pier-c.png"},
+		{"name":"new ferry","path":"res://art/ferry-c.png"},
+		{"name":"mailbag","path":"res://art/mailbag-c.png"},
 		{"name":"harbour plate","path":"res://art/harbor.png"},
 		{"name":"crane pier","path":"res://art/crane-pier.png"},
 		{"name":"ferry","path":"res://art/ferry.png"},

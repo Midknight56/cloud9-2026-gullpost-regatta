@@ -173,3 +173,15 @@ static func _build_disc() -> ImageTexture:
 			var radius := Vector2(x+0.5,y+0.5).distance_to(Vector2(32,32))
 			image.set_pixel(x,y,Color(1,1,1,clampf(30.5-radius,0,1)))
 	return ImageTexture.create_from_image(image)
+
+static func harbor_plate() -> Texture2D:
+	return plate("res://art/harbor-c.png",Vector2(1920,1080))
+
+static func crane_plate() -> Texture2D:
+	return plate("res://art/crane-pier-c.png",Vector2(789,634))
+
+static func ferry_plate() -> Texture2D:
+	return plate("res://art/ferry-c.png",Vector2(1188,509))
+
+static func postal_marks() -> Texture2D:
+	return plate("res://art/postal-marks.png",Vector2(1600,600))

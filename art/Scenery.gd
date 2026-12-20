@@ -10,7 +10,7 @@ func poly(coords: Array, color: Color) -> void:
 	draw_colored_polygon(pixels, color)
 
 func _draw() -> void:
-	var harbor := plate("res://art/harbor.png",Vector2(1920,1080))
+	var harbor := harbor_plate()
 	if harbor:
 		_draw_harbor_plate(harbor)
 		water_glints()
@@ -64,7 +64,7 @@ func _draw() -> void:
 	for x in range(961, 1270, 29):
 		draw_line(Vector2(x, 451), Vector2(x - 1, 461), Color("#4b6d6b"), 4, true)
 	lighthouse(1150, 354)
-	var crane_picture := plate("res://art/crane-pier.png",Vector2(789,634))
+	var crane_picture := crane_plate()
 	if not crane_picture and not printed_quay():
 		wharf()
 

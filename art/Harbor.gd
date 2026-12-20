@@ -11,11 +11,8 @@ const ORANGE: Color = Palette.TOMATO
 const SEA_GLASS: Color = Palette.MINT
 const WHITE: Color = Palette.WHITE
 const BAG_DRAW_SCALE := 1.6
-const SCORE_POPUP_BASELINE := 440.0
-const SCORE_POPUP_WIDTH := 160.0
-const SCORE_POPUP_HEIGHT := 52.0
 const CRANE_SCALE := 1.117
-const CRANE_POS := Vector2(-227,-46)
+const CRANE_POS := Vector2(-228,-47)
 const CRANE_TIP := Vector2(777,101)
 const FERRY_CAP_SCALE := 0.38
 const FERRY_LEFT_CAP_WIDTH := 236.0
@@ -24,7 +21,7 @@ const FERRY_SOURCE_WIDTH := 1188.0
 const FERRY_SOURCE_HEIGHT := 509.0
 const FERRY_DECK_MID_Y := 306.0
 const GULL_SCALE := 0.12
-const GULL_FEET := Vector2(450,99)
+const GULL_FEET := Vector2(525,114)
 
 var animation := 0.0
 var motion := true
@@ -44,24 +41,19 @@ var heavy: Font
 static func bag_anchor_offset() -> Vector2:
 	return Vector2(0,Flight.BAG_RADIUS*(1.0-BAG_DRAW_SCALE))
 
-static func popup_offset(progress: float, motion: bool) -> float:
-	return -36.0*clampf(progress,0,1) if motion else 0.0
-
-static func popup_alpha(progress: float, motion: bool) -> float:
-	return 1.0-clampf((progress-0.8)/0.2,0,1) if motion else 1.0
-
 static func shake_offset(since_contact: float, hit: bool, motion: bool) -> Vector2:
 	if not hit or not motion or since_contact < 0.0 or since_contact >= 0.18:
 		return Vector2.ZERO
 	var decay := 5.0*(1.0-since_contact/0.18)/sqrt(2.0)
 	return Vector2(sin(since_contact*83.0),sin(since_contact*109.0+0.7))*decay
 
-static func popup_bounds(center_x: float) -> Rect2:
-	return Rect2(center_x-SCORE_POPUP_WIDTH/2.0,SCORE_POPUP_BASELINE-36.0-42.0,SCORE_POPUP_WIDTH,SCORE_POPUP_HEIGHT)
+func ferry_center() -> float:
+	if still and outcome.has("ferry"):
+		return outcome["ferry"]
+	return Course.ferry(local_time,Course.STOPS[slot].y)
 
-static func score_popup_left(center_x: float, value: String, size: int) -> float:
-	var extent := StageInk.display_font().get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
-	return center_x-extent/2.0
+static func rail_endpoint(ferry_x: float, bag_x: float, half: float) -> float:
+	return clampf(bag_x,ferry_x-half,ferry_x+half)
 
 static func ferry_slice_rects(ferry_x: float, deck_half: float) -> Array[Rect2]:
 	var top := Flight.DECK_Y-FERRY_DECK_MID_Y*FERRY_CAP_SCALE
@@ -96,11 +88,9 @@ func _draw() -> void:
 	if scenery:
 		scenery.position = draw_offset
 	var stop: Vector3 = Course.STOPS[slot]
-	var ferry_x := Course.ferry(local_time, stop.y)
-	if still and outcome.has("ferry"):
-		ferry_x = outcome["ferry"]
-	var harbor_picture := StageInk.plate("res://art/harbor.png",Vector2(1920,1080))
-	var crane_picture := StageInk.plate("res://art/crane-pier.png",Vector2(789,634))
+	var ferry_x := ferry_center()
+	var harbor_picture := StageInk.harbor_plate()
+	var crane_picture := StageInk.crane_plate()
 	if not harbor_picture:
 		water()
 	ferry_wake(ferry_x)
@@ -125,11 +115,10 @@ func _draw() -> void:
 	ferry(ferry_x)
 	var pendulum := Swing.position(local_time, stop.x)
 	if has_bag:
-		line(Swing.PIVOT, pendulum, Color("#33474e"), 4)
-		line(Swing.PIVOT + Vector2(1,0), pendulum + Vector2(1,0), Color("#f2cb79"), 1)
-		ink_disc(Swing.PIVOT, 8, DEEP, true, -1.0, true)
-		ink_arc(Swing.PIVOT, 5, 0, TAU, 13, GOLD, 1.8, true)
-		ink_arc(pendulum, 6.0*BAG_DRAW_SCALE, -PI, PI, 16, GOLD, 2, true)
+		var knot := pendulum-Vector2(0,45) if sack() else pendulum
+		line(Swing.PIVOT,knot,Color("#785846"),5)
+		line(Swing.PIVOT+Vector2(1,0),knot+Vector2(1,0),Color("#e9cd98"),2)
+		ink_disc(Swing.PIVOT,7,Color("#887967"))
 		if practice and not ghost:
 			projected()
 	if has_bag or bag_position != Vector2.ZERO:
@@ -197,6 +186,8 @@ func crane() -> void:
 		mail_gull(Vector2(616,37),1.63,false,wing_fold,animation if motion else 0.0)
 
 func draw_crane_picture(picture: Texture2D) -> void:
+	line(Vector2(366,97),Vector2(633,65),Color("#91704e"),3)
+	line(Vector2(366,96),Vector2(633,64),Color("#ffe7b9"),1.5)
 	draw_texture_rect(picture,Rect2(CRANE_POS,Vector2(789,634)*CRANE_SCALE),false)
 	var gull := StageInk.harbor_gull()
 	if gull:
@@ -204,7 +195,7 @@ func draw_crane_picture(picture: Texture2D) -> void:
 		draw_texture_rect(gull,Rect2(GULL_FEET-Vector2(gull_size.x/2.0,gull_size.y),gull_size),false)
 	else:
 		mail_gull(GULL_FEET-Vector2(0,16),1.2,false,wing_fold,animation if motion else 0.0)
-	ink_disc(Swing.PIVOT,13.0,NIGHT,true,-1.0,true)
+	ink_disc(Swing.PIVOT,9,Color("#684c36"))
 
 func birds() -> void:
 	for i in range(4):
@@ -260,6 +251,10 @@ func painted_hull(paint: Texture2D, half: float) -> void:
 func ferry_wake(x: float) -> void:
 	var half := Course.deck_half(slot,practice,difficulty)
 	var wake := sin(animation * 10.2) * 5 if motion else 0.0
+	var foam := plate("res://art/wake-c.png",Vector2(555,75))
+	if foam and ferry_plate():
+		draw_texture_rect(foam,Rect2(x-half-101+wake,584,half*2+160,50),false)
+		return
 	for index in range(4):
 		var y := 582.0 + index * 11.0
 		var reach := half + 33.0 + index * 11.0
@@ -269,7 +264,7 @@ func ferry(x: float) -> void:
 	var half := Course.deck_half(slot,practice,difficulty)
 	var tick := Vector2(x,Flight.DECK_Y)
 	var hull_angle := sin(animation*2.9) * 0.016 if motion and not still else 0.0
-	var ferry_picture := StageInk.plate("res://art/ferry.png",Vector2(FERRY_SOURCE_WIDTH,FERRY_SOURCE_HEIGHT))
+	var ferry_picture := StageInk.ferry_plate()
 	if ferry_picture:
 		var source_rects: Array[Rect2] = [
 			Rect2(0,0,FERRY_LEFT_CAP_WIDTH,FERRY_SOURCE_HEIGHT),
@@ -296,17 +291,18 @@ func ferry(x: float) -> void:
 				var dx: float = half + 3 - crease
 				ink_path(PackedVector2Array([Vector2(dx,25),Vector2(dx-5,32),Vector2(dx,40)]),Color("#923d32"),2.4)
 	_set_draw_transform(tick)
-	ink_polygon([Vector2(-half-19,9),Vector2(-half,-1),Vector2(half,-1),Vector2(half+20,9),Vector2(half+11,19),Vector2(-half-11,19)],Color("#563f39"))
-	draw_rect(Rect2(-half,0,half*2,10), SEA_GLASS if not contrast else WHITE)
-	draw_rect(Rect2(-half,0,half*2,2), WHITE)
+	# The thin raised rim keeps the covers readable behind the scoring line.
+	draw_rect(Rect2(-half-1,-1,half*2+2,9),NIGHT)
+	draw_rect(Rect2(-half,0,half*2,6),SEA_GLASS if not contrast else WHITE)
+	draw_rect(Rect2(-half,0,half*2,2),WHITE)
 	var hatch := (half-Flight.BAG_RADIUS)/3.0
-	draw_rect(Rect2(-hatch-3,1,hatch*2+6,15),NIGHT)
-	draw_rect(Rect2(-hatch,1,hatch*2,6),GOLD)
+	draw_rect(Rect2(-hatch-2,-1,hatch*2+4,10),NIGHT)
+	draw_rect(Rect2(-hatch,0,hatch*2,7),GOLD)
 	if contrast:
-		draw_rect(Rect2(-half,-1,half*2,13),NIGHT,false,2.0)
+		draw_rect(Rect2(-half,-1,half*2,10),NIGHT,false,2.0)
 		draw_rect(Rect2(-half,0,half*2,2),WHITE)
 	for frame in [-1,1]:
-		line(Vector2(frame*hatch,1),Vector2(frame*hatch,12),GOLD,3)
+		line(Vector2(frame*hatch,1),Vector2(frame*hatch,10),GOLD,3)
 		if not ferry_picture:
 			var edge: float = frame * (half - 10)
 			ink_disc(Vector2(edge,22),8,NIGHT,true,-1,true)
@@ -324,9 +320,17 @@ func ferry(x: float) -> void:
 		ink_path(PackedVector2Array([Vector2(-9,33),Vector2(0,39),Vector2(9,33)]),CREAM,1.4,true)
 	_set_draw_transform()
 
+static func sack() -> Texture2D:
+	return plate("res://art/mailbag-c.png",Vector2(102,160))
+
 func mailbag(at: Vector2, translucent: bool) -> void:
 	var alpha := 0.54 if translucent else 1.0
 	_set_draw_transform(at+bag_anchor_offset(),0.0,Vector2.ONE*BAG_DRAW_SCALE)
+	if sack():
+		# Keep the cloth bottom on the same contact point as the drawn fallback.
+		draw_texture_rect(sack(),Rect2(-20,-46,40,63),false,Color(1,1,1,alpha))
+		_set_draw_transform()
+		return
 	var edge := Color(NIGHT,alpha)
 	ink_polygon([Vector2(-6,-15),Vector2(6,-15),Vector2(8,-8),Vector2(13,-2),Vector2(14,8),Vector2(8,15),Vector2(-8,15),Vector2(-14,8),Vector2(-13,-2),Vector2(-8,-8)],edge)
 	ink_polygon([Vector2(-6,-12),Vector2(6,-12),Vector2(4,-6),Vector2(11,-1),Vector2(12,7),Vector2(7,13),Vector2(-7,13),Vector2(-12,7),Vector2(-11,-1),Vector2(-5,-6)],Color(GOLD,alpha))
@@ -356,20 +360,23 @@ func landing(hit: Dictionary) -> void:
 	var center := Vector2(hit["ferry"], Flight.DECK_Y)
 	var at := Vector2(hit["bag"], Flight.DECK_Y)
 	var color: Color = GOLD if hit["points"] == 100 else (Palette.MINT if hit["points"] == 60 else Palette.TOMATO)
-	var outline := 6.0 if contrast else 4.5
-	line(center+Vector2(0,-22),center-Vector2(0,47),NIGHT,outline)
-	ink_disc(at-Vector2(0,8),Flight.BAG_RADIUS*BAG_DRAW_SCALE,NIGHT,false,outline)
-	line(center-Vector2(0,47),at-Vector2(0,47),NIGHT,outline)
-	line(at-Vector2(0,42),at-Vector2(0,47),NIGHT,outline)
-	line(center + Vector2(0,-22),center+Vector2(0,-47),WHITE,2.5)
-	ink_disc(at-Vector2(0,8),Flight.BAG_RADIUS*BAG_DRAW_SCALE,color,false,2.2,true)
-	line(center-Vector2(0,47),at-Vector2(0,47),color,2)
-	line(at-Vector2(0,42),at-Vector2(0,47),color,2)
+	var half := Course.deck_half(slot,practice,difficulty)
+	var end := Vector2(rail_endpoint(center.x,at.x,half),center.y+5)
+	center.y += 5
+	for width in [12.0 if contrast else 10.0,5.0]:
+		var tint := NIGHT if width > 5 else color
+		if end != center:
+			line(center,end,tint,width)
+		ink_disc(end,width/2.0,tint)
+	ink_disc(center,7,NIGHT)
+	ink_disc(center,4,WHITE)
+	# The ring stays at the true contact, including beyond either rail.
+	ink_disc(at-Vector2(0,12),26,NIGHT,false,5 if contrast else 4)
+	ink_disc(at-Vector2(0,12),26,color,false,2)
 	var points := int(hit["points"])
 	var elapsed := local_time-float(hit["at"])
 	var progress := clampf(elapsed/0.5,0,1)
 	_draw_splash(at,points,progress,color)
-	_draw_score_popup(points,float(hit["ferry"]),elapsed,color)
 
 func _draw_splash(at: Vector2, points: int, progress: float, color: Color) -> void:
 	var center := at-Vector2(0,8)
@@ -401,12 +408,3 @@ func _draw_splash(at: Vector2, points: int, progress: float, color: Color) -> vo
 		var drop := center+Vector2(x,lerpf(start_y,-1.0,progress))
 		var size := 3.0 if points == 0 else 2.3
 		ink_disc(drop,size*(1.0-progress*0.35),Color(color,fade))
-
-func _draw_score_popup(points: int, center_x: float, elapsed: float, color: Color) -> void:
-	var progress := clampf(elapsed/0.6,0,1)
-	var alpha := popup_alpha(progress,motion)
-	var value := "+%d" % points if points > 0 else "0"
-	var baseline := SCORE_POPUP_BASELINE+popup_offset(progress,motion)
-	var position := Vector2(score_popup_left(center_x,value,40),baseline)
-	draw_string_outline(StageInk.display_font(),position,value,HORIZONTAL_ALIGNMENT_LEFT,-1,40,4,Color(NIGHT,alpha))
-	draw_string(StageInk.display_font(),position,value,HORIZONTAL_ALIGNMENT_LEFT,-1,40,Color(color,alpha))

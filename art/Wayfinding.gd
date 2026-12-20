@@ -101,3 +101,51 @@ func envelope(at: Vector2, size: float, color: Color) -> void:
 	var rect := Rect2(at - Vector2(size, size * 0.67) * 0.5, Vector2(size, size * 0.67))
 	draw_rect(rect, color, false, 2.0)
 	ink_path(PackedVector2Array([rect.position+Vector2(0,1),at+Vector2(0,1),Vector2(rect.end.x,rect.position.y+1)]),color,2.0,true)
+
+# The first two rows carry individual marks. The last row holds ten separate
+# outlined glyphs with their own advances so totals can use the live score.
+enum Mark { BURST, HAND, CLOUD, SMALL_STAR, CHECK, STAR, MINT_STAR, PLANE, GLINT, SPARK, NUMBER, SEALED, CAUGHT, NEXT, WAITING }
+const DIGIT_WIDTHS := [85.64,54.41,70.36,70.77,80.14,70.22,77.06,67.0,76.39,75.72]
+
+func mark(index: int, at: Vector2, ratio: float = 1.0) -> void:
+	var marks := postal_marks()
+	if marks:
+		var source := Rect2((index%8)*200,floori(index/8.0)*200,200,200)
+		var span := Vector2.ONE*(200.0/1.5)*ratio
+		draw_texture_rect_region(marks,Rect2(at-span/2,span),source)
+
+func postage(total: int, at: Vector2, ratio: float = 1.0) -> void:
+	var marks := postal_marks()
+	if not marks:
+		say(str(total),at.x,at.y+72,84,INK,true,true)
+		return
+	var factor := ratio/1.5
+	for character in str(total):
+		var digit := int(character)
+		var source := Rect2(digit*150,400,150,200)
+		draw_texture_rect_region(marks,Rect2(at-Vector2(20,20)*factor,source.size*factor),source)
+		at.x += DIGIT_WIDTHS[digit]*factor
+
+func tracked(value: String, at: Vector2, size: int, tracking: float, tint: Color) -> void:
+	for letter in value:
+		say(letter,at.x,at.y,size,tint,true)
+		at.x += heavy.get_string_size(letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+tracking
+
+func sticker(rect: Rect2, radius: int = 29, depth: int = 8) -> void:
+	var key := "shade:%d" % radius
+	if not surfaces.has(key):
+		var shade := StyleBoxFlat.new()
+		shade.bg_color = INK
+		shade.set_corner_radius_all(radius)
+		shade.shadow_size = 17
+		shade.shadow_offset = Vector2(0,11)
+		shade.shadow_color = Color(INK,0.28)
+		surfaces[key] = shade
+	draw_style_box(surfaces[key],rect)
+	surface(rect,Color.WHITE,5,radius,depth)
+
+func route_icon(index: int, at: Vector2, span: float, tint: Color) -> void:
+	if landmarks():
+		landmark(index,Rect2(at-Vector2.ONE*span/2,Vector2.ONE*span),tint)
+	else:
+		centered(str(index+1),at.x,at.y+8,23,tint,true,true)
