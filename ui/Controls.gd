@@ -5,6 +5,8 @@ const Swing = preload("res://sim/Swing.gd")
 const Flight = preload("res://sim/Flight.gd")
 const Regatta = preload("res://sim/Regatta.gd")
 const HarborAudio = preload("res://audio/HarborAudio.gd")
+const Layout = preload("res://ui/PlayLayout.gd")
+const PauseButton = preload("res://ui/PauseButton.gd")
 const PREFS := "user://gullpost-settings.cfg"
 
 @onready var stage = $Harbor
@@ -95,27 +97,28 @@ func _settings(action: String) -> void:
 
 func _build_buttons() -> void:
 	for detail in [
-		["play", "Play", Rect2(32,643,234,53)],
-		["practice", "Practice", Rect2(282,643,144,53)],
-		["help", "How to play", Rect2(739,643,148,53)],
-		["settings", "Settings", Rect2(903,643,137,53)],
-		["board", "Scoreboard", Rect2(1056,643,192,53)],
-		["pause", "Pause", Rect2(1100,643,148,53)],
-		["back", "Back", Rect2(994,522,150,55)],
-		["sound", "All sound", Rect2(463,232,370,52)],
-		["music", "Music", Rect2(463,295,370,52)],
-		["motion", "Motion", Rect2(463,358,370,52)],
-		["contrast", "Contrast", Rect2(463,421,370,52)],
-		["difficulty", "Difficulty", Rect2(463,484,370,52)],
-		["credits", "Credits", Rect2(849,522,129,55)],
-		["resume", "Resume in practice", Rect2(355,407,275,57)],
-		["restart", "Fresh turn", Rect2(647,407,275,57)],
-		["quit", "End turn", Rect2(547,482,186,53)],
-		["confirm", "End this turn", Rect2(469,452,342,56)]
+		["play", "Play", Rect2(78,638,234,56)],
+		["practice", "Practice", Rect2(336,638,164,56)],
+		["help", "How to play", Rect2(524,638,192,56)],
+		["settings", "Settings", Rect2(740,638,184,56)],
+		["board", "Scoreboard", Rect2(948,638,254,56)],
+		["pause", "Pause", Rect2(1178,630,66,66)],
+		["back", "Back", Rect2(938,540,184,48)],
+		["sound", "All sound", Rect2(650,214,476,44)],
+		["music", "Music", Rect2(650,278,476,44)],
+		["motion", "Motion", Rect2(650,342,476,44)],
+		["contrast", "Contrast", Rect2(650,406,476,44)],
+		["difficulty", "Difficulty", Rect2(650,470,476,44)],
+		["credits", "Credits", Rect2(748,540,166,48)],
+		["resume", "Resume in practice", Rect2(334,395,286,56)],
+		["restart", "Fresh turn", Rect2(660,395,286,56)],
+		["quit", "End turn", Rect2(528,478,224,52)],
+		["confirm", "End this turn", Rect2(588,540,326,48)]
 	]:
-		var button := Button.new()
+		var button: Button = PauseButton.new() if detail[0] == "pause" else Button.new()
 		button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
-		button.text = detail[1]
+		button.accessibility_name = detail[1]
+		button.text = "" if detail[0] == "pause" else detail[1]
 		var bounds: Rect2 = detail[2]
 		button.position = bounds.position
 		button.size = bounds.size
@@ -145,7 +148,7 @@ func _add_switch(button: Button, key: String) -> void:
 	var pill := Panel.new()
 	pill.name = "SwitchPill"
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pill.position = Vector2(150,12)
+	pill.position = Vector2(340,8)
 	pill.size = Vector2(64,28)
 	var shell := StyleBoxFlat.new()
 	shell.bg_color = Palette.CREAM
@@ -251,7 +254,7 @@ func _sync_buttons() -> void:
 			style.shadow_color = Palette.NAVY
 			style.shadow_size = 5
 			style.shadow_offset = Vector2(0,5)
-			style.content_margin_left = 8
+			style.content_margin_left = 22 if switches.has(key) else 8
 			style.content_margin_right = 8
 			style.content_margin_top = 8
 			style.content_margin_bottom = 8
@@ -273,6 +276,12 @@ func _sync_buttons() -> void:
 				style.expand_margin_right = 3
 			elif state == "disabled":
 				style.bg_color = disabled_fill
+			if key == "pause":
+				style.set_corner_radius_all(33)
+				if state != "focus":
+					style.set_border_width_all(5)
+					style.shadow_size = 1
+					style.shadow_offset.y = 6
 			button.add_theme_stylebox_override(state,style)
 		button.hide()
 	if screen == "settings":
@@ -280,7 +289,11 @@ func _sync_buttons() -> void:
 		buttons["music"].text = "Music"
 		buttons["motion"].text = "Motion"
 		buttons["contrast"].text = "Contrast"
-		buttons["difficulty"].text = "Difficulty"
+		buttons["difficulty"].text = "Booth" if difficulty == "booth" else "Pro"
+		buttons["motion"].text = "Reduced" if reduce_motion else "Full"
+		buttons["contrast"].text = "High" if contrast else "Standard"
+		buttons["sound"].text = "On" if sound_enabled else "Off"
+		buttons["music"].text = "On" if music_enabled else "Off"
 		_show(["sound","music","motion","contrast","difficulty","credits","back"])
 	elif screen != "":
 		_show(["back","confirm"] if screen == "confirm" else ["back"])
@@ -325,7 +338,7 @@ func _action(action: String) -> void:
 		"board":
 			if _bridge_has("board"):
 				bridge.board()
-				board_note = "Open the score board below."
+				board_note = "Open the score board at the top."
 			else:
 				board_note = "Use the Web booth package."
 	_sync_buttons()
@@ -495,7 +508,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		var source := _source(event)
 		if source.is_empty():
 			return
-		if event.position.y < 624:
+		if clock.phase == Regatta.Phase.PLAY and (Layout.ROUTE.has_point(event.position) or buttons.pause.get_rect().has_point(event.position)):
+			get_viewport().set_input_as_handled()
+			return
+		if not Rect2(0,0,1280,720).has_point(event.position):
+			return
+		if screen == "":
 			_press_source(source)
 		get_viewport().set_input_as_handled()
 
@@ -761,11 +779,9 @@ func _delivery_text() -> String:
 func _draw() -> void:
 	if heavy == null:
 		return
-	surface(Rect2(0,623,1280,97),Palette.CREAM,4,24,4)
-	surface(Rect2(472,644,50,47),Palette.WHITE,3,18,4)
-	centered("0.5.0",497,674,15,INK,true)
-	surface(Rect2(528,644,205,47),Palette.SUN,3,22,4)
-	centered("SPACE / ENTER / TAP / A",630,674,13,INK,true)
+	if screen != "" or clock.phase == Regatta.Phase.PAUSED:
+		_draw_panel()
+		return
 	if clock.phase == Regatta.Phase.ATTRACT:
 		_draw_title()
 	elif clock.phase == Regatta.Phase.CUE:
@@ -775,23 +791,21 @@ func _draw() -> void:
 		centered("Release the start control",640,394,23,INK,true)
 		centered("Opening in %d" % maxi(1,ceili((Regatta.CUE_TICKS-clock.tick)*Course.STEP)),640,431,18,INK)
 		label("AMBER HATCH  /  AIM FOR ITS CENTER",36,683)
-	elif clock.phase == Regatta.Phase.PLAY or clock.phase == Regatta.Phase.PAUSED:
+	elif clock.phase == Regatta.Phase.PLAY:
 		_draw_run()
 	if screen == "" and board_note != "" and [Regatta.Phase.ATTRACT,Regatta.Phase.RESULTS].has(clock.phase):
 		surface(Rect2(444,571,392,41),Palette.WHITE,3,18,4)
 		centered(_fit_title_line(board_note,360,15)["text"],640,597,15,INK,true)
-	if screen != "" or clock.phase == Regatta.Phase.PAUSED:
-		_draw_panel()
 
 func _draw_title() -> void:
 	surface(Rect2(36,77,388,342),Palette.WHITE)
 	rule(Vector2(59,129),Vector2(399,129),GOLD,3)
 	label("COASTAL MAIL SERVICE",61,114,INK)
 	var title_font := StageInk.display_font()
-	draw_string(title_font,Vector2(60,204),"Gullpost",HORIZONTAL_ALIGNMENT_LEFT,-1,64,GOLD)
-	draw_string(title_font,Vector2(56,200),"Gullpost",HORIZONTAL_ALIGNMENT_LEFT,-1,64,INK)
-	draw_string(title_font,Vector2(60,275),"Regatta",HORIZONTAL_ALIGNMENT_LEFT,-1,64,GOLD)
-	draw_string(title_font,Vector2(56,271),"Regatta",HORIZONTAL_ALIGNMENT_LEFT,-1,64,INK)
+	draw_string(title_font,Vector2(60,195),"Gullpost",HORIZONTAL_ALIGNMENT_LEFT,-1,64,GOLD)
+	draw_string(title_font,Vector2(56,191),"Gullpost",HORIZONTAL_ALIGNMENT_LEFT,-1,64,INK)
+	draw_string(title_font,Vector2(60,261),"Regatta",HORIZONTAL_ALIGNMENT_LEFT,-1,64,GOLD)
+	draw_string(title_font,Vector2(56,257),"Regatta",HORIZONTAL_ALIGNMENT_LEFT,-1,64,INK)
 	var rows := title_baselines(0)
 	rule(Vector2(59,float(rows["rule"])),Vector2(399,float(rows["rule"])),GOLD,3)
 	var copy := title_copy()
@@ -804,12 +818,12 @@ func _draw_title() -> void:
 	say(booth_fit["text"],56,float(rows["booth"]),int(booth_fit["size"]),INK)
 	rule(Vector2(373,float(rows["booth"])+4),Vector2(399,float(rows["booth"])+4),booth_accent,3)
 	label("SPACE / ENTER / TOUCH / A",56,float(rows["keys"]),INK)
-	surface(Rect2(437,174,178,180),Palette.CREAM,4,26,7)
+	sticker(Rect2(1020,266,178,180))
 	var standing_gull := StageInk.harbor_gull()
 	if standing_gull:
-		draw_texture_rect(standing_gull,Rect2(440,177,172,170),false)
+		draw_texture_rect(standing_gull,Rect2(1023,269,172,170),false)
 	else:
-		mail_gull(Vector2(526,264),2.6,false,stage.wing_fold,stage.local_time)
+		mail_gull(Vector2(1109,357),2.6,false,stage.wing_fold,stage.local_time)
 	surface(Rect2(975,75,270,163),Palette.CREAM)
 	label("DEPARTURES  /  " + Course.ID,998,108,INK)
 	say("The mail run",997,152,29,INK,true,true)
@@ -841,10 +855,12 @@ func _wrap_panel_text(value: String, max_width: float, font_size: int) -> Array[
 		lines.append(line)
 	return lines
 
-func _fit_title_line(value: String, max_width: float, start_size: int) -> Dictionary:
+func _fit_title_line(value: String, max_width: float, start_size: int, display: bool = false) -> Dictionary:
 	var text := value
 	var size := start_size
 	var font: Font = heavy if heavy != null else StageInk.text_font(700)
+	if display:
+		font = display_font()
 	while size > 1 and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > max_width:
 		size -= 1
 	while not text.is_empty() and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > max_width:
@@ -855,96 +871,217 @@ func _fit_title_line(value: String, max_width: float, start_size: int) -> Dictio
 static func unscored_stop_text_color() -> Color:
 	return Palette.NAVY
 
-func _draw_run() -> void:
-	var index := maxi(0,clock.slot)
-	var stats := clock.score()
-	var left_card := Rect2(36,84,267,143)
-	var right_card := Rect2(968,82,277,149)
-	surface(left_card,Palette.WHITE)
-	label("PRACTICE" if clock.practice else "TODAY'S MAIL RUN",53,111,INK)
-	var badge := Rect2(51,124,56,56)
-	surface(badge,Palette.SUN,4,28,4)
-	centered("%02d" % (index+1),badge.get_center().x,badge.position.y+38,32,INK,true,true)
-	say(Course.NAMES[index],119,150,22,INK,true)
-	say("STOP %d OF 8" % (index+1),119,178,14,INK,true)
-	surface(right_card,Palette.WHITE)
-	label("POSTAGE EARNED",989,112,INK)
-	say("%d" % stats["points"],989,165,48,INK,true,true)
-	say("/ 800",1106,160,22,INK,true)
-	say("%d centered  ·  %d caught" % [stats["centered"],stats["caught"]],989,203,18,INK,true)
-	surface(Rect2(979,250,254,35),Palette.WHITE,4,17,5)
-	var wind: float = Course.STOPS[index].z
-	centered(_breeze(wind),1108 if wind == 0 else 1136,274,16,INK,true)
-	if wind != 0.0:
-		var vector := Vector2(signf(wind)*(10+absf(wind)*0.12),0)
-		var tip := Vector2(1016,267)+vector
-		var arrow_color: Color = Palette.MINT if wind > 0.0 else Palette.TOMATO
-		rule(tip-vector*2,tip,arrow_color,3)
-		rule(tip,tip+Vector2(-signf(wind)*8,-6),arrow_color,3)
-		rule(tip,tip+Vector2(-signf(wind)*8,6),arrow_color,3)
-	var hit := clock.outcome
-	var body := "Rope swing + moving deck" if hit.is_empty() else ""
-	var grade := INK
-	if not hit.is_empty():
-		if hit.get("timeout",false):
-			body = "No bag released"
-			grade = RED
-		else:
-			body = "%+.1f units from hatch" % hit["error"]
-			grade = Palette.DEEP_MINT if hit["points"] == 60 else INK
-	elif clock.flight != null:
-		body = "Momentum carries the bag"
-	surface(Rect2(36,300,300,121),Palette.WHITE)
-	say(_delivery_text(),53,348,22,grade,true)
-	if not hit.is_empty() and not hit.get("timeout",false):
-		centered("+%d" % hit["points"] if hit["points"] > 0 else "0",290,348,20,grade,true)
-	say(body,53,382,18,INK,true)
-	if hit.is_empty() and clock.flight == null:
-		var fraction := maxf(0,1.0-clock.slot_tick/420.0)
-		var bar := Rect2(54,397,263,18)
-		var outline := StyleBoxFlat.new()
-		outline.bg_color = Palette.NAVY
-		outline.set_corner_radius_all(9)
-		draw_style_box(outline,bar)
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = Palette.MINT if fraction > 0.66 else (Palette.SUN if fraction > 0.33 else Palette.TOMATO)
-		fill.set_corner_radius_all(6)
-		var fill_width := 257.0*fraction
-		if fill_width > 0.0:
-			draw_style_box(fill,Rect2(57,400,fill_width,12))
-	var elapsed := float(clock.slot_tick)*Course.STEP-float(hit.get("at",0.0)) if not hit.is_empty() else -1.0
-	if not hit.is_empty():
-		_draw_confetti(hit,elapsed)
-		_draw_mascot_bubble(hit,elapsed)
-	for stamp in range(8):
-		var scored := stamp < clock.slots.size()
-		var points := int(clock.slots[stamp]["points"]) if scored else -1
-		var tone: Color = Palette.MINT if points == 100 else (Palette.SUN if points == 60 else (Palette.TOMATO if scored else Palette.CREAM))
-		_draw_stamp(Vector2(64+stamp*55,667),tone,points)
-	if clock.practice:
-		surface(Rect2(846,566,394,44),Palette.CREAM,4,22,4)
-		say("Dots show the predicted flight.",862,595,17,INK,true)
+func _receipt() -> Dictionary:
+	if clock.phase != Regatta.Phase.PLAY:
+		return {}
+	if not clock.outcome.is_empty():
+		return clock.outcome
+	if clock.flight == null and clock.queued < 0 and not clock.slots.is_empty():
+		return clock.slots.back()
+	return {}
 
-func _draw_stamp(center: Vector2, fill: Color, points: int) -> void:
-	var scallop := PackedVector2Array()
-	for index in range(36):
-		var angle := TAU*float(index)/36.0
-		var radius := 19.0+1.5*cos(angle*12.0)
-		scallop.append(center+Vector2.from_angle(angle)*radius)
-	draw_colored_polygon(scallop,fill)
-	if points < 0:
-		for index in range(0,scallop.size(),2):
-			draw_line(scallop[index],scallop[(index+1)%scallop.size()],Palette.NAVY,2.4,true)
+func _can_prompt() -> bool:
+	return clock.phase == Regatta.Phase.PLAY and screen.is_empty() and foreground and held_sources.is_empty() \
+		and clock.queued < 0 and clock.release_tick < 0 and clock.flight == null and clock.outcome.is_empty() \
+		and clock.slot_tick < Course.RELEASE_TICKS
+
+func _draw_run() -> void:
+	var active := maxi(0,clock.slot)
+	var hit := _receipt()
+	var done := clock.slots.size()
+	var half := Course.deck_half(active,clock.practice,difficulty)
+	var x: float = stage.ferry_center()
+	var ready := clock.flight == null and clock.outcome.is_empty() and clock.queued < 0
+	if ready and not clock.practice:
+		_draw_paper(x,half)
+	_draw_stop(int(hit.get("slot",active)),done)
+	_draw_postage(clock.score())
+	_draw_wind(Course.STOPS[active].z)
+	if ready or hit.is_empty():
+		_draw_prompt(active,ready)
+	if clock.practice and not ready:
+		label("PRACTICE",36,176,INK)
+	if not hit.is_empty():
+		var elapsed := (clock.slot_tick*Course.STEP-float(hit["at"])) if not clock.outcome.is_empty() else 5.0
+		_draw_confetti(hit,elapsed)
+		_draw_mascot_bubble(hit,Layout.bubble(x,half,stage.still,clock.practice,reduce_motion),elapsed)
+	_draw_route(done,x,half)
+	for offset in [Vector2(0,2),Vector2.ZERO]:
+		tracked("SPACE · ENTER · TAP · A",Vector2(946,672)+offset,15,1.0,INK if offset.y else Color.WHITE)
+	if clock.practice:
+		surface(Layout.HINT,Palette.CREAM,3,19,4)
+		centered("Dots show the predicted flight.",1142,483,14,INK,true)
+
+func _draw_stop(index: int, done: int) -> void:
+	sticker(Layout.STOP)
+	var hub := Vector2(92.67,86)
+	if postal_marks():
+		mark(Mark.NUMBER,hub)
 	else:
-		var outline := scallop.duplicate()
-		outline.append(outline[0])
-		draw_polyline(outline,Palette.NAVY,2.4,true)
-		if points == 100 or points == 60:
-			draw_line(center+Vector2(-7,1),center+Vector2(-2,6),Palette.NAVY,3.2,true)
-			draw_line(center+Vector2(-2,6),center+Vector2(8,-6),Palette.NAVY,3.2,true)
+		ink_disc(hub,39,RED)
+	var number := str(index+1)
+	var pos := Vector2(hub.x+Layout.award_left(number,56),106)
+	draw_string_outline(display_font(),pos,number,HORIZONTAL_ALIGNMENT_LEFT,-1,56,6,INK)
+	draw_string(display_font(),pos,number,HORIZONTAL_ALIGNMENT_LEFT,-1,56,Color.WHITE)
+	tracked("STOP %d OF 8" % (index+1),Vector2(146.67,64),17,1.8,INK if contrast else Color("#14795f"))
+	var name_fit := _fit_title_line(Course.NAMES[index],188,33,true)
+	say(Course.NAMES[index],146.67,99,name_fit.size,INK,true,true)
+	route_icon(index,Vector2(363.33,74),49.33,INK)
+	var left := 146.67
+	for i in range(8):
+		var width := 26.67 if i == done else 17.33
+		var tint := GOLD if i < done else (RED if i == done else Color("#d5e7f5"))
+		surface(Rect2(left,116,width,9.33),tint,2,4,0)
+		left += width+6.67
+
+func _draw_postage(stats: Dictionary) -> void:
+	sticker(Layout.SCORE)
+	tracked("POSTAGE EARNED",Vector2(945,64),17,2.1,INK if contrast else Color("#14795f"))
+	mark(Mark.STAR,Vector2(1200.67,63.33))
+	postage(stats.points,Vector2(945.33,80.67))
+	say("/ 800",1129,143,33,INK if contrast else Color("#8098bb"),true,true)
+	surface(Rect2(942.67,169.33,126.67,33.33),Color("#ffe27a"),3,16,0)
+	surface(Rect2(1078.67,169.33,115.33,33.33),Color("#a5f0d4"),3,16,0)
+	mark(Mark.SMALL_STAR,Vector2(961.33,186))
+	mark(Mark.CHECK,Vector2(1097.33,186))
+	say("%d centered" % stats.centered,977,192,17,INK,true)
+	say("%d caught" % stats.caught,1113,192,17,INK,true)
+
+func _draw_wind(wind: float) -> void:
+	sticker(Layout.WIND,28,6)
+	mark(Mark.CLOUD,Vector2(958,266.67))
+	say(_breeze(wind),986,275,21,INK,true)
+	if wind != 0:
+		var dir := signf(wind)
+		var start := Vector2(1202-15*dir,267)
+		var end := start+Vector2(30*dir,0)
+		for point in [start,end+Vector2(-12*dir,-9),end+Vector2(-12*dir,9)]:
+			rule(point,end,INK,5)
+			ink_disc(point,2.5,INK)
+		ink_disc(end,2.5,INK)
+
+func _draw_prompt(index: int, ready: bool) -> void:
+	var tag: String = ("Practice  ·  " if clock.practice else "Next  ·  ")+Course.NAMES[index]
+	if not ready:
+		tag = "Mail in flight"
+	var label_at := Vector2(1079,324)
+	var label_width := heavy.get_string_size(tag,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
+	for offset in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
+		say(tag,label_at.x-label_width/2+offset.x,label_at.y+offset.y,18,Color.WHITE,true)
+	centered(tag,1079,324,18,INK,true)
+	surface(Layout.TIMER,INK,0,7,0)
+	if not ready:
+		return
+	var fraction := maxf(0,1.0-float(clock.slot_tick)/Course.RELEASE_TICKS)
+	var tint := TEAL if fraction > 0.66 else (GOLD if fraction > 0.33 else RED)
+	var width := 262.0*fraction
+	if width > 0:
+		surface(Rect2(949,337,width,8),tint,0,mini(4,floori(width/2)),0)
+	if not _can_prompt():
+		if not held_sources.is_empty():
+			centered("Release to ready the bag",1080,386,21,INK,true)
+		return
+	var pill := Layout.GUIDE if clock.practice else Layout.PROMPT
+	sticker(pill,34,6)
+	mark(Mark.HAND,pill.position+Vector2(36,33.33))
+	say("TAP TO DROP!",pill.position.x+70,pill.position.y+44.67,32,INK,true,true)
+
+func _draw_paper(x: float, half: float) -> void:
+	var pendulum := Swing.position(stage.local_time,Course.STOPS[stage.slot].x)
+	if absf(pendulum.x-557) > 65:
+		mark(Mark.GLINT,Vector2(556.67,236.67))
+	mark(Mark.SPARK,Vector2(902,328.67))
+	# The paper nose clears the roof. Check its low fold against the funnel.
+	var funnel := x+half*0.44
+	if absf(funnel-864) > 35 and absf((x+half*0.6)-864) > 24:
+		mark(Mark.PLANE,Vector2(854,458))
+
+func _draw_route(done: int, x: float, half: float) -> void:
+	for i in range(8):
+		var at := Layout.pin(i,done)
+		var points := int(clock.slots[i].points) if i < done else -1
+		var kind := Mark.SEALED if points == 100 else (Mark.CAUGHT if points == 60 else Mark.NEXT)
+		if i > done:
+			kind = Mark.WAITING
+		ink_disc(at+Vector2(0,5),32,Color(INK,0.45 if i > done else 1.0))
+		if postal_marks():
+			mark(kind,at,0.96)
 		else:
-			draw_line(center+Vector2(-6,-6),center+Vector2(6,6),Palette.NAVY,3.2,true)
-			draw_line(center+Vector2(6,-6),center+Vector2(-6,6),Palette.NAVY,3.2,true)
+			ink_disc(at,32,INK)
+			ink_disc(at,27,RED if i == done else Color.WHITE)
+		var icon_color := Color.WHITE if i == done else Color(INK,0.46 if i > done and not contrast else 1.0)
+		var inset := i == done and Layout.tag(i,x,half).position.y > 610
+		route_icon(i,at+Vector2(0,6 if inset else 0),31 if inset else 33.33,icon_color)
+		if i == done:
+			var tag := Layout.tag(i,x,half)
+			surface(tag,INK,0,8,0)
+			tracked("NEXT",tag.position+Vector2(8,12.5),11,1,Color.WHITE)
+		elif i < done:
+			var medal := at+Vector2(24,-24)
+			ink_disc(medal,11.33,INK)
+			ink_disc(medal,8.67,Color.WHITE)
+			if points > 0:
+				mark(Mark.SMALL_STAR if points == 100 else Mark.CHECK,medal,0.65)
+			else:
+				for side in [-4,4]:
+					rule(medal+Vector2(-4,side),medal+Vector2(4,-side),INK,2.4)
+
+func _distance(hit: Dictionary) -> String:
+	if not hit.has("error"):
+		return "No bag released"
+	var error := float(hit.error)
+	if absf(error) < 0.05:
+		return "0.0 units from the hatch"
+	return "%.1f units %s of the hatch" % [absf(error),"right" if error > 0 else "left"]
+
+func _draw_mascot_bubble(hit: Dictionary, bubble: Rect2, elapsed: float) -> void:
+	var points := int(hit.points)
+	var pose := Layout.pose(points)
+	var picture := plate("res://art/reactions/mascot-"+pose+".png",Layout.POSES[pose])
+	var portrait := Layout.portrait(pose)
+	if not picture:
+		picture = plate("res://art/mascot-"+pose+".png",Vector2(300,300))
+		portrait = Rect2(10,480,180,180)
+	if picture:
+		for delta in [Vector2(0,12),Vector2(0,4),Vector2(0,-2.67),Vector2(-3.33,0),Vector2(3.33,0)]:
+			draw_texture_rect(picture,Rect2(portrait.position+delta,portrait.size),false,Color(INK,0.32 if delta.y == 12 else 1.0))
+		draw_texture_rect(picture,portrait,false)
+	else:
+		mail_gull(Vector2(99,566),2.8,false,0,0)
+	sticker(bubble,32)
+	var origin := bubble.position
+	var tail := Layout.tail(bubble)
+	var join := tail.end.x
+	var triangle := PackedVector2Array([Vector2(join,tail.position.y),Vector2(tail.position.x,tail.get_center().y),tail.end])
+	if bubble == Layout.HIGH:
+		triangle = PackedVector2Array([tail.position,Vector2(tail.get_center().x,tail.end.y),Vector2(join,tail.position.y)])
+	draw_colored_polygon(triangle,Color.WHITE)
+	draw_polyline(triangle,INK,5,true)
+	if bubble == Layout.LOW:
+		draw_rect(Rect2(origin+Vector2(6,60),Vector2(8,56)),Color.WHITE)
+	else:
+		draw_rect(Rect2(origin+Vector2(70,126),Vector2(66,8)),Color.WHITE)
+	var title := "Hatch sealed!" if points == 100 else ("Deck catch!" if points else ("Too late!" if hit.get("timeout",false) else "Overboard!"))
+	var size := 40 if points == 100 or title == "Overboard!" else 49
+	say(title,origin.x+29,origin.y+62,size,INK,true,true)
+	say(_distance(hit),origin.x+31,origin.y+99,19,INK if contrast else DEEP)
+	mark(Mark.MINT_STAR,origin+Vector2(40,113))
+	tracked("PERFECT AIM" if points == 100 else ("STEADY HAND" if points else "TRY AGAIN"),origin+Vector2(55,118),15,1.3,INK if contrast else Color("#14795f"))
+	var burst := Layout.burst(bubble)
+	var scale_by := Layout.burst_scale(elapsed,not reduce_motion)
+	ink_transform(burst.get_center(),0,Vector2.ONE*scale_by)
+	if postal_marks():
+		mark(Mark.BURST,Vector2.ZERO,0.945)
+	else:
+		ink_disc(Vector2.ZERO,54,RED)
+	ink_transform(burst.get_center(),deg_to_rad(-8),Vector2.ONE*scale_by)
+	var value := "+%d" % points if points > 0 else "0"
+	var font_size := 37 if points == 100 else 44
+	var start := Vector2(Layout.award_left(value,font_size),font_size*0.35)
+	draw_string_outline(display_font(),start,value,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,6,INK)
+	draw_string(display_font(),start,value,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color.WHITE)
+	ink_transform()
+
 
 func _draw_confetti(hit: Dictionary, elapsed: float) -> void:
 	if int(hit.get("points",0)) != 100 or reduce_motion or elapsed < 0.0 or elapsed >= 1.0:
@@ -960,43 +1097,17 @@ func _draw_confetti(hit: Dictionary, elapsed: float) -> void:
 		var size := 3.0+float(index%3)
 		draw_rect(Rect2(x-size/2.0,y-size/2.0,size,size),colors[index%colors.size()],true)
 
-func _draw_mascot_bubble(hit: Dictionary, elapsed: float) -> void:
-	if elapsed < 0.0 or elapsed >= 1.4:
-		return
-	var bubble := Rect2(40,470,170,126)
-	var tail := PackedVector2Array([Vector2(73,588),Vector2(91,588),Vector2(82,619)])
-	var shadow_tail := PackedVector2Array()
-	for point in tail:
-		shadow_tail.append(point+Vector2(0,5))
-	draw_colored_polygon(shadow_tail,Palette.NAVY)
-	surface(bubble,Palette.WHITE,5,24,7)
-	draw_colored_polygon(tail,Palette.WHITE)
-	tail.append(tail[0])
-	draw_polyline(tail,Palette.NAVY,4.0,true)
-	var points := int(hit.get("points",0))
-	var picture := "mascot-cheer.png" if points == 100 else ("mascot-wink.png" if points > 0 else "mascot-gasp.png")
-	var mascot := StageInk.plate("res://art/"+picture,Vector2(300,300))
-	if mascot:
-		draw_texture_rect(mascot,Rect2(53,481,56,56),false)
-	else:
-		mail_gull(Vector2(81,525),0.72,false,0.0,0.0)
-	var message := "HATCH SEALED" if points == 100 else ("DECK CATCH" if points > 0 else ("TOO LATE" if hit.get("timeout",false) else "OVERBOARD!"))
-	centered(message,125,574,18,INK,true)
-
 func _draw_panel() -> void:
 	draw_rect(Rect2(0,0,1280,720),Color(Palette.NAVY,0.38))
 	if screen == "settings":
 		var panel := Rect2(115,123,1050,487)
 		_panel_surface(panel,"Settings")
-		say("Sound and music",153,270,21,INK,true)
-		say("Use the music switch for the tune only.",153,292,16,Palette.STEEL)
-		say("Motion",153,340,21,INK,true)
-		say("Reduced motion keeps the screen still.",153,362,16,Palette.STEEL)
-		say("Contrast",153,410,21,INK,true)
-		say("Bright markings stay easy to follow.",153,432,16,Palette.STEEL)
-		say("Difficulty",153,480,21,INK,true)
-		say("Booth widens the last four ferries.",153,502,16,Palette.STEEL)
-		say("Touch each pill to change its setting.",153,561,17,INK)
+		var names := ["All sound","Music","Motion","Contrast","Difficulty"]
+		var hints := ["Mute or restore all harbor sounds.","Play the tune when sound is on.","Use full motion or keep the picture still.","Make the landing marks easier to see.","Booth widens the last four ferries."]
+		for i in range(5):
+			say(names[i],153,234+i*64,21,INK,true)
+			say(hints[i],153,255+i*64,16,Palette.STEEL)
+		say("Touch each pill to change its setting.",153,567,17,INK)
 	elif screen == "help":
 		var panel := Rect2(115,123,1050,487)
 		_panel_surface(panel,"How to play")
@@ -1017,11 +1128,11 @@ func _draw_panel() -> void:
 		say("See the booth guide for artwork, engine and font notices.",157,378,23,INK)
 		say("Version 0.5.0  /  Course " + Course.ID,157,460,20,INK,true)
 	elif screen == "confirm":
-		var panel := Rect2(322,235,636,297)
+		var panel := Rect2(115,123,1050,487)
 		_panel_surface(panel,"End turn")
 		centered("The current postcard will be discarded.",640,370,22,INK)
 	else:
-		var panel := Rect2(313,188,654,366)
+		var panel := Rect2(295,188,690,376)
 		_panel_surface(panel,"Paused")
 		centered(clock.reason,640,327,21,INK)
 		centered("The route stays open for ten seconds.",640,366,19,INK)

@@ -7,23 +7,23 @@ const StageInk = preload("res://art/StageInk.gd")
 const Postcard = preload("res://ui/Postcard.gd")
 
 const BUTTONS := {
-	"play":{"rect":Rect2(32,643,234,53),"click":Vector2(150,669),"kind":"primary"},
-	"practice":{"rect":Rect2(282,643,144,53),"click":Vector2(354,669),"kind":"normal"},
-	"help":{"rect":Rect2(739,643,148,53),"click":Vector2(812,670),"kind":"normal"},
-	"settings":{"rect":Rect2(903,643,137,53),"click":Vector2(970,669),"kind":"normal"},
-	"board":{"rect":Rect2(1056,643,192,53),"click":Vector2(1153,672),"kind":"normal"},
-	"pause":{"rect":Rect2(1100,643,148,53),"click":Vector2(1174,669),"kind":"normal"},
-	"back":{"rect":Rect2(994,522,150,55),"click":Vector2(1068,550),"kind":"normal"},
-	"sound":{"rect":Rect2(463,232,370,52),"click":Vector2(645,258),"kind":"normal"},
-	"music":{"rect":Rect2(463,295,370,52),"click":Vector2(645,321),"kind":"normal"},
-	"motion":{"rect":Rect2(463,358,370,52),"click":Vector2(645,384),"kind":"normal"},
-	"contrast":{"rect":Rect2(463,421,370,52),"click":Vector2(645,447),"kind":"normal"},
-	"difficulty":{"rect":Rect2(463,484,370,52),"click":Vector2(690,510),"kind":"normal"},
-	"credits":{"rect":Rect2(849,522,129,55),"click":Vector2(910,550),"kind":"normal"},
-	"resume":{"rect":Rect2(355,407,275,57),"click":Vector2(492,435),"kind":"primary"},
-	"restart":{"rect":Rect2(647,407,275,57),"click":Vector2(784,435),"kind":"primary"},
-	"quit":{"rect":Rect2(547,482,186,53),"click":Vector2(640,508),"kind":"danger"},
-	"confirm":{"rect":Rect2(469,452,342,56),"click":Vector2(640,480),"kind":"danger"}
+	"play":{"rect":Rect2(78,638,234,56),"click":Vector2(195,666),"kind":"primary"},
+	"practice":{"rect":Rect2(336,638,164,56),"click":Vector2(418,666),"kind":"normal"},
+	"help":{"rect":Rect2(524,638,192,56),"click":Vector2(620,666),"kind":"normal"},
+	"settings":{"rect":Rect2(740,638,184,56),"click":Vector2(832,666),"kind":"normal"},
+	"board":{"rect":Rect2(948,638,254,56),"click":Vector2(1075,666),"kind":"normal"},
+	"pause":{"rect":Rect2(1178,630,66,66),"click":Vector2(1211,663),"kind":"normal"},
+	"back":{"rect":Rect2(938,540,184,48),"click":Vector2(1030,564),"kind":"normal"},
+	"sound":{"rect":Rect2(650,214,476,44),"click":Vector2(1022,236),"kind":"normal"},
+	"music":{"rect":Rect2(650,278,476,44),"click":Vector2(1022,300),"kind":"normal"},
+	"motion":{"rect":Rect2(650,342,476,44),"click":Vector2(1022,364),"kind":"normal"},
+	"contrast":{"rect":Rect2(650,406,476,44),"click":Vector2(1022,428),"kind":"normal"},
+	"difficulty":{"rect":Rect2(650,470,476,44),"click":Vector2(1022,492),"kind":"normal"},
+	"credits":{"rect":Rect2(748,540,166,48),"click":Vector2(831,564),"kind":"normal"},
+	"resume":{"rect":Rect2(334,395,286,56),"click":Vector2(477,423),"kind":"primary"},
+	"restart":{"rect":Rect2(660,395,286,56),"click":Vector2(803,423),"kind":"primary"},
+	"quit":{"rect":Rect2(528,478,224,52),"click":Vector2(640,504),"kind":"danger"},
+	"confirm":{"rect":Rect2(588,540,326,48),"click":Vector2(751,564),"kind":"danger"}
 }
 
 var checks := 0
@@ -40,11 +40,26 @@ func check(value: bool, detail: String) -> void:
 func _inside(rect: Rect2, point: Vector2) -> bool:
 	return point.x >= rect.position.x and point.y >= rect.position.y and point.x < rect.end.x and point.y < rect.end.y
 
+func clear_pair(a: Rect2, b: Rect2) -> bool:
+	return not a.grow(12).intersects(b)
+
 func _check_button_labels(game: Node2D, font: Font) -> void:
 	for key: String in BUTTONS:
 		var button: Button = game.buttons[key]
 		var rect: Rect2 = BUTTONS[key]["rect"]
-		var measured := font.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x
+		if not button.visible:
+			continue
+		var glyphs := font.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,20)
+		var measured := glyphs.x
+		check(glyphs.y+16 <= rect.size.y,key+" vertical text padding")
+		check(rect == button.get_rect(),key+" actual size")
+		for other: Button in game.buttons.values():
+			if other != button and other.visible:
+				check(clear_pair(rect.grow_individual(0,2,0,3),other.get_rect().grow_individual(0,2,0,3)),key+" moving gap")
+		check(Rect2(16,16,1248,688).encloses(rect.grow_individual(3,5,3,6)),key+" edge inset")
+		if game.switches.has(key):
+			var pill: Panel = game.switches[key].pill
+			check(pill.get_rect() == Rect2(340,8,64,28) and measured+30 < pill.position.x,"switch label clears knob")
 		check(measured + 16 <= rect.size.x,"%s label '%s' width plus 16 px padding fits its rectangle" % [key,button.text])
 
 func _render_frame(game: Node2D, label: String) -> void:
@@ -54,6 +69,8 @@ func _render_frame(game: Node2D, label: String) -> void:
 	check(is_instance_valid(game),label + " completes one queued draw frame without an error")
 
 func _run() -> void:
+	check(not clear_pair(Rect2(20,20,44,44),Rect2(75,20,44,44)),"eleven pixel gap rejected")
+	check(StageInk.text_font(700).get_string_size("Too long",HORIZONTAL_ALIGNMENT_LEFT,-1,20).x+16 > 44,"clipped label detected")
 	var game := Main.instantiate() as Node2D
 	root.add_child(game)
 	await process_frame
@@ -67,8 +84,8 @@ func _run() -> void:
 		var click: Vector2 = BUTTONS[key]["click"]
 		var measured := bold.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x
 		check(measured + 16 <= rect.size.x,"%s label width plus 16 px padding fits its rectangle" % key)
-		check(button.position == rect.position and button.size == rect.size,"%s keeps its original button rectangle" % key)
-		check(_inside(Rect2(button.position,button.size),click),"%s click point lies inside its unchanged rectangle" % key)
+		check(button.position == rect.position and button.size == rect.size,"%s keeps its floating button rectangle" % key)
+		check(_inside(Rect2(button.position,button.size),click),"%s click point lies inside its expected rectangle" % key)
 		var kind: String = BUTTONS[key]["kind"]
 		var text_color: Color = Palette.WHITE if kind == "danger" else Palette.NAVY
 		var fill: Color = Palette.SUN if kind == "primary" else (Palette.TOMATO if kind == "danger" else Palette.WHITE)
@@ -98,12 +115,13 @@ func _run() -> void:
 	game._process(0.0)
 	check(still_time == 0.0 and game.stage.local_time == still_time,"reduced motion keeps the title ghost drop static")
 
-	for screen_name in ["title","settings","help","credits","confirm","pause","results"]:
+	for screen_name in ["title","play","settings","help","credits","confirm","pause","results"]:
 		game.screen = ""
 		game.clock.phase = Regatta.Phase.ATTRACT
 		game.clock.outcome = {}
 		match screen_name:
 			"settings","help","credits","confirm": game.screen = screen_name
+			"play": game.clock.phase = Regatta.Phase.PLAY
 			"pause": game.clock.phase = Regatta.Phase.PAUSED
 			"results":
 				game.clock.phase = Regatta.Phase.RESULTS

@@ -2,7 +2,7 @@ extends SceneTree
 
 const Ink = preload("res://art/StageInk.gd")
 const Palette = preload("res://art/Palette.gd")
-const Harbor = preload("res://art/Harbor.gd")
+const Layout = preload("res://ui/PlayLayout.gd")
 const Postcard = preload("res://ui/Postcard.gd")
 const Controls = preload("res://ui/Controls.gd")
 const Main = preload("res://ui/Main.tscn")
@@ -63,7 +63,7 @@ func _run() -> void:
 	for sample in ["0","+60","+100"]:
 		var center_x := 640.0
 		var drawn_width: float = Ink.display_font().get_string_size(sample,HORIZONTAL_ALIGNMENT_LEFT,-1,40).x
-		var popup_left := Harbor.score_popup_left(center_x,sample,40)
+		var popup_left := center_x+Layout.award_left(sample,40)
 		check(absf((center_x-popup_left)-drawn_width/2.0) <= 1.0,"%s popup is centered using its drawn font" % sample)
 
 	var game = Main.instantiate()

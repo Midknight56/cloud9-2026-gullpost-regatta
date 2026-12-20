@@ -26,7 +26,7 @@ func _draw() -> void:
 	if summary.is_empty():
 		return
 	position.y = 0.0 if reduced else 32.0*pow(clampf((time_left-7.76)/0.24,0,1),2)
-	draw_rect(Rect2(0,0,1280,629),Color(Palette.NAVY,0.36))
+	draw_rect(Rect2(0,0,1280,720),Color(Palette.NAVY,0.36))
 	var paper := Rect2(140,72,994,512)
 	surface(paper,Palette.CREAM,8,28,10)
 	_draw_scalloped_border(paper)
@@ -36,7 +36,7 @@ func _draw() -> void:
 	say("Harbor postcard",173,185,43,INK,true,true)
 	say(alias_text,177,222,22,BLUE,true)
 	say(day,177,251,17,BLUE)
-	say(str(summary["points"]),170,353,93,INK,true,true)
+	postage(summary["points"],Vector2(177,260),0.92)
 	draw_rect(Rect2(170,365,170,6),Palette.SUN)
 	say("/ 800  POINTS",350,347,19,BLUE,true)
 	var nearest := float(summary["nearest"])
@@ -85,7 +85,7 @@ func _draw_scalloped_border(paper: Rect2) -> void:
 		index += 1
 
 func mascot_rect() -> Rect2:
-	return Rect2(426,480,64,64)
+	return Rect2(466,473,64,64)
 
 func mascot_for_points(points: int) -> String:
 	if points >= 700:
@@ -157,40 +157,27 @@ func _fit_line(value: String, max_width: float, start_size: int) -> Dictionary:
 
 func stamp(bounds: Rect2, index: int, record: Dictionary) -> void:
 	var points: int = int(record.get("points", 0))
-	var shade := GOOD if points == 100 else (BLUE if points == 60 else MISSED)
 	var status := "SEALED" if points == 100 else ("CAUGHT" if points == 60 else "MISSED")
-	var text_color := stamp_text_color(status.to_lower())
-	var inside := bounds.grow(-5)
-	surface(bounds,PALE,5,10,5)
-	for hole in range(7):
-		var x := bounds.position.x + 8.0 + hole * 13.0
-		ink_disc(Vector2(x,bounds.position.y),2.3,PAPER,true,-1,true)
-		ink_disc(Vector2(x,bounds.end.y),2.3,PAPER,true,-1,true)
-	for hole in range(9):
-		var y := bounds.position.y + 6.0 + hole * 12.0
-		ink_disc(Vector2(bounds.position.x,y),2.3,PAPER,true,-1,true)
-		ink_disc(Vector2(bounds.end.x,y),2.3,PAPER,true,-1,true)
-	draw_rect(inside,shade,false,1.0)
 	var cx := bounds.get_center().x
 	var y := bounds.position.y
-	centered("%02d" % (index+1),cx,y+22,15,text_color,true)
-	var center := Vector2(cx,y+51)
-	if landmarks():
-		landmark(index,Rect2(bounds.position+Vector2(9,35),Vector2(30,30)),shade)
-		center.x += 18
-	ink_arc(center,18,0,TAU,36,shade,1.5,true)
-	if points > 0:
-		if points == 60:
-			draw_set_transform(center, -0.24)
-			envelope(Vector2.ZERO,21,shade)
-			draw_set_transform(Vector2.ZERO)
-		else:
-			envelope(center,21,shade)
+	var hub := Vector2(cx,y+36)
+	var kind := Mark.SEALED if points == 100 else (Mark.CAUGHT if points == 60 else Mark.NEXT)
+	ink_disc(hub+Vector2(0,4),31,INK)
+	if postal_marks():
+		mark(kind,hub,0.94)
 	else:
-		for offset in [-8,0,8]:
-			ink_disc(center+Vector2(offset,0),2,shade,true,-1,true)
-	centered(status,cx,y+83,12,text_color,true)
-	centered(Course.NAMES[index],cx,y+101,12,INK)
+		ink_disc(hub,31,Color.WHITE)
+	route_icon(index,hub,34,INK)
+	var medal := hub+Vector2(23,-22)
+	ink_disc(medal,11,INK)
+	ink_disc(medal,8.5,Color.WHITE)
+	if points:
+		mark(Mark.SMALL_STAR if points == 100 else Mark.CHECK,medal,0.64)
+	else:
+		for d in [-4,4]:
+			rule(medal+Vector2(-4,d),medal+Vector2(4,-d),INK,2)
+	centered(status,cx,y+86,13,stamp_text_color(status.to_lower()),true)
+	centered(Course.NAMES[index],cx,y+102,12,INK)
 
 static func stamp_text_color(_status: String) -> Color:
 	return Palette.NAVY

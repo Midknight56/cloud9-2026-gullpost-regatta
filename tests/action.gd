@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Layout = preload("res://ui/PlayLayout.gd")
 const Harbor = preload("res://art/Harbor.gd")
 const HarborScene = preload("res://ui/Harbor.tscn")
 const Course = preload("res://sim/Course.gd")
@@ -21,11 +22,12 @@ func _run() -> void:
 	for at_y in [-200.0,0.0,545.0,1200.0]:
 		var drawn_bottom: float = at_y+Harbor.bag_anchor_offset().y+Flight.BAG_RADIUS*Harbor.BAG_DRAW_SCALE
 		check(is_equal_approx(drawn_bottom,at_y+Flight.BAG_RADIUS),"scaled bag bottom stays at its anchor")
-	check(is_equal_approx(Harbor.popup_offset(1.0,true),-36.0), "moving popup rises 36 px")
-	check(is_equal_approx(Harbor.popup_offset(1.0,false),0.0), "reduced motion keeps popup still")
-	check(is_equal_approx(Harbor.popup_alpha(0.79,true),1.0), "popup stays opaque before fade")
-	check(is_equal_approx(Harbor.popup_alpha(1.0,true),0.0), "popup fades by its end")
-	check(is_equal_approx(Harbor.popup_alpha(1.0,false),1.0), "reduced motion keeps popup opaque")
+	check(Layout.burst_scale(0.0,true) < Layout.burst_scale(0.14,true),"award opens on contact")
+	check(Layout.burst_scale(0.0,false) == 1.0,"reduced motion keeps the award still")
+	for half in [105.0,134.7,135.0]:
+		for delta in [-300.0,-59.0,0.0,59.0,300.0]:
+			var end := Harbor.rail_endpoint(640.0,640.0+delta,half)
+			check(is_equal_approx(end,640.0+signf(delta)*minf(half,absf(delta))),"rail cap shows contact or nearest end")
 	check(Harbor.shake_offset(0.05,true,false) == Vector2.ZERO, "reduced motion disables shake")
 	check(Harbor.shake_offset(0.05,false,true) == Vector2.ZERO, "miss disables shake")
 	check(Harbor.shake_offset(0.18,true,true) == Vector2.ZERO, "shake ends after 0.18 seconds")
@@ -33,13 +35,12 @@ func _run() -> void:
 	for step in range(181):
 		var offset: Vector2 = Harbor.shake_offset(step / 1000.0,true,true)
 		check(offset.length() <= 5.00001,"shake stays within five pixels")
-	var left_hud := Rect2(36,84,267,143)
-	var right_hud := Rect2(968,82,277,149)
 	for slot in range(Course.STOPS.size()):
 		for ferry_x in range(455,826):
-			var popup: Rect2 = Harbor.popup_bounds(float(ferry_x))
-			check(not popup.intersects(left_hud),"popup avoids left HUD for slot %d at x %d" % [slot,ferry_x])
-			check(not popup.intersects(right_hud),"popup avoids right HUD for slot %d at x %d" % [slot,ferry_x])
+			var bubble := Layout.bubble(ferry_x,Course.deck_half(slot,false,"booth"),false,false,false)
+			var popup := Layout.burst(bubble)
+			check(not popup.intersects(Layout.STOP),"award clears stop")
+			check(not popup.intersects(Layout.SCORE),"award clears score")
 	var stage = HarborScene.instantiate()
 	root.add_child(stage)
 	var cases: Array[Dictionary] = [

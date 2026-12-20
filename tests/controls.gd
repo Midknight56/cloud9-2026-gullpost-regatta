@@ -258,6 +258,7 @@ func _run() -> void:
 	game._input(key(KEY_ENTER))
 	check(game.clock.phase == Regatta.Phase.CUE and game.held_sources.has("key-%d" % KEY_ENTER),"next guest starts with a fresh press")
 	check_booth_bridge(game)
+	check_receipt(game)
 	print("%d injected control checks, %d failures" % [checks,failures.size()])
 	for detail in failures:
 		printerr(detail)
@@ -430,3 +431,45 @@ func check_sound(game) -> void:
 	sound.sound("seal")
 	for voice in sound.get_children():
 		check(not voice.playing,"master mute overrides all voices")
+
+func check_receipt(game) -> void:
+	game.held_sources.clear()
+	game.screen = ""
+	game.foreground = true
+	game.clock.begin(0)
+	for tick in range(1,21):
+		game.clock.frame(tick*100000)
+	check(game._can_prompt() and game._receipt().is_empty(),"first ready bag has no prior grade")
+	check(not game.buttons.pause._has_point(Vector2.ONE) and game.buttons.pause._has_point(Vector2(33,33)),"round pause target")
+	game._unhandled_input(start_input("mouse",true,Vector2(347,666)))
+	check(game.clock.queued == -1,"route badge cannot drop")
+	game.held_sources["mouse"] = true
+	check(not game._can_prompt(),"held control hides prompt")
+	game.held_sources.clear()
+	for tick in range(21,40):
+		game.clock.frame(tick*100000)
+	check(game.clock.press(3950000) and not game._can_prompt(),"queue hides prompt")
+	for tick in range(40,52):
+		game.clock.frame(tick*100000)
+	check(not game.clock.press(5100000) and not game._can_prompt(),"contact lock ignores second input")
+	for tick in range(52,79):
+		game.clock.frame(tick*100000)
+	check(game.clock.press(7818000),"second drop accepted")
+	for tick in range(79,146):
+		game.clock.frame(tick*100000)
+	check(game.clock.slot == 2 and game._receipt().get("slot") == 1 and game._receipt().get("points") == 60,"old lantern receipt on the next stop")
+	check(game.clock.score().points == 160 and game._can_prompt(),"one score and next bag")
+	game.clock.interrupt(14500000,"test")
+	check(not game._can_prompt() and game._receipt().is_empty(),"pause clears overlays")
+	game.clock.resume(14600000)
+	check(game._receipt().get("points") == 60 and game._can_prompt(),"resume rebuilds receipt")
+	check(game.clock.press(14600000) and game._receipt().is_empty(),"new press clears prior feedback")
+	game.clock.begin(0)
+	for tick in range(1,55):
+		game.clock.frame(tick*100000)
+	game.clock.frame(5499999)
+	check(game._can_prompt(),"last legal tick shows call")
+	game.clock.frame(5500000)
+	check(not game._can_prompt() and game._distance(game._receipt()) == "No bag released","timeout hides call and distance")
+	game.clock.attract()
+	check(game._receipt().is_empty(),"title has no stale grade")

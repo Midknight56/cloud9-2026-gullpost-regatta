@@ -81,6 +81,7 @@ func check_qr_layout() -> void:
 	for rows in range(21,66,4):
 		var box: Rect2 = postcard.qr_box(rows)
 		check(box.end.y <= 545.0 or rows > 57,"QR box with %d rows stays above the footer rule" % rows)
+		check(not box.intersects(postcard.mascot_rect()),"mascot clears code")
 		check(box.end.x <= paper.end.x and not box.intersects(stamps[7]) and not box.intersects(stamps[4]),"QR box with %d rows stays clear" % rows)
 	postcard.free()
 func check_wording_and_title() -> void:

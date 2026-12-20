@@ -6,13 +6,8 @@ const Course = preload("res://sim/Course.gd")
 const Palette = preload("res://art/Palette.gd")
 const StageInk = preload("res://art/StageInk.gd")
 
-const LEFT_CARD := Rect2(36,84,267,143)
-const RIGHT_CARD := Rect2(968,82,277,149)
-const BUBBLE := Rect2(40,470,170,150)
-const FERRY := Rect2(455,420,370,200)
-const VERSION_PILL := Rect2(472,644,50,47)
-const KEY_PILL := Rect2(528,644,205,47)
-const PRACTICE_HINT := Rect2(846,566,394,44)
+const Layout = preload("res://ui/PlayLayout.gd")
+const Swing = preload("res://sim/Swing.gd")
 
 var checks := 0
 var failures: Array[String] = []
@@ -38,44 +33,97 @@ func set_outcome(game: Node2D, points: int, at: float = 0.95) -> void:
 	game.clock.slot_tick = 120
 
 func check_bubble_clear(game: Node2D, state_name: String) -> void:
-	check(not BUBBLE.intersects(FERRY),state_name + " mascot bubble avoids the ferry")
-	check(not BUBBLE.intersects(LEFT_CARD) and not BUBBLE.intersects(RIGHT_CARD),state_name + " mascot bubble avoids HUD cards")
-	check(game.buttons.size() == 17,state_name + " scene has all 17 button rectangles")
-	for key: String in game.buttons:
-		var button: Button = game.buttons[key]
-		var bounds := Rect2(button.position,button.size)
-		check(not BUBBLE.intersects(bounds),state_name + " mascot bubble avoids the %s button" % key)
-	if game.clock.flight != null:
-		var point: Vector2 = game.clock.flight.point(maxf(0.0,(game.clock.slot_tick-game.clock.release_tick)*Course.STEP))
-		var bag_bounds := Rect2(point-Vector2(18,18),Vector2(36,36))
-		check(not BUBBLE.intersects(bag_bounds),state_name + " mascot bubble avoids the bag")
+	check(game.buttons.size() == 17,state_name+" keeps all 17 controls")
+	var half := Course.deck_half(game.clock.slot,game.clock.practice,game.difficulty)
+	var x: float = game.stage.ferry_center()
+	var bubble := Layout.bubble(x,half,game.stage.still,game.clock.practice,game.reduce_motion)
+	var parts := [Layout.tail(bubble),Layout.burst(bubble),bubble.grow_individual(0,0,0,8)]
+	var hit: Dictionary = game._receipt()
+	if not hit.is_empty():
+		parts.append(Layout.portrait(Layout.pose(hit.points)).grow(4))
+	for part: Rect2 in parts:
+		for obstacle: Rect2 in [Layout.STOP,Layout.SCORE,Layout.WIND,Layout.hull(x,half),Layout.cabin(x,half)]:
+			check(not part.intersects(obstacle),state_name+" clears cards and full ferry")
+		for button: Button in game.buttons.values():
+			if button.visible:
+				check(not part.intersects(button.get_rect()),state_name+" clears visible buttons")
 	check_hud_boxes_clear(game,state_name)
 
 func check_hud_boxes_clear(game: Node2D, state_name: String) -> void:
-	var boxes: Array[Dictionary] = [
-		{"name":"left HUD card","bounds":LEFT_CARD},
-		{"name":"right HUD card","bounds":RIGHT_CARD},
-		{"name":"ferry","bounds":FERRY},
-		{"name":"footer version","bounds":VERSION_PILL},
-		{"name":"footer keys","bounds":KEY_PILL}
-	]
-	if not game.clock.outcome.is_empty():
-		boxes.append({"name":"result bubble","bounds":BUBBLE})
-	if game.clock.phase == Regatta.Phase.PLAY:
-		for stamp in range(8):
-			boxes.append({"name":"stamp %d" % (stamp+1),"bounds":Rect2(44+stamp*55,647,40,40)})
-		if game.clock.practice:
-			boxes.append({"name":"practice hint","bounds":PRACTICE_HINT})
-	for key: String in game.buttons:
-		var button: Button = game.buttons[key]
+	var boxes: Array[Rect2] = [Layout.STOP,Layout.SCORE,Layout.WIND,Layout.TIMER,Layout.KEYS]
+	if game._can_prompt():
+		boxes.append(Layout.GUIDE if game.clock.practice else Layout.PROMPT)
+	if game.clock.practice:
+		boxes.append(Layout.HINT)
+	for i in range(8):
+		boxes.append(Rect2(Layout.pin(i,game.clock.slots.size())-Vector2(32,32),Vector2(64,69)))
+	for button: Button in game.buttons.values():
 		if button.visible:
-			boxes.append({"name":"%s button" % key,"bounds":Rect2(button.position,button.size)})
-	for first in range(boxes.size()):
-		for second in range(first+1,boxes.size()):
-			var first_box: Dictionary = boxes[first]
-			var second_box: Dictionary = boxes[second]
-			check(not (first_box["bounds"] as Rect2).intersects(second_box["bounds"] as Rect2),
-				"%s %s avoids %s" % [state_name,first_box["name"],second_box["name"]])
+			boxes.append(button.get_rect())
+	for i in range(boxes.size()):
+		for j in range(i+1,boxes.size()):
+			check(not boxes[i].intersects(boxes[j]),state_name+" cards and controls clear")
+
+func check_sweep() -> void:
+	# Independent painted limits including rocking, shake and filtering.
+	for half in [105.0,134.7,135.0]:
+		for step in range(3701):
+			var x := 455.0+step/10.0
+			var hull := Rect2(x-half-54,520,half*2+111,105)
+			var cabin := Rect2(x,475,half+65,100)
+			for reduced in [true,false]:
+				var bubble := Layout.bubble(x,half,false,half == 135.0,reduced)
+				for part: Rect2 in [bubble.grow_individual(0,0,0,8),Layout.tail(bubble),Layout.burst(bubble),Rect2(9,441,249,279),Layout.PROMPT,Layout.GUIDE]:
+					check(not part.intersects(hull) and not part.intersects(cabin),"clear across ferry sweep")
+				check(not Layout.HINT.intersects(hull) and not Layout.HINT.intersects(cabin),"practice hint clear")
+			for i in range(8):
+				check(not Layout.tag(i,x,half).intersects(hull),"next tag avoids keel")
+	check(Layout.bubble(743,105,false,false,false) == Layout.LOW,"lower bubble fits with room to spare")
+	check(Layout.bubble(455,105,false,false,false) == Layout.HIGH,"unsafe low bubble moves entirely above")
+	check(Layout.LOW.intersects(Layout.hull(540,105)),"deliberate crossing fails clearance")
+	for slot in range(8):
+		for tick in range(1,Course.RELEASE_TICKS+1):
+			var time := tick*Course.STEP
+			var start := Swing.position(time,Course.STOPS[slot].x)
+			var held := Rect2(start-Vector2(33,52),Vector2(66,102))
+			check(not Layout.PROMPT.intersects(held) and not Layout.burst(Layout.LOW).intersects(held),"sack clears call and award")
+			var trace := Course.bag(slot,time)
+			var hit := Course.contact(slot,trace,0,1,true)
+			var prev := start
+			for j in range(1,16):
+				var point := trace.point(hit.elapsed*j/15.0)
+				var swept := Rect2(prev,Vector2.ZERO).expand(point).grow(6)
+				check(not swept.intersects(Layout.GUIDE) and not swept.intersects(Layout.HIGH) and not swept.intersects(Layout.burst(Layout.HIGH)),"projection clears practice feedback")
+				check(swept.position.x-32 > 258 and swept.end.x+32 < Layout.WIND.position.x,"flight stays in clear channel")
+				prev = point
+			var ring := Rect2(hit.bag-37,496,74,90)
+			check(not ring.intersects(Layout.HIGH) and not ring.intersects(Layout.burst(Layout.HIGH)),"contact feedback clears landing ring")
+
+func check_poses() -> void:
+	for pose: String in Layout.POSES:
+		var image := StageInk.plate("res://art/reactions/mascot-"+pose+".png",Layout.POSES[pose]).get_image()
+		var bounds := Layout.portrait(pose)
+		var clear := true
+		var tail := Layout.tail(Layout.LOW)
+		var count := 0
+		for y in range(image.get_height()):
+			var row := bounds.position.y+y*bounds.size.y/image.get_height()
+			if row > Layout.LOW.end.y+18:
+				break
+			for x in range(image.get_width()-1,-1,-1):
+				if image.get_pixel(x,y).a < 0.12:
+					continue
+				var right := bounds.position.x+x*bounds.size.x/image.get_width()+4
+				var edge := Layout.LOW.position.x
+				if absf(row-tail.get_center().y) < 32:
+					edge = minf(edge,tail.position.x-4+maxf(0,absf(row-tail.get_center().y)-4)*1.1)
+				if right >= edge:
+					clear = false
+				count += 1
+				break
+		check(clear and count > 100,pose+" visible silhouette avoids bubble and tail")
+
+
 
 func _run() -> void:
 	if DisplayServer.get_name() == "headless":
@@ -140,27 +188,43 @@ func _run() -> void:
 	check(StageInk.plate("res://art/mascot-wink.png",Vector2(300,300)) != null,"wink mascot loads at 300x300")
 	check(StageInk.plate("res://art/mascot-gasp.png",Vector2(300,300)) != null,"gasp mascot loads at 300x300")
 
+	for method in ["_receipt","_can_prompt","_draw_postage","_draw_route","_draw_paper","_draw_prompt"]:
+		check(game.has_method(method),method+" draws the live route")
+	for pose in ["wink","cheer","gasp"]:
+		check(ResourceLoader.exists("res://art/reactions/mascot-"+pose+".png"),pose+" portrait")
 	var standard := StageInk.text_font(700)
 	var display := StageInk.display_font()
-	fit(standard,"TODAY'S MAIL RUN",15,231,"left card title fits")
-	fit(display,"01",32,48,"stop number fits the badge")
+	check_poses()
+	check_sweep()
+	fit(display,"8",56,70,"single digit")
 	for name: String in Course.NAMES:
-		fit(standard,name,22,171,"ferry name '%s' fits beside the badge" % name)
-	fit(standard,"STOP 1 OF 8",14,171,"stop count fits below the ferry name")
-	fit(standard,"POSTAGE EARNED",15,240,"right card title fits")
-	fit(display,"800",42,110,"postage total fits")
-	fit(standard,"/ 800",22,112,"postage maximum fits")
-	fit(standard,"8 centered  ·  8 caught",18,240,"postage summary fits")
-	fit(standard,"Strong eastward",16,196,"wind description fits the pill")
-	fit(standard,"Hatch sealed",20,220,"delivery result fits")
-	fit(standard,"SPACE / ENTER / TAP / A",18,300,"tap prompt fits its pill")
-	fit(standard,"OVERBOARD!",18,150,"mascot bubble message fits")
-	for size in [14,15,16,18,20,22,32,42]:
-		check(size >= 14,"HUD text size %d remains readable" % size)
+		var adjusted: Dictionary = game._fit_title_line(name,188,33,true)
+		check(adjusted.text == name and adjusted.size >= 23,"complete stop name")
+		fit(display,name,adjusted.size,188,"pictured stop name")
+	for stop: Vector3 in Course.STOPS:
+		fit(standard,game._breeze(stop.z),21,187,"signed wind")
+	for value in ["8 centered","8 caught"]:
+		fit(standard,value,17,86,"postage chip")
+	for value in ["Deck catch!","Hatch sealed!","Overboard!","Too late!"]:
+		fit(display,value,40 if value in ["Overboard!","Hatch sealed!"] else 49,242,"receipt title")
+	fit(display,"TAP TO DROP!",32,202,"release call")
+	fit(display,"/ 800",33,92,"maximum")
+	for total in [0,60,100,160,600,800]:
+		var span := 0.0
+		for digit in str(total):
+			span += game.DIGIT_WIDTHS[int(digit)]/1.5
+		check(span+12 <= 184,"postage leaves the denominator clear")
+	for done in range(9):
+		var raised := 0
+		for i in range(8):
+			if Layout.pin(i,done).y < 666:
+				raised += 1
+		check(raised == int(done < 8),"NEXT only on first unresolved badge")
+	check(Palette.contrast(Color("#14795f"),Palette.WHITE) >= 4.5,"small teal lettering meets contrast")
 	for fill in [Palette.WHITE,Palette.CREAM,Palette.SUN,Palette.MINT]:
 		check(Palette.contrast(Palette.NAVY,fill) >= 4.5,"navy HUD text meets 4.5:1 contrast on %s" % fill.to_html())
 
 	print("%d checks, %d failures" % [checks,failures.size()])
-	for failure in failures:
+	for failure in failures.slice(0,20):
 		printerr("FAIL: " + failure)
 	quit(0 if failures.is_empty() else 1)
