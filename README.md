@@ -1,5 +1,7 @@
 # Gullpost Regatta
 
+![The gull carries a mail bag over the harbor](docs/evidence/0.5.0/hud-flying.png)
+
 ## Judging criteria at a glance
 
 | Criterion | Where to look |
