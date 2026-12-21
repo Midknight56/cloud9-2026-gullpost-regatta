@@ -49,7 +49,9 @@ def clip(name, start_abs, seconds, label):
     target = OUT / f"{label}.mp4"
     if os.environ.get("REUSE") and target.exists():
         return target
-    run("-f", "concat", "-safe", "0", "-i", listing, "-vf", f"fps={FPS},scale=1920:1080,format=yuv420p",
+    # The last listed frame has no duration of its own and would add one frame to every clip (0.033 s per cut, about 0.47 s
+    # over the film), so the picture would drift behind the captions, the voice and the game sound. The frame count fixes that.
+    run("-f", "concat", "-safe", "0", "-i", listing, "-vf", f"fps={FPS},scale=1920:1080,format=yuv420p", "-frames:v", ticks,
         "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", "-an", target)
     listing.unlink()
     return target
@@ -82,7 +84,7 @@ for label, source, start, seconds in segments:
 silent = OUT / "silent.mp4"
 (OUT / "concat.txt").write_text("\n".join(f"file '{p.as_posix()}'" for p in parts))
 run("-f", "concat", "-safe", "0", "-i", OUT / "concat.txt", "-c", "copy", silent)
-total = sum(s for *_, s in segments)
+total = sum(round(s * FPS) for *_, s in segments) / FPS   # whole frames: the sound is exactly as long as the picture
 
 log = (REPO / "docs" / "JETBRAINS-LOG.md").read_text(encoding="utf-8")
 tasks = len(re.findall(r"Junie task", log))
@@ -91,8 +93,9 @@ rider = re.search(r"with ([\d,]+) reports", (REPO / "docs" / "RIDER.md").read_te
 cum = {}
 pos = 0.0
 for label, _, _, seconds in segments:
-    cum[label] = (pos, pos + seconds)
-    pos += seconds
+    frames_here = round(seconds * FPS) / FPS
+    cum[label] = (pos, pos + frames_here)
+    pos += frames_here
 
 captions = [
     (0.0, 4.6, "Gullpost Regatta: a one tap mail drop game for a Cloud9 booth."),
@@ -137,7 +140,9 @@ srt.write_text("\n\n".join(f"{i}\n{stamp(a)} --> {stamp(b - 0.05)}\n{text}" for 
 
 # the game sound: normalised, padded with silence to the film length
 audio = OUT / "sound.wav"
-run("-i", OUT / "game.webm", "-af", f"loudnorm=I=-22:TP=-3:LRA=8,apad=whole_dur={total:.3f}", "-ar", "48000", "-ac", "2", "-t", f"{total:.3f}", audio)
+run("-i", OUT / "game.webm", "-af", "loudnorm=I=-22:TP=-3:LRA=8,aresample=48000:async=1:first_pts=0,apad", "-ac", "2", "-t", f"{total:.6f}", audio)
+# loudnorm starts its output 2 ms late. The resample fills that gap with silence, then endless silence follows and the cut at
+# the film length makes the sound exactly as long as the picture.
 
 film = OUT / "gullpost-regatta-silent-voice.mp4"
 
