@@ -1,5 +1,9 @@
 # Gullpost Regatta
 
+In 1874, Captain J.W. Westcott began to row a small boat out to the cargo ships passing Detroit. The ships did not stop. A crew threw him a rope and lowered a bucket, and he filled the bucket while the moving ship towed him along. People called it "mail in the pail". The company still does the job today, with more than 6,000 trips a year, and its mail boat has its own ZIP code, 48222. ([Detroit Historical Society](https://detroithistorical.org/learn/encyclopedia-of-detroit/jw-westcott-company))
+
+Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their next match. Time eight crane drops, stamp an illustrated harbor postcard and see your daily rank. The game runs in Godot 4.7.2 with GDScript and WebGL 2. The companion board uses browser-local IndexedDB. It reads results while the booth is offline.
+
 ![The gull carries a mail bag over the harbor](docs/evidence/0.5.0/hud-flying.png)
 
 ## Judging criteria at a glance
@@ -11,10 +15,6 @@
 | Potential Impact | A 42-second ranked round, automatic return at 50 seconds and a local spectator display. |
 | Quality of the Idea | Carry the bag's momentum while predicting an independently moving ferry and a steady breeze. |
 | Presentation | The running booth export, optional practice dots and a genuine score arriving on the second display. |
-
-## In short
-
-Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their next match. Time eight crane drops, stamp an illustrated harbor postcard and see your daily rank. The game runs in Godot 4.7.2 with GDScript and WebGL 2. The companion board uses browser-local IndexedDB. It reads results while the booth is offline.
 
 ## Play in one minute
 
@@ -133,7 +133,6 @@ python -B tests/landmark_check.py
 The optional Pillow comparison reads all three sets of screenshots. It checks the painted layers, compares the eight rendered shoreline marks against every postcard stamp and measures the physical span of the scoring rail in the captured frames.
 
 See the [license](LICENSE) and [asset notices](THIRD-PARTY-NOTICES.md).
-
 
 ## Version notes
 
