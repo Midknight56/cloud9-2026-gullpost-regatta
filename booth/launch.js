@@ -25,8 +25,15 @@
 	window.addEventListener("keydown", (event) => {
 		if (!isInitialsEvent(event)) return;
 		heldInputs.clear();
-		if (event.key === " " || event.key === "Enter") event.preventDefault();
 		event.stopImmediatePropagation();
+		if (event.key !== " " && event.key !== "Enter") return;
+		event.preventDefault();
+		if (event.repeat || event.isComposing) return;
+		if (event.target === initialsInput) {
+			if (event.key === "Enter") initials.requestSubmit();
+			return;
+		}
+		if (event.target.tagName === "BUTTON") event.target.click();
 	}, true);
 
 	function hideInitials() {

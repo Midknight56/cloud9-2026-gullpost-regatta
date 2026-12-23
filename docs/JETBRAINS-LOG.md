@@ -34,3 +34,6 @@
 | 2026-12-19 20:06 | lane lead, by hand | 0.5.0 text and version pass: credits line and notices say the pictures were made for this project, README art paragraph, version 0.4.1 to 0.5.0 in 24 files, E2E doc renamed to docs/E2E.md and rebuilt from the 0.5.0 run, AI_SHOWCASE lines | task/release-0.5.0 | finished | n/a |
 | 2026-12-19 22:24 | lane lead, by hand | review fixes on the look match build: AI_SHOWCASE.md shortened, 12 unit gap under the countdown bar (with a test for every HUD box), round pause button swallows taps only inside its circle (with a test), three unused pictures removed (1.8 MB), page backdrop made from the new harbour picture | task/match-c-lane | finished | n/a |
 | 2026-12-20 16:47 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy | task/film-0.5.0 | finished, 1,098 reports | 1 |
+| 2026-12-23 10:19 | JetBrains Air (command line tool, one coding agent) | docs/tasks/12-air-fault-hunt.md: 8 possible faults checked; the worst one fixed with a test that failed first: the QR code kept the bird name after a guest saved initials | air-hunt | finished | 2.3 |
+| 2026-12-23 10:38 | Junie task (Junie Lite) | gp-13-enter-key | air-hunt | finished | 5 |
+| 2026-12-23 10:52 | lane lead, by hand | after task 13: the host test presses 1, Space, Enter and Tab in the initials bar | air-hunt | done | - |

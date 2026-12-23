@@ -43,6 +43,13 @@ async function rankedTurn(page) {
 	return page.evaluate(() => Gullpost.state().run);
 }
 
+function turnState(page) {
+	return page.evaluate(() => {
+		const { phase, run } = Gullpost.state();
+		return { phase, run };
+	});
+}
+
 async function main() {
 	if (os.freemem() < 8 * 1024 * 1024 * 1024) throw Error("Host browser test stopped: less than 8 GB of free memory.");
 	if (!(await fs.access(path.join(stage, "index.wasm")).then(() => true, () => false))) {
@@ -173,12 +180,14 @@ async function main() {
 				await initialsInput.pressSequentially("a1b2c");
 				assert.equal(await initialsInput.inputValue(), "ABC");
 				const beforeKeys = await game.evaluate(() => Gullpost.state());
-				for (const key of ["1", "Space", "Enter"]) await initialsInput.press(key);
-				assert.equal(await game.evaluate(() => Gullpost.state().phase), "results");
-				assert.equal(await game.evaluate(() => Gullpost.state().run), beforeKeys.run);
-				await initials.getByRole("button", { name: "Save" }).click();
-				await initials.waitFor({ state: "hidden" });
+				for (const key of ["1", "Space"]) await initialsInput.press(key);
+				assert.deepEqual(await turnState(game), { phase: "results", run: beforeKeys.run }, "keys in the initials box never reach the game");
+				assert.equal(await initials.isVisible(), true, "Space in the initials box leaves the bar open");
+				await initialsInput.press("Enter");
+				await initials.waitFor({ state: "hidden", timeout: 1000 });
 				assert.equal(await game.evaluate(() => document.activeElement.id), "canvas", "saving initials restores game keyboard focus");
+				await game.waitForTimeout(400);
+				assert.deepEqual(await turnState(game), { phase: "results", run: beforeKeys.run }, "the Enter that saves the initials does not start a new turn");
 				await board.waitForFunction((id) => GullpostBoard.readBoard().then((rows) => rows.find((row) => row.id === id)?.alias === "ABC"), run);
 				assert.equal(await game.evaluate((id) => Gullpost.alias(id), run), "ABC");
 				const postcardData = await game.evaluate((id) => {
@@ -222,8 +231,13 @@ async function main() {
 				const initials = game.locator("#initials");
 				await initials.waitFor({ state: "visible", timeout: 2000 });
 				const randomAlias = await game.evaluate((id) => Gullpost.alias(id), run);
-				await initials.getByRole("button", { name: "Skip" }).click();
-				await initials.waitFor({ state: "hidden" });
+				await initials.locator("input").focus();
+				for (let press = 0; press < 2; press += 1) await game.keyboard.press("Tab");
+				assert.equal(await game.evaluate(() => document.activeElement.id), "initials-skip", "Tab reaches Skip");
+				await game.keyboard.press("Enter");
+				await initials.waitFor({ state: "hidden", timeout: 1000 });
+				await game.waitForTimeout(400);
+				assert.deepEqual(await turnState(game), { phase: "results", run }, "the Enter that skips does not start a new turn");
 				assert.equal(await game.evaluate(() => document.activeElement.id), "canvas", "skipping initials restores game keyboard focus");
 				assert.equal(await game.evaluate((id) => Gullpost.alias(id), run), randomAlias, "skipping initials keeps the random alias");
 			}
