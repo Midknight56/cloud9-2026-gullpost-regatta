@@ -17,6 +17,7 @@ const matrixPath = path.join(__dirname, `.host-qr-matrix-${process.pid}.txt`);
 const stopNames = ["Breakwater", "Old Lantern", "Sunward Shoal", "East Lock", "Salt Wharf", "Tern Channel", "Signal Point", "Outer Light"];
 const dropTimes = [2000, 750, 2460, 950, 635, 3100, 2190, 2210];
 
+// The two waits after a tap only wait for the next label. booth.cjs checks the speed of the game, so a busy PC may take its time here.
 async function rankedTurn(page) {
 	await page.locator("#canvas").focus();
 	await page.keyboard.press("Space");
@@ -31,8 +32,8 @@ async function rankedTurn(page) {
 		const at = performance.now();
 		await delay(Math.max(0, dropTimes[stop] - (performance.now() - at)));
 		await page.keyboard.press("Space");
-		await page.waitForFunction(() => !Gullpost.state().label.endsWith("Tap to drop"), null, { timeout: 1200 });
-		await page.waitForFunction(() => /sealed|catch|Overboard|Too late/.test(Gullpost.state().label), null, { timeout: 1800 });
+		await page.waitForFunction(() => !Gullpost.state().label.endsWith("Tap to drop"), null, { timeout: 5000 });
+		await page.waitForFunction(() => /sealed|catch|Overboard|Too late/.test(Gullpost.state().label), null, { timeout: 5000 });
 		if (process.env.GULLPOST_SHOTS && stop < 4) {
 			await delay(160);
 			await fs.mkdir(process.env.GULLPOST_SHOTS, { recursive: true });

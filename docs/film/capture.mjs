@@ -89,8 +89,9 @@ async function recorder(name, page) {
   fs.mkdirSync(dir, { recursive: true });
   const cdp = await context.newCDPSession(page);
   const list = []; let last = -1; let n = 0;
-  cdp.on('Page.screencastFrame', async ({ data, sessionId }) => {
-    const t = now();
+  // Each picture keeps the time Chrome made it, not the time it came in. On a busy PC an older picture can come in late: it is left out.
+  cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
+    const t = metadata.timestamp - clock0 / 1000;
     if (t - last >= 1 / 30 - 0.002) {
       last = t; const file = path.join(dir, String(n++).padStart(6, '0') + '.jpg');
       fs.writeFileSync(file, Buffer.from(data, 'base64')); list.push([+t.toFixed(3), path.basename(file)]);
