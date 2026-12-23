@@ -18,8 +18,10 @@ static func pose(points: int) -> String:
 	return "cheer" if points == 100 else ("wink" if points == 60 else "gasp")
 
 static func portrait(name: String) -> Rect2:
+	# Every gull stands on the bottom edge of the screen, so the flat lower edge of the picture never shows.
 	var size: Vector2 = POSES[name]
-	return Rect2(Vector2(13.33,445.33),size*((200.0 if name == "cheer" else 240.0)/size.x))
+	var fit := size*((232.0 if name == "cheer" else 240.0)/size.x)
+	return Rect2(Vector2(6.0 if name == "cheer" else 13.33,maxf(445.33,721.0-fit.y)),fit)
 
 static func pin(index: int, completed: int) -> Vector2:
 	return Vector2(346.67+76*index,656 if index == completed else 666.67)

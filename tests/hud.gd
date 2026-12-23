@@ -129,6 +129,7 @@ func check_poses() -> void:
 				count += 1
 				break
 		check(clear and count > 100,pose+" visible silhouette avoids bubble and tail")
+		check(bounds.end.y >= 720 and bounds.position.x >= 0,pose+" stands on the bottom edge of the screen")
 
 
 

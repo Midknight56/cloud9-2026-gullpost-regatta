@@ -13,7 +13,7 @@ The rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 
 | `res://tests/action.gd` | 6,153 checks, 0 failures |
 | `res://tests/look.gd` | 123 checks, 0 failures |
 | `res://tests/scene.gd` | 73 checks, 0 failures |
-| `res://tests/hud.gd` | 352,937 checks, 0 failures |
+| `res://tests/hud.gd` | 352,940 checks, 0 failures |
 | `res://tests/screens.gd` | 323 checks, 0 failures |
 | `tools/test_pixels.ps1` | 18 scene, 70 hud and 25 screen picture checks, 0 failures |
 | `node tests/logic.cjs` | 17 checks, 0 failures (QR matrix decoded by OpenCV) |
@@ -22,7 +22,7 @@ The rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 
 | `node tests/booth-faults.cjs` | 18 offline cases, 0 errors, 0 outside requests |
 | `node tests/e2e.cjs` | 36 of 36 rows pass, see [E2E.md](E2E.md) |
 
-Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,977,022 bytes, SHA-256 `cc75ec05b9639f6b7c7baa00fe79b2e39b31ae5b3c69ca84e703bbad5398fb0c`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 972 reports, triaged.
+Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,977,080 bytes, SHA-256 `1e310593b0c956781a441f8428688673cf43b1f8d74d692ec02a0c28433caa94`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 972 reports, triaged.
 
 Not verified: physical controls, a venue display and human play of the Booth setting.
 

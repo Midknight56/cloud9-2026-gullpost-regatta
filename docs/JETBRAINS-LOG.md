@@ -52,3 +52,5 @@
 | 2026-12-23 17:15 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy | film-take | finished, 981 reports, five of them listed twice on a busy PC | 1.7 |
 | 2026-12-23 17:20 | lane lead, by hand | tests/look-pages.cjs used a file server that turns calls away when more than five wait, so a picture was missing on a busy PC. Its server holds 128 calls now | film-take | done | - |
 | 2026-12-23 17:41 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy of the final code | film-take | finished, 972 reports | 0.9 |
+| 2026-12-23 18:20 | lane lead, by hand | the gull that cheers a perfect drop floated over the water, so its flat lower edge showed. It stands on the bottom edge of the screen now, like the other two, and it is 16 percent bigger. The new check in tests/hud.gd failed first | gull-stands | done | - |
+| 2026-12-23 18:30 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy of the final code | gull-stands | finished, 972 reports | 1.5 |

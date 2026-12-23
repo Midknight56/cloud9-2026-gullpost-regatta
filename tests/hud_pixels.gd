@@ -39,7 +39,7 @@ func count_confetti_pixels(image: Image, bounds: Rect2i) -> int:
 		count += count_near(image,color,0.05,bounds)
 	return count
 
-func portrait_matches(image: Image, pose: String, width: float) -> bool:
+func portrait_matches(image: Image, pose: String, at: Vector2, width: float) -> bool:
 	# Compare opaque samples to each original picture, including feather shading.
 	var texture := load("res://art/reactions/mascot-"+pose+".png") as Texture2D
 	if not texture:
@@ -48,9 +48,9 @@ func portrait_matches(image: Image, pose: String, width: float) -> bool:
 	var scale_by := width/source.get_width()
 	var sampled := 0
 	var matched := 0
-	for y in range(450,mini(718,445+int(scale_by*source.get_height())),4):
-		for x in range(20,mini(208,13+int(width)),4):
-			var reference := source.get_pixel(int((x+0.5-13.33)/scale_by),int((y+0.5-445.33)/scale_by))
+	for y in range(int(at.y)+5,mini(718,int(at.y)+int(scale_by*source.get_height())),4):
+		for x in range(int(at.x)+7,mini(208,int(at.x)+int(width)),4):
+			var reference := source.get_pixel(int((x+0.5-at.x)/scale_by),int((y+0.5-at.y)/scale_by))
 			if reference.a > 0.98:
 				sampled += 1
 				if near_color(image.get_pixel(x,y),reference,0.09):
@@ -215,7 +215,9 @@ func _run() -> void:
 		check(count_near(image,color,0.12,Rect2i(318,639,57,54)) > 200,state+" completed stamp colour")
 		check(count_near(image,Palette.WHITE,0.04,Rect2i(46,249,202,100)) > 8500,state+" upper speech")
 		var pose: String = {"sealed":"cheer","caught":"wink","missed":"gasp"}[state]
-		check(portrait_matches(image,pose,200 if state == "sealed" else 240),state+" large portrait")
+		# The cheering gull holds its wings out. All three stand on the bottom edge of the screen.
+		var at := Vector2(6,495.26) if state == "sealed" else Vector2(13.33,445.33)
+		check(portrait_matches(image,pose,at,232 if state == "sealed" else 240),state+" large portrait")
 		var confetti := count_confetti_pixels(image,bounds)
 		check(confetti > quiet+80 if state == "sealed" else confetti == quiet,state+" confetti relative to quiet deck")
 	check(count_confetti_pixels(frames["motion-on"],bounds) > quiet+80,"reduced motion suppresses confetti")
