@@ -444,9 +444,11 @@ func check_pause_corner(game) -> void:
 	game.held_sources.clear()
 	game.screen = ""
 	game.foreground = true
-	game.clock.begin(0)
+	# A tap reads the real clock, so this turn starts 2 seconds before now. A turn that starts at 0 fails on a slow PC.
+	var start := Time.get_ticks_usec() - 2000000
+	game.clock.begin(start)
 	for tick in range(1,21):
-		game.clock.frame(tick*100000)
+		game.clock.frame(start + tick*100000)
 	var pause: Button = game.buttons.pause
 	game._unhandled_input(start_input("mouse",true,pause.position+Vector2(4,4)))
 	check(game.held_sources.has("mouse"),"a tap in the corner of the pause square, outside the round button, is a play tap")
