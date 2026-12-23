@@ -2,7 +2,7 @@
 
 In 1874, Captain J.W. Westcott began to row a small boat out to the cargo ships passing Detroit. The ships did not stop. A crew threw him a rope and lowered a bucket, and he filled the bucket while the moving ship towed him along. People called it "mail in the pail". The company still does the job today, with more than 6,000 trips a year, and its mail boat has its own ZIP code, 48222. ([Detroit Historical Society](https://detroithistorical.org/learn/encyclopedia-of-detroit/jw-westcott-company))
 
-Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their next match. Time eight crane drops, stamp an illustrated harbor postcard and see your daily rank. The game runs in Godot 4.7.2 with GDScript and WebGL 2. The companion board uses browser-local IndexedDB. It reads results while the booth is offline.
+Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their next match. Time eight crane drops, stamp an illustrated harbor postcard and see your daily rank. The game runs in Godot 4.7.2 with GDScript and WebGL 2. The companion board uses browser-local IndexedDB. It reads results while the booth is offline. The game is built with Rider, WebStorm, JetBrains Air and the Junie coding agent ([workflow story](AI_SHOWCASE.md), [tool log](docs/JETBRAINS-LOG.md)).
 
 ![The gull carries a mail bag over the harbor](docs/evidence/0.5.0/hud-flying.png)
 
@@ -10,7 +10,7 @@ Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their
 
 | Criterion | Where to look |
 | --- | --- |
-| Technological Implementation | The 120 Hz flight model and [3,360-release audit](tests/run.gd). Three [WebStorm findings](AI_SHOWCASE.md) led to a test of what both screens show when the browser blocks score storage. |
+| Technological Implementation | The 120 Hz flight model and [3,360-release audit](tests/run.gd). Three [WebStorm findings](AI_SHOWCASE.md) led to a test of what both screens show when the browser blocks score storage. [A fault hunt in JetBrains Air](docs/AIR-FAULT-HUNT.md) found that the QR code kept the old name after a guest saved initials. |
 | Design | Match each of eight harbor landmarks to its postcard stamp. Distance, shape and text explain each landing, even in silence. |
 | Potential Impact | A 42-second ranked round, automatic return at 50 seconds and a local spectator display. |
 | Quality of the Idea | Carry the bag's momentum while predicting an independently moving ferry and a steady breeze. |
@@ -87,7 +87,9 @@ python -B tests/package_check.py --manifest
 python dist/gullpost-0.5.0/serve.py
 ```
 
-Open [the game](http://127.0.0.1:8765/) and [the board](http://127.0.0.1:8765/board.html). Press Ctrl+C in the server terminal to stop. Open both links in the same browser profile. The offline ZIP goes to `dist/gullpost-0.5.0-offline.zip`. Packaging checks all 24 files and matches the ZIP contents against the served release.
+If the first import stops with an engine error, run it again.
+
+Open [the game](http://127.0.0.1:8765/) and [the board](http://127.0.0.1:8765/board.html). Press Ctrl+C in the server terminal to stop. Open both links in the same browser profile. The offline ZIP goes to `dist/gullpost-0.5.0-offline.zip`. Packaging checks all 34 files and matches the ZIP contents against the served release.
 
 For browser automation, use Node 24 and the Playwright package declared in [package.json](tests/package.json). The runners launch an isolated, headless Chrome session and own their own loopback server. Stop an existing booth server before running them.
 

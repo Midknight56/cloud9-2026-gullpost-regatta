@@ -1,0 +1,2 @@
+# Godot writes these files with LF line ends. Without this line Git shows all of them as changed after the first import.
+*.import text eol=lf

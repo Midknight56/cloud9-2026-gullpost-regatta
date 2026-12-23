@@ -203,6 +203,8 @@ await show('v-outside', 'docs/OUTSIDE-CHECK.md', 6);
 await show('v-task', 'docs/tasks/04-host-booth.md', 5.5);
 await show('v-log', 'docs/JETBRAINS-LOG.md', 5);
 await show('v-guidelines', '.junie/guidelines.md', 4);
+const hunt = fs.readFileSync(path.join(repo, 'docs/AIR-FAULT-HUNT.md'), 'utf8').split('\n').findIndex((l) => l.startsWith('## The fault it fixed'));   // the fault and the failing test, not the wide table above them
+await show('v-air', 'docs/AIR-FAULT-HUNT.md', 6.5, { from: hunt, to: hunt + 21 });
 await show('v-rider', 'docs/RIDER.md', 5.5);
 await show('v-state', 'docs/STATUS.md', 5, { from: 0, to: 30 });
 

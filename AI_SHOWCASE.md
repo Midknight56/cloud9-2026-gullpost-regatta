@@ -4,11 +4,15 @@ Every claim here has a row in [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md). Th
 
 ## Tools
 
-JetBrains Junie (the Junie Lite plan, run by script with the model fixed) wrote the 0.4.0 changes task by task. For the 0.5.0 look pass it ran ten more tasks (gp-07 to gp-11b) and five reviews, each with its own row in the log. An earlier WebStorm 2026.3.1 command line inspection of the host pages (three promise findings, recorded in [docs/STATUS.md](docs/STATUS.md)) led to tests of blocked storage. JetBrains Rider 2026.3.1 ran its command line inspection on the Godot project with [scripts/inspect.ps1](scripts/inspect.ps1). A lead engineer wrote each task file, read every diff, ran the tests and fixed what Junie got wrong.
+JetBrains Junie (the Junie Lite plan, run by script with the model fixed) wrote the 0.4.0 changes task by task. For the 0.5.0 look pass it ran ten more tasks (gp-07 to gp-11b) and five reviews, each with its own row in the log. An earlier WebStorm 2026.3.1 command line inspection of the host pages (three promise findings, recorded in [docs/STATUS.md](docs/STATUS.md)) led to tests of blocked storage. JetBrains Rider 2026.3.1 ran its command line inspection on the Godot project with [scripts/inspect.ps1](scripts/inspect.ps1). JetBrains Air ran a fault hunt on the finished code on December 23, and Junie fixed the next fault on its list (gp-13). A lead engineer wrote each task file, read every diff, ran the tests and fixed what Junie got wrong.
 
 ## One real problem
 
 A booth game needs a fair tie-break and a way to make the late ferries winnable. Junie added a Booth difficulty that widens ferries 5 to 8, with tests written first. The test measured the real catch window against the old course, ferry by ferry. A 1.4 times wider deck gave windows 1.31 to 1.60 times bigger. The lead tuned the factor to 1.33 so the average growth is the 40 percent the plan asked for. The 57,697 model checks still pass on Pro.
+
+## A fault hunt with JetBrains Air
+
+On 23 December, with every test green, a coding agent ran inside JetBrains Air. Its brief was one page: find one real fault that the tests miss, prove it with a test that fails, then fix it. It checked 8 possible faults in 2.3 minutes. The worst one: a guest who saved initials still took a QR code with the bird name home. Junie then fixed the next fault on the list: Enter in the initials bar saved nothing. Junie's review of the whole branch found no defect. An earlier review run showed a check that failed on a slow PC, and that test is fixed too. [The table, the failing test and the fix](docs/AIR-FAULT-HUNT.md)
 
 ## Mistakes caught
 
@@ -24,8 +28,8 @@ A booth game needs a fair tie-break and a way to make the late ferries winnable.
 
 ## Proof
 
-- `res://tests/run.gd`: 57,697 checks, 0 failures. Plus 468 control checks, 3,397 difficulty checks, 74 booth checks, 6,153 action checks, 123 look checks, 73 scene checks, 352,937 HUD checks and 323 screen checks. The picture checks (18 + 70 + 25) run in a tiny off screen window.
-- `node tests/e2e.cjs`: 36 of 36 rows on the packaged 0.5.0 build at 1280 by 720 and 1920 by 1080, offline, with 100 guests in a row and heap growth of 2.3 percent. No game fault was found. [docs/E2E.md](docs/E2E.md)
+- `res://tests/run.gd`: 57,697 checks, 0 failures. Plus 469 control checks, 3,397 difficulty checks, 74 booth checks, 6,153 action checks, 123 look checks, 73 scene checks, 352,937 HUD checks and 323 screen checks. The picture checks (18 + 70 + 25) run in a tiny off screen window.
+- `node tests/e2e.cjs`: 36 of 36 rows on the packaged 0.5.0 build at 1280 by 720 and 1920 by 1080, offline, with 100 guests in a row and heap growth of 1.2 percent. No game fault was found. [docs/E2E.md](docs/E2E.md)
 - `node tests/host.cjs`: three ranked turns in headless Chrome with every booth feature on. A second program (OpenCV) decodes the game's QR code to the same link as the postcard page.
 - `node tests/booth.cjs` and five more packaged checks pass on the 0.5.0 ZIP.
 - Rider inspection: 1,098 reports, 89 of them GDScript style hints. [docs/RIDER.md](docs/RIDER.md)

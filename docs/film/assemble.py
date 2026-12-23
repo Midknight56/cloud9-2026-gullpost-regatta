@@ -72,7 +72,7 @@ game_cut("s03", "card", 50.136, 56.0)
 game_cut("s04", "game", 56.0, 101.5)
 game_cut("s05", "board", 101.5, 105.0)
 game_cut("s06", "game", 105.0, END)
-viewer = [("v-e2e", 10), ("v-state", 5), ("v-outside", 6), ("v-task", 5.5), ("v-log", 5), ("v-guidelines", 4), ("v-rider", 5.5)]
+viewer = [("v-e2e", 10), ("v-state", 5), ("v-outside", 6), ("v-task", 5.5), ("v-log", 5), ("v-guidelines", 4), ("v-air", 6.5), ("v-rider", 5.5)]
 for name, seconds in viewer:
     times, _ = frames(name)
     segments.append((name, name, times[0] + 0.15, seconds))
@@ -87,8 +87,9 @@ run("-f", "concat", "-safe", "0", "-i", OUT / "concat.txt", "-c", "copy", silent
 total = sum(round(s * FPS) for *_, s in segments) / FPS   # whole frames: the sound is exactly as long as the picture
 
 log = (REPO / "docs" / "JETBRAINS-LOG.md").read_text(encoding="utf-8")
-tasks = len(re.findall(r"Junie task", log))
-reviews = len(re.findall(r"Junie review", log))
+rows = [row for row in log.splitlines() if row.startswith("| 2026") and "read only the loose fault report" not in row and "nothing to read" not in row]  # a run that read no code does not count
+tasks = sum("| Junie task (" in row for row in rows)
+reviews = sum("| Junie review (" in row for row in rows)
 rider = re.search(r"with ([\d,]+) reports", (REPO / "docs" / "RIDER.md").read_text(encoding="utf-8")).group(1)  # the newest run is the first section
 cum = {}
 pos = 0.0
@@ -124,6 +125,7 @@ captions = [
     (cum["v-task"][0], cum["v-task"][1], "JetBrains Junie took its work from task files like this one."),
     (cum["v-log"][0], cum["v-log"][1], f"Every Junie run is logged: {tasks} tasks and {reviews} reviews."),
     (cum["v-guidelines"][0], cum["v-guidelines"][1], "Junie's guidelines keep commits clean and tests first."),
+    (cum["v-air"][0], cum["v-air"][1], "JetBrains Air hunted for a fault our tests had missed. It found one, and fixed it."),
     (cum["v-rider"][0], cum["v-rider"][1], f"Rider checked the Godot project: {rider} reports, triaged."),
     (cum["s99"][0], cum["s99"][1], "Gullpost Regatta. Open source and ready for the booth."),
 ]
