@@ -311,6 +311,12 @@ func check_booth_bridge(game) -> void:
 	game._poll_bridge()
 	check(game.alias_text == "AF" and game.postcard.alias_text == "AF","bridge alias updates the postcard")
 	check(game.postcard.qr_rows == ["101","010","111"],"bridge QR rows reach the postcard")
+	# Initials are saved after the first code is drawn. The code must follow the new name.
+	fake.alias_value = "ABC"
+	fake.qr_value = "{\"rows\":[\"111\",\"000\",\"111\"]}"
+	game._poll_bridge()
+	check(game.postcard.alias_text == "ABC" and game.postcard.qr_rows == ["111","000","111"],
+		"QR rows are read again after the guest adds initials")
 	fake.qr_value = ""
 	var has_qr_decoder: bool = game.has_method("_decode_qr_rows")
 	check(has_qr_decoder,"bridge exposes a QR decoder for the empty response")

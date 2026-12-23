@@ -702,6 +702,9 @@ func _poll_bridge() -> void:
 	if _bridge_has("alias"):
 		var guest_alias := str(bridge.alias(active_run))
 		if not guest_alias.is_empty():
+			if guest_alias != alias_text:
+				# The code holds the name, so a new name needs a new code.
+				postcard.qr_rows.clear()
 			alias_text = guest_alias
 			postcard.alias_text = guest_alias
 			postcard.queue_redraw()
