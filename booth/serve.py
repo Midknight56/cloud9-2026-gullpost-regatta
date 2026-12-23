@@ -24,6 +24,11 @@ class BoothHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+class BoothServer(ThreadingHTTPServer):
+    # Game and board ask for many files at once. The default line of 5 turns some away.
+    request_queue_size = 128
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=PORT)
@@ -35,7 +40,7 @@ def main():
     os.chdir(folder)
     url = f"http://{ORIGIN}:{args.port}"
     try:
-        server = ThreadingHTTPServer((ORIGIN, args.port), BoothHandler)
+        server = BoothServer((ORIGIN, args.port), BoothHandler)
     except OSError as error:
         parser.exit(2, f"Could not bind {url}: {error}\n")
     print(f"Game: {url}/", flush=True)

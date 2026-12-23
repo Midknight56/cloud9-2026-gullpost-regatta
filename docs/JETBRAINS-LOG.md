@@ -40,3 +40,4 @@
 | 2026-12-23 10:56 | Junie review (Junie Lite) | gp-13-review | air-hunt | finished; it read only the loose fault report; its test run showed a check that fails on a slow PC | 3.2 |
 | 2026-12-23 11:01 | lane lead, by hand | after the review: the pause button check starts its turn 2 seconds before now, so it also passes on a slow PC (a start that is 4 seconds late failed 2 checks before, 0 after) | air-hunt | done | - |
 | 2026-12-23 11:12 | Junie review (Junie Lite) | gp-13b-review | air-hunt | finished; it read the whole branch: no defect found | 10.5 |
+| 2026-12-23 12:40 | lane lead, by hand | the booth test lost one file: the local server let only 5 calls wait in line, and game and board ask for many at the same moment. It holds 128 now. The host test asks 100 times at once and failed first (48 refused) | air-hunt | done | - |

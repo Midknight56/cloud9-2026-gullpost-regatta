@@ -3,6 +3,7 @@
 const assert = require("node:assert/strict");
 const { spawn, execFileSync } = require("node:child_process");
 const fs = require("node:fs/promises");
+const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
 const { performance } = require("node:perf_hooks");
@@ -73,6 +74,14 @@ async function main() {
 		assert.deepEqual(await servedConfig.json(), {
 			name: "Cloud9 x JetBrains booth", accent: "#e3be7a", logo: "", scoreToBeat: null, siteUrl: "", pin: ""
 		});
+		// Game and board load their files at the same moment. The server must keep every call in line, not turn some away.
+		const burst = await Promise.all(Array.from({ length: 100 }, () => new Promise((done) => {
+			http.get(origin + "/booth.json", { agent: false }, (answer) => { answer.resume(); answer.on("end", () => done(answer.statusCode)); })
+				.on("error", (error) => done(error.code));
+		})));
+		const refused = burst.filter((code) => code !== 200);
+		assert.equal(refused.length, 0, refused.length + " of 100 calls at once got no answer: " + refused[0]);
+		report.burst = burst.length;
 		browser = await chromium.launch({ channel: process.env.GULLPOST_CHANNEL || "chrome", headless: true,
 			args: ["--enable-unsafe-swiftshader", "--mute-audio"] });
 		report.browser = browser.version();
