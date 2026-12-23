@@ -207,7 +207,8 @@ await show('v-log', 'docs/JETBRAINS-LOG.md', 5);
 await show('v-guidelines', '.junie/guidelines.md', 4);
 const hunt = fs.readFileSync(path.join(repo, 'docs/AIR-FAULT-HUNT.md'), 'utf8').split('\n').findIndex((l) => l.startsWith('## The fault it fixed'));   // the fault and the failing test, not the wide table above them
 await show('v-air', 'docs/AIR-FAULT-HUNT.md', 6.5, { from: hunt, to: hunt + 21 });
-await show('v-rider', 'docs/RIDER.md', 5.5);
+const runs = fs.readFileSync(path.join(repo, 'docs/RIDER.md'), 'utf8').split('\n').flatMap((l, i) => l.startsWith('## ') ? [i] : []);
+await show('v-rider', 'docs/RIDER.md', 5.5, { from: 0, to: runs[1] });   // the newest run only: the older runs below it name older counts
 await show('v-state', 'docs/STATUS.md', 5, { from: 0, to: 30 });
 
 await browser.close(); server.kill(); viewerServer.close();

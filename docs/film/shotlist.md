@@ -7,7 +7,7 @@ Made by `docs/film/capture.mjs` (real headless Chrome on the packaged build, two
 | 0:00 to 0:46 | game page | Visitor 1 starts, plays eight ferries, reaches the score screen |
 | 0:46 to 0:50 | second screen board | The board updates by itself |
 | 0:50 to 0:56 | postcard page | Opened from the game's QR link |
-| 0:56 to 1:41 | game page | Visitor 2 plays back to back, same points, larger total miss, a new QR code |
+| 0:56 to 1:41 | game page | Visitor 2 plays back to back: the same points, another total miss, a new QR code |
 | 1:41 to 1:45 | second screen board | Both guests ranked |
 | 1:45 to 1:57 | game page | The score screen resets by itself, then Practice with two real drops and the projected path |
 | 1:57 to 2:18 | repo files | End to end results, status, outside check |
