@@ -44,3 +44,9 @@
 | 2026-12-23 12:45 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy | air-hunt | finished, 1,130 reports, 156 of them from nine lines that its GDScript reader does not accept | 1.7 |
 | 2026-12-23 12:47 | lane lead, by hand | spaces around the remainder sign in those nine lines | air-hunt | done | - |
 | 2026-12-23 12:48 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy | air-hunt | finished, 974 reports | 1.5 |
+| 2026-12-23 15:57 | lane lead, by hand | the film showed rank 2 with the words Daily best after a tie on points. That guest reads Tied on points now, and the last line of the postcard stands clear of its row of dots. Both checks failed first | film-take | done | - |
+| 2026-12-23 16:01 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy of the final code | film-take | finished, 974 reports | 1.2 |
+| 2026-12-23 16:27 | lane lead, by hand | a look at the second screen with ten guests: the board was taller than the screen and the heading Rank broke in two. A full board fits one landscape screen now. The new check in tests/look-pages.cjs failed first | film-take | done | - |
+| 2026-12-23 16:31 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project again, clean copy of the final code | film-take | finished, 974 reports | 1.3 |
+| 2026-12-23 17:10 | lane lead, by hand | the dark base of Save and Skip ran into the edge of the initials bar, and the two buttons of the booth guide did the same on a phone on its side. Each base stays inside its box now. The new check in tests/look-pages.cjs failed first | film-take | done | - |
+| 2026-12-23 17:20 | lane lead, by hand | tests/look-pages.cjs used a file server that turns calls away when more than five wait, so a picture was missing on a busy PC. Its server holds 128 calls now | film-take | done | - |

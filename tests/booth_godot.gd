@@ -77,12 +77,17 @@ func check_qr_layout() -> void:
 	check(stamps.size() == 8,"postcard exposes eight stamp rectangles")
 	for bounds in stamps:
 		check(not qr.intersects(bounds),"QR box does not overlap a stamp")
-	# Every QR size from version 1 (21) to version 12 (65) stays above the footer rule at y 545 and clear of the stamps.
+	# Every QR size from version 1 (21) to version 12 (65) stays above the footer rule and clear of the stamps.
 	for rows in range(21,66,4):
 		var box: Rect2 = postcard.qr_box(rows)
-		check(box.end.y <= 545.0 or rows > 57,"QR box with %d rows stays above the footer rule" % rows)
+		check(box.end.y <= Postcard.FOOTER_RULE-2.0 or rows > 57,"QR box with %d rows stays above the footer rule" % rows)
 		check(not box.intersects(postcard.mascot_rect()),"mascot clears code")
 		check(box.end.x <= paper.end.x and not box.intersects(stamps[7]) and not box.intersects(stamps[4]),"QR box with %d rows stays clear" % rows)
+	# The last line of the card stands between the footer rule and the row of dots. The tail of a "p" reaches a quarter of its size down.
+	var tail := Postcard.FOOTER_LINE + Postcard.FOOTER_SIZE*0.25
+	var dots := Postcard.CARD.end.y - Postcard.DOTS_INSET - Postcard.DOT_RADIUS
+	check(dots-tail >= 3.0,"the last line of the postcard is %.1f px above the row of dots" % (dots-tail))
+	check(Postcard.FOOTER_LINE - Postcard.FOOTER_SIZE*0.72 - Postcard.FOOTER_RULE >= 3.0,"the last line of the postcard is clear of the footer rule")
 	postcard.free()
 func check_wording_and_title() -> void:
 	# A visitor reads whole units with a thousands comma, not a decimal.

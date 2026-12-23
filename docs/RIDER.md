@@ -6,6 +6,8 @@
 
 A run three minutes earlier listed 1,130 reports. 156 of them came from nine lines of GDScript: Rider's reader does not accept a remainder written without spaces, such as `index%3`. We put the spaces in. Nothing else changed in those lines, every Godot suite passed again, and the 156 reports are gone.
 
+It ran again at 4:31 PM on the final code of that day: 974 reports in the same groups.
+
 | Inspection | Reports | Note |
 | --- | ---: | --- |
 | GDScript: field type can be specified | 72 | Type hints: 55 in `tests/`, 8 in `ui/`, 5 in `sim/` and 4 in `art/`. Style only. |

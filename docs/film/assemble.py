@@ -3,20 +3,23 @@
     python docs/film/assemble.py <films folder>
 
 Cuts between the recorded pages (game, second screen board, postcard page, the repo files), burns in captions and
-writes the exact .srt from the same times. The game's own sound is kept. The voice is added afterwards by
-voice.py. Run from the repo root.
+writes the exact .srt from the same times. The game's own sound is kept. The voice is added afterwards
+with a free text to speech model. Run from the repo root.
 """
 import bisect
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-OUT = Path(sys.argv[1] if len(sys.argv) > 1 else r"films\gullpost-regatta")
+if len(sys.argv) < 2:
+    sys.exit("Usage: python docs/film/assemble.py <films folder>")
+OUT = Path(sys.argv[1])
 REPO = Path(__file__).resolve().parents[2]
-FFMPEG = r"ffmpeg"
+FFMPEG = shutil.which("ffmpeg") or sys.exit("ffmpeg is not on the PATH")
 FPS = 30
 marks = json.loads((OUT / "marks.json").read_text())
 T0 = marks["t0"]
@@ -115,10 +118,10 @@ captions = [
     (76.0, 83.0, "Everything runs offline from the booth PC. The tests block every network request."),
     (83.0, 92.5, "Every landing shows its distance from the hatch, in plain units."),
     (92.5, 98.0, "The gull cheers a hit, winks at a catch and gasps at a miss."),
-    (98.0, 101.5, "Second visitor done. New score, new QR code."),
+    (98.0, 101.5, "Second visitor done: same score, new QR code."),
     (101.5, 105.0, "Both guests ranked. Ties go to total miss."),
-    (105.0, 111.0, "After eight seconds the score screen resets by itself."),
-    (111.0, END, "Practice shows the projected path. It never touches the board."),
+    (105.0, 108.4, "After eight seconds the screen resets by itself."),
+    (108.4, END, "Practice shows the projected path. It never touches the board."),
     (cum["v-e2e"][0], cum["v-e2e"][1], "We tested the packaged build end to end: 36 of 36 checks pass at 1280 by 720 and 1920 by 1080."),
     (cum["v-state"][0], cum["v-state"][1], "All 57,697 model checks pass."),
     (cum["v-outside"][0], cum["v-outside"][1], "The QR encoder matches a public capacity table, 10 of 10."),
@@ -147,6 +150,10 @@ run("-i", OUT / "game.webm", "-af", "loudnorm=I=-22:TP=-3:LRA=8,aresample=48000:
 # the film length makes the sound exactly as long as the picture.
 
 film = OUT / "gullpost-regatta-silent-voice.mp4"
+# The picture is 90 percent of the frame, over a dark, soft copy of itself. The captions stand in the free band below it, so they
+# never lie over a button, a score or a mask.
+LAYOUT = ("[0:v]split[front][back];[back]scale=480:270,boxblur=12:2,scale=1920:1080,eq=brightness=-0.22:saturation=0.85[soft];"
+          "[front]scale=1728:972:flags=lanczos[small];[soft][small]overlay=96:10,ass=film.ass[out]")
 
 
 def ass_time(t):
@@ -158,11 +165,11 @@ def ass_time(t):
 # captions as ASS so the size is in real pixels of the 1920 x 1080 picture
 head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nWrapStyle: 0\n\n[V4+ Styles]\n"
         "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding\n"
-        "Style: Cap,Segoe UI,40,&H00FFFFFF,&H00FFFFFF,&H4A140E08,&H4A140E08,-1,0,0,0,100,100,0,0,3,14,0,2,260,260,205,1\n\n"
+        "Style: Cap,Segoe UI,40,&H00FFFFFF,&H00FFFFFF,&H4A140E08,&H4A140E08,-1,0,0,0,100,100,0,0,3,14,0,2,60,60,26,1\n\n"
         "[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n")
 events = "".join(f"Dialogue: 0,{ass_time(a)},{ass_time(b - 0.05)},Cap,,0,0,0,,{text}\n" for a, b, text in captions)
 (OUT / "film.ass").write_text(head + events, encoding="utf-8")
 os.chdir(OUT)
-run("-i", "silent.mp4", "-i", "sound.wav", "-vf", "ass=film.ass", "-c:v", "libx264", "-crf", "17", "-preset", "medium",
+run("-i", "silent.mp4", "-i", "sound.wav", "-filter_complex", LAYOUT, "-map", "[out]", "-map", "1:a", "-c:v", "libx264", "-crf", "17", "-preset", "medium",
     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", film.name)
 print(json.dumps({"seconds": round(total, 2), "film": str(film), "captions": len(captions), "tasks": tasks, "reviews": reviews}))

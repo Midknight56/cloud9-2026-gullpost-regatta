@@ -9,6 +9,12 @@ const MISSED: Color = Palette.TOMATO
 const QR_MODULE := 3.0
 const QR_QUIET := 12.0
 const QR_ROOM := 176.0
+const CARD := Rect2(140,72,994,512)
+const DOTS_INSET := 13.0
+const DOT_RADIUS := 3.1
+const FOOTER_RULE := 543.0
+const FOOTER_LINE := 560.0
+const FOOTER_SIZE := 18
 
 var summary: Dictionary = {}
 var records: Array[Dictionary] = []
@@ -27,7 +33,7 @@ func _draw() -> void:
 		return
 	position.y = 0.0 if reduced else 32.0*pow(clampf((time_left-7.76)/0.24,0,1),2)
 	draw_rect(Rect2(0,0,1280,720),Color(Palette.NAVY,0.36))
-	var paper := Rect2(140,72,994,512)
+	var paper := CARD
 	surface(paper,Palette.CREAM,8,28,10)
 	_draw_scalloped_border(paper)
 	var divider := 563.0
@@ -62,26 +68,26 @@ func _draw() -> void:
 		var record := records[i] if i < records.size() else {}
 		stamp(bounds_list[i],i,record)
 	draw_qr()
-	rule(Vector2(598,545),Vector2(1079,545),LINE,1)
-	say("Tap to sail again",599,565,18,INK,true)
-	say("Resets in %ds" % maxi(1,ceili(time_left)),925,565,16,BLUE)
+	rule(Vector2(598,FOOTER_RULE),Vector2(1079,FOOTER_RULE),LINE,1)
+	say("Tap to sail again",599,FOOTER_LINE,FOOTER_SIZE,INK,true)
+	say("Resets in %ds" % maxi(1,ceili(time_left)),925,FOOTER_LINE,16,BLUE)
 
 func _draw_scalloped_border(paper: Rect2) -> void:
-	var top := paper.position.y+13.0
-	var bottom := paper.end.y-13.0
-	var left := paper.position.x+13.0
-	var right := paper.end.x-13.0
+	var top := paper.position.y+DOTS_INSET
+	var bottom := paper.end.y-DOTS_INSET
+	var left := paper.position.x+DOTS_INSET
+	var right := paper.end.x-DOTS_INSET
 	var index := 0
 	for x in range(int(left),int(right),16):
 		var color: Color = MISSED if index % 2 == 0 else BLUE
-		ink_disc(Vector2(x,top),3.1,color,true,-1,true)
-		ink_disc(Vector2(x,bottom),3.1,color,true,-1,true)
+		ink_disc(Vector2(x,top),DOT_RADIUS,color,true,-1,true)
+		ink_disc(Vector2(x,bottom),DOT_RADIUS,color,true,-1,true)
 		index += 1
 	index = 0
 	for y in range(int(top+8),int(bottom),16):
 		var color: Color = MISSED if index % 2 == 0 else BLUE
-		ink_disc(Vector2(left,y),3.1,color,true,-1,true)
-		ink_disc(Vector2(right,y),3.1,color,true,-1,true)
+		ink_disc(Vector2(left,y),DOT_RADIUS,color,true,-1,true)
+		ink_disc(Vector2(right,y),DOT_RADIUS,color,true,-1,true)
 		index += 1
 
 func mascot_rect() -> Rect2:

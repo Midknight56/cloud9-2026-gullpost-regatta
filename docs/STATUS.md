@@ -2,27 +2,27 @@
 
 ## 0.5.0 look edition · December 20, 2026
 
-The rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 adds the harbour look (see the [README](../README.md)). On December 23 [a fault hunt in JetBrains Air](AIR-FAULT-HUNT.md) and one Junie task changed the code for saved initials. Every suite below ran again on that code, then the package and the end to end run.
+The rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 adds the harbour look (see the [README](../README.md)). On December 23 [a fault hunt in JetBrains Air](AIR-FAULT-HUNT.md) and one Junie task changed the code for saved initials. Then a slow look at the film showed two faults on the postcard. A guest with the top points and a larger total miss read "Daily rank #2 · Daily best". That guest reads "Tied on points" now. The last line of the card touched the row of dots, and it stands clear now. Both checks failed first. Then we filled the second screen with ten guests. The board was up to 192 pixels taller than the screen, so its buttons were cut, and the heading "Rank" broke in two. A full board fits one landscape screen now, with the same text size, and its new check failed first too. Last, the dark base of Save and Skip ran into the edge of the initials bar, and two buttons of the booth guide touched their box on a phone on its side. Both stand clear now, with a check on every page that failed first. Every suite below ran again on the final code, then the package and the end to end run.
 
 | Check | Result |
 | --- | --- |
 | `res://tests/run.gd` | 57,697 checks, 0 failures |
 | `res://tests/controls.gd` | 469 injected control checks, 0 failures |
 | `res://tests/difficulty.gd` | 3,397 checks, 0 failures |
-| `res://tests/booth_godot.gd` | 74 checks, 0 failures |
+| `res://tests/booth_godot.gd` | 76 checks, 0 failures |
 | `res://tests/action.gd` | 6,153 checks, 0 failures |
 | `res://tests/look.gd` | 123 checks, 0 failures |
 | `res://tests/scene.gd` | 73 checks, 0 failures |
 | `res://tests/hud.gd` | 352,937 checks, 0 failures |
 | `res://tests/screens.gd` | 323 checks, 0 failures |
 | `tools/test_pixels.ps1` | 18 scene, 70 hud and 25 screen picture checks, 0 failures |
-| `node tests/logic.cjs` | 16 checks, 0 failures (QR matrix decoded by OpenCV) |
+| `node tests/logic.cjs` | 17 checks, 0 failures (QR matrix decoded by OpenCV) |
 | `node tests/launch_keys.cjs` | passes: Enter, Space, Tab and 1 in the initials bar |
 | `node tests/host.cjs`, `look-pages.cjs`, `booth-input.cjs`, `booth-portrait.cjs`, `booth.cjs`, `booth-repeat.cjs` | pass on the 0.5.0 package |
 | `node tests/booth-faults.cjs` | 18 offline cases, 0 errors, 0 outside requests |
 | `node tests/e2e.cjs` | 36 of 36 rows pass, see [E2E.md](E2E.md) |
 
-Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,976,319 bytes, SHA-256 `67a17e7aebce006cec836964c15bdfbd82e420def275257222cf68439d945c35`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 974 reports, triaged.
+Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,977,022 bytes, SHA-256 `cc75ec05b9639f6b7c7baa00fe79b2e39b31ae5b3c69ca84e703bbad5398fb0c`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 974 reports, triaged.
 
 Not verified: physical controls, a venue display and human play of the Booth setting.
 

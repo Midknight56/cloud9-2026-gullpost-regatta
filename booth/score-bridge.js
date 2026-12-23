@@ -243,12 +243,7 @@
 		document.dispatchEvent(new CustomEvent("gullpost:saved", { detail: { id, day: row.day } }));
 		try {
 			const standings = await readBoard(row.day);
-			const placement = standings.find((record) => record.id === id);
-			const configuredTarget = config.scoreToBeat !== null && config.scoreToBeat > points ? config.scoreToBeat : null;
-			const above = standings.filter((record) => record.points > points).at(-1);
-			const target = configuredTarget ?? above?.points;
-			const detail = target !== undefined && target !== null ? " · Score to beat " + target : " · Daily best";
-			resultMessages.set(id, "Daily rank #" + placement.rank + detail);
+			resultMessages.set(id, GullpostLogic.rankLine(standings, id, config.scoreToBeat));
 		} catch {
 			resultMessages.set(id, "Saved · check the daily board");
 		}

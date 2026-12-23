@@ -59,6 +59,22 @@ check("rank tie breaks and competition ranks without mutating input", () => {
 	assert.deepEqual(equal.map((row) => [row.id, row.rank]), [["earlier", 1], ["later", 1], ["next", 3]]);
 });
 
+check("the rank line names what a guest can still beat", () => {
+	const standings = logic.rankRows([
+		{ id: "first", points: 520, distance: 627, finished: 1 },
+		{ id: "tied", points: 520, distance: 629, finished: 2 },
+		{ id: "lower", points: 460, distance: 100, finished: 3 }
+	]);
+	assert.equal(logic.rankLine(standings, "first", null), "Daily rank #1 \u00b7 Daily best");
+	assert.equal(logic.rankLine(standings, "lower", null), "Daily rank #3 \u00b7 Score to beat 520");
+	assert.equal(logic.rankLine(standings, "lower", 700), "Daily rank #3 \u00b7 Score to beat 700");
+	assert.equal(logic.rankLine(standings, "first", 400), "Daily rank #1 \u00b7 Daily best");
+	// Only the guest in first place reads "Daily best". A guest with the same points and a larger total miss is second.
+	assert.equal(logic.rankLine(standings, "tied", null), "Daily rank #2 \u00b7 Tied on points");
+	const equal = logic.rankRows([{ id: "a", points: 800, distance: 90, finished: 1 }, { id: "b", points: 800, distance: 90, finished: 2 }]);
+	for (const id of ["a", "b"]) assert.equal(logic.rankLine(equal, id, null), "Daily rank #1 \u00b7 Daily best");
+});
+
 check("parseConfig returns defaults and sanitizes fields", () => {
 	const defaults = { name: "Cloud9 x JetBrains booth", accent: "#e3be7a", logo: "", scoreToBeat: null, siteUrl: "", pin: "" };
 	assert.deepEqual(logic.parseConfig(null), defaults);

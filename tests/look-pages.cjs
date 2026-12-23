@@ -19,7 +19,33 @@ const visualEvidence = process.env.GULLPOST_SHOTS || path.join(__dirname, "..", 
 const postcard = GullpostLogic.encodePostcard({ day: "2026-12-19", alias: "Gull 1", points: 380,
 	centered: 2, caught: 5, distance: 321.5, stamps: [100, 100, 60, 60, 60, 0, 0, 0] });
 const report = { cases: [], pageErrors: [], consoleErrors: [], failedRequests: [], externalRequests: [] };
+// Python's own file server lets 5 calls wait in line. On a busy PC a page then loses a picture. This one holds 128, like booth/serve.py.
+const FILE_SERVER = "import functools, http.server as web, sys; web.ThreadingHTTPServer.request_queue_size = 128; "
+	+ "web.ThreadingHTTPServer(('127.0.0.1', 8765), functools.partial(web.SimpleHTTPRequestHandler, directory=sys.argv[1])).serve_forever()";
 const pillVisualFailures = [];
+const baseFailures = [];
+
+// The dark base of a button is a shadow with no blur. It ends 3 px or more above the bottom edge of the box that holds the button.
+async function checkBases(page, label) {
+	const outside = await page.evaluate(() => {
+		const found = [];
+		for (const element of document.querySelectorAll("body *")) {
+			const box = element.getBoundingClientRect();
+			const style = getComputedStyle(element);
+			if (!box.width || !box.height || style.visibility === "hidden") continue;
+			const base = Math.max(0, ...Array.from(style.boxShadow.matchAll(/(-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px(?! inset)/g),
+				(match) => Number(match[3]) === 0 ? Number(match[2]) + Number(match[4]) : 0));
+			if (!base) continue;
+			let holder = element.parentElement;
+			while (holder !== document.body && parseFloat(getComputedStyle(holder).borderBottomWidth) === 0) holder = holder.parentElement;
+			if (holder === document.body) continue;
+			const clear = holder.getBoundingClientRect().bottom - parseFloat(getComputedStyle(holder).borderBottomWidth) - box.bottom - base;
+			if (clear < 2.99) found.push(element.textContent.trim().slice(0, 30) + ": " + clear.toFixed(1) + " px");
+		}
+		return found;
+	});
+	if (outside.length) baseFailures.push(label + ", " + outside.join(", "));
+}
 
 async function countPixelsNear(page, screenshot, target, tolerance, sceneRect = null) {
 	return page.evaluate(async ({ data, targetColor, channelTolerance, sampleRect }) => {
@@ -109,8 +135,7 @@ async function backdropStats(page, screenshot) {
 
 async function main() {
 	await fs.mkdir(visualEvidence, { recursive: true });
-	const server = spawn("python", ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", booth],
-		{ windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+	const server = spawn("python", ["-c", FILE_SERVER, booth], { windowsHide: true, stdio: "ignore" });
 	let browser;
 	let stageServer;
 	try {
@@ -336,6 +361,38 @@ async function main() {
 						checks.scoreYellowPixels = yellowPixels;
 					}
 				}
+				if (filename === "board.html") {
+					// A day with ten guests: one screen holds the whole board, buttons included, and no heading breaks inside a word.
+					checks.fullBoard = await page.evaluate(() => {
+						const body = document.querySelector("#standings");
+						const first = body.querySelector("tr");
+						first.children[1].textContent = "Oystercatcher 888";
+						while (body.children.length < 10) body.append(first.cloneNode(true));
+						const lines = (element) => {
+							const range = document.createRange();
+							range.selectNodeContents(element);
+							return new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top))).size;
+						};
+						const result = {
+							brokenHeadings: Array.from(document.querySelectorAll(".board-table th"))
+								.filter((heading) => !heading.textContent.includes(" ") && lines(heading) > 1).map((heading) => heading.textContent),
+							below: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+							lastButton: Math.round(innerHeight - Math.max(...Array.from(document.querySelectorAll(".board .action"),
+								(button) => button.getBoundingClientRect().bottom))),
+							rowFontSize: parseFloat(getComputedStyle(body.querySelector("td:nth-child(2)")).fontSize),
+							badgeRatios: Array.from(body.querySelectorAll(".rank-badge"), (badge) => badge.offsetWidth / badge.offsetHeight)
+						};
+						while (body.children.length > 1) body.lastElementChild.remove();
+						return result;
+					});
+					assert.deepEqual(checks.fullBoard.brokenHeadings, [], label + " a heading breaks inside a word");
+					assert.ok(checks.fullBoard.badgeRatios.every((ratio) => ratio >= 0.65 && ratio <= 1.5), label + " full board rank badges are not round");
+					if (width >= 1280) {
+						assert.ok(checks.fullBoard.below <= 0, `${label} a full board is ${checks.fullBoard.below}px taller than the screen`);
+						assert.ok(checks.fullBoard.lastButton >= 16, `${label} the buttons end ${checks.fullBoard.lastButton}px from the bottom`);
+					}
+					if (width === 1920) assert.ok(checks.fullBoard.rowFontSize >= 28, label + " full board row text is smaller than 28px");
+				}
 				if (backdropPages.includes(filename)) {
 					let clipY = page.viewportSize().height - 200;
 					if (width === 390) {
@@ -367,6 +424,11 @@ async function main() {
 				for (const result of checks.ratios) assert.ok(result.ratio >= result.required,
 					label + " contrast failed for " + result.selector + " " + JSON.stringify(result));
 				report.cases.push({ page: filename, width, ...checks });
+				await checkBases(page, label);
+				if (filename === "booth-guide.html" && width === 390) {
+					await page.setViewportSize({ width: 844, height: 390 });
+					await checkBases(page, "booth-guide.html on a phone on its side");
+				}
 				await context.close();
 			}
 		}
@@ -415,6 +477,11 @@ async function main() {
 		assert.ok(colorNear(creamPanel, [255, 246, 214]), "title cream panel pixel is incorrect: " + creamPanel);
 		assert.ok(navyTextPixels > 20, "title area has too few navy text pixels: " + navyTextPixels);
 		report.stageCanvas = { fill, border, shadow, creamPanel, navyTextPixels };
+		await stagePage.evaluate(() => { document.querySelector("#initials").hidden = false; });
+		for (const [width, height] of [[1280, 720], [1920, 1080], [390, 844]]) {
+			await stagePage.setViewportSize({ width, height });
+			await checkBases(stagePage, `initials bar ${width}x${height}`);
+		}
 		await stageContext.close();
 		assert.deepEqual(report.externalRequests, [], "Unexpected requests to another host");
 		assert.deepEqual(report.failedRequests, [], "Failed local requests");
@@ -423,6 +490,7 @@ async function main() {
 		report.pillVisualFailures = pillVisualFailures;
 		console.log(JSON.stringify(report));
 		assert.deepEqual(pillVisualFailures, [], "utility pills and their shadows fit in all measured viewports");
+		assert.deepEqual(baseFailures, [], "the dark base of each button stays inside its box");
 	} finally {
 		if (browser) await browser.close();
 		if (server.exitCode === null && server.signalCode === null) {

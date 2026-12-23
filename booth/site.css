@@ -181,7 +181,9 @@ h1, h2, .disp { font-family: "Lilita One", sans-serif; font-weight: 400; }
 }
 /* The bar is 44 px high: 32 px controls, 3 px padding and a 3 px edge. It floats 16 px under the top edge,
    so it ends 60 px down and keeps 12 px clear of the results card that starts 72 px down at 1280x720. */
-#initials button { min-height: 32px; padding-block: 3px; line-height: 16px; }
+/* A button is 29 px high and its dark base 3 px. Together they fill the same 32 px as the box for the letters, so the base stays inside the bar. */
+#initials button { min-height: 29px; margin-bottom: 3px; padding-block: 3px; border-width: 3px; box-shadow: 0 3px 0 var(--navy); line-height: 16px; }
+#initials button:focus-visible { box-shadow: 0 0 0 3px var(--white); }
 #initials label { color: var(--navy); font-weight: 700; }
 #initials input { width: 5rem; min-height: 32px; padding: .1rem .45rem; border: 3px solid var(--navy); border-radius: 14px; background: var(--cream); color: var(--navy); font: inherit; font-weight: 700; text-align: center; text-transform: uppercase; }
 #initials span { color: var(--steel-text); font-variant-numeric: tabular-nums; }
@@ -193,7 +195,7 @@ h1, h2, .disp { font-family: "Lilita One", sans-serif; font-weight: 400; }
 	.utility { position: static; padding: 16px; }
 	#loader { position: relative; inset: auto; max-height: none; margin: 16px; }
 	#initials { position: relative; top: auto; flex-wrap: wrap; justify-content: center; white-space: normal; padding: 8px 12px; border-width: 4px; }
-	#initials button { min-height: 40px; padding-block: 8px; }
+	#initials button { min-height: 40px; margin-bottom: 4px; padding-block: 8px; border-width: 4px; box-shadow: 0 4px 0 var(--navy); }
 	#initials input { min-height: 40px; padding: .45rem; }
 	#canvas { pointer-events: none; }
 	.mobile-controls { background: #fffffff2; }
@@ -240,6 +242,7 @@ h1, h2, .disp { font-family: "Lilita One", sans-serif; font-weight: 400; }
 }
 .board-table th { padding: .2rem .4rem; color: var(--navy); letter-spacing: .06em; font-size: .86rem; font-weight: 700; text-transform: uppercase; }
 .board-table th, .board-table td { overflow-wrap: anywhere; }
+.board-table th:first-child { padding-inline: 0; letter-spacing: 0; white-space: nowrap; }
 .board-table th:nth-child(1), .board-table td:nth-child(1) { width: 4%; }
 .board-table th:nth-child(2), .board-table td:nth-child(2) { width: 24%; }
 .board-table th:nth-child(3), .board-table td:nth-child(3) { width: 14%; }
@@ -280,7 +283,7 @@ dialog form { display: grid; gap: .75rem; }
 dialog input { min-height: 48px; padding: .55rem; border: 3px solid var(--navy); border-radius: 18px; background: var(--cream); color: var(--navy); font: inherit; }
 dialog #pin-note { min-height: 1.5em; margin: 0; color: #A12F2B; }
 dialog::backdrop { background: rgba(27, 43, 90, .65); }
-.guide-page { width: min(1000px, 100%); margin: clamp(12px, 3vw, 42px) auto; padding: clamp(20px, 4vw, 54px); border: 8px solid var(--navy); border-radius: 44px; background: var(--white); box-shadow: 0 12px 0 var(--navy), 0 22px 30px rgba(20, 40, 90, .24); }
+.guide-page { width: min(1000px, 100%); margin: clamp(12px, 3vw, 42px) auto calc(12px + clamp(12px, 3vw, 42px)); padding: clamp(20px, 4vw, 54px); border: 8px solid var(--navy); border-radius: 44px; background: var(--white); box-shadow: 0 12px 0 var(--navy), 0 22px 30px rgba(20, 40, 90, .24); }
 .guide-page h1 { margin: .15em 0 .55em; font-size: clamp(2.6rem, 7vw, 5rem); }
 .guide-page h2 { margin: 1.3em 0 .35em; font-size: clamp(1.5rem, 3vw, 2.2rem); }
 .guide-page p { color: var(--navy); line-height: 1.65; }
@@ -364,12 +367,15 @@ dialog::backdrop { background: rgba(27, 43, 90, .65); }
 	.stamp-label { font-size: .9rem; }
 	.stamp-ferry { font-size: .75rem; }
 }
+@media (min-width: 591px) and (max-width: 899px) {
+	.board-table th:nth-child(1), .board-table td:nth-child(1) { width: 6%; }
+}
 @media (max-width: 360px) {
 	.stamp { border-width: 4px; }
 	.board-table td { font-size: .64rem; }
 }
 @media (min-width: 591px) and (max-height: 920px) {
-	.board { padding-block: 1.5vh; }
+	.board:not(.guide-page) { padding-block: 1.5vh; }
 	.board .mast { padding-block: 1.1vh; }
 	.board .mast h1 { font-size: clamp(2.5rem, 6.5vh, 4.5rem); }
 	.board-table { margin-top: .35rem; border-spacing: 0 .3rem; }
@@ -377,7 +383,24 @@ dialog::backdrop { background: rgba(27, 43, 90, .65); }
 	.board-footer-sticker { margin-top: .35rem; padding-block: .8rem; }
 	.board-footer-sticker p { margin-block: .15rem; }
 	.board .separator { margin-top: .35rem; }
-	.board footer { margin-top: .45rem; }
+	.board:not(.guide-page) footer { margin-top: .45rem; }
+}
+/* A full board fits one landscape screen, buttons included. The words keep their size; the space around them gets smaller. */
+@media (min-width: 900px) and (min-height: 660px) and (orientation: landscape) {
+	.board:has(tbody tr:nth-child(6)) { padding-block: 1.2vh; }
+	.board:has(tbody tr:nth-child(6)) .mast { padding-block: 1vh; }
+	.board:has(tbody tr:nth-child(6)) .mast h1 { font-size: clamp(2.5rem, 6.5vh, 4.5rem); }
+	.board:has(tbody tr:nth-child(6)) :is(.mast-mascot, #logo) { max-height: 10.8vh; }
+	.board:has(tbody tr:nth-child(6)) .board-table { margin-top: .35rem; border-spacing: 0 .3rem; }
+	.board:has(tbody tr:nth-child(6)) td { padding-block: .45vh; }
+	.board:has(tbody tr:nth-child(6)) td:first-child { height: min(clamp(2.5rem, 3.5vw, 4.2rem), calc(8.2vh - 25px)); padding-block: 0; }
+	.board:has(tbody tr:nth-child(6)) .board-footer-sticker { margin-top: .35rem; padding-block: .7rem; }
+	.board:has(tbody tr:nth-child(6)) .board-footer-sticker p { margin-block: .1rem; }
+	.board:has(tbody tr:nth-child(6)) .separator { margin-top: .3rem; }
+	.board:has(tbody tr:nth-child(6)) footer { margin-top: .4rem; }
+}
+@media (min-width: 1200px) and (min-height: 660px) and (max-height: 800px) {
+	.board:has(tbody tr:nth-child(6)) :is(th, td):first-child { width: 3.3%; }
 }
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }

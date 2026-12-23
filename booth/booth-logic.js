@@ -59,6 +59,15 @@
 		});
 	}
 
+	// The rank line of the postcard: the rank, and what this guest can still beat. `standings` comes from rankRows.
+	function rankLine(standings, id, scoreToBeat) {
+		const own = standings.find((row) => row.id === id);
+		const above = standings.filter((row) => row.points > own.points).at(-1);
+		const target = scoreToBeat !== null && scoreToBeat > own.points ? scoreToBeat : above?.points;
+		const goal = target !== undefined ? "Score to beat " + target : own.rank === 1 ? "Daily best" : "Tied on points";
+		return "Daily rank #" + own.rank + " \u00b7 " + goal;
+	}
+
 	function validScore(score) {
 		if (!score || typeof score !== "object") return false;
 		const { points, centered, caught, accepted, distance } = score;
@@ -176,7 +185,7 @@
 		);
 	}
 
-	const api = { parseConfig, rankRows, validScore, isTopTen, cleanInitials, initialsAlias, checkPin,
+	const api = { parseConfig, rankRows, rankLine, validScore, isTopTen, cleanInitials, initialsAlias, checkPin,
 		encodePostcard, decodePostcard, postcardUrl, qrRows };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 	else if (typeof window !== "undefined") window.GullpostLogic = api;
