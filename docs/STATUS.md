@@ -22,7 +22,7 @@ The rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 
 | `node tests/booth-faults.cjs` | 18 offline cases, 0 errors, 0 outside requests |
 | `node tests/e2e.cjs` | 36 of 36 rows pass, see [E2E.md](E2E.md) |
 
-Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,977,022 bytes, SHA-256 `cc75ec05b9639f6b7c7baa00fe79b2e39b31ae5b3c69ca84e703bbad5398fb0c`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 974 reports, triaged.
+Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,977,022 bytes, SHA-256 `cc75ec05b9639f6b7c7baa00fe79b2e39b31ae5b3c69ca84e703bbad5398fb0c`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 972 reports, triaged.
 
 Not verified: physical controls, a venue display and human play of the Booth setting.
 

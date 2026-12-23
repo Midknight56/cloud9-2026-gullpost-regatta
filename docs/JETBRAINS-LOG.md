@@ -49,4 +49,6 @@
 | 2026-12-23 16:27 | lane lead, by hand | a look at the second screen with ten guests: the board was taller than the screen and the heading Rank broke in two. A full board fits one landscape screen now. The new check in tests/look-pages.cjs failed first | film-take | done | - |
 | 2026-12-23 16:31 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project again, clean copy of the final code | film-take | finished, 974 reports | 1.3 |
 | 2026-12-23 17:10 | lane lead, by hand | the dark base of Save and Skip ran into the edge of the initials bar, and the two buttons of the booth guide did the same on a phone on its side. Each base stays inside its box now. The new check in tests/look-pages.cjs failed first | film-take | done | - |
+| 2026-12-23 17:15 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy | film-take | finished, 981 reports, five of them listed twice on a busy PC | 1.7 |
 | 2026-12-23 17:20 | lane lead, by hand | tests/look-pages.cjs used a file server that turns calls away when more than five wait, so a picture was missing on a busy PC. Its server holds 128 calls now | film-take | done | - |
+| 2026-12-23 17:41 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy of the final code | film-take | finished, 972 reports | 0.9 |
