@@ -43,7 +43,7 @@ static func landmarks() -> Texture2D:
 
 func landmark(index: int, bounds: Rect2, tint: Color) -> void:
 	if landmarks():
-		var cell := Rect2((index%4)*512, floori(index/4.0)*512,512,512)
+		var cell := Rect2((index % 4)*512, floori(index/4.0)*512,512,512)
 		draw_texture_rect_region(landmarks(),bounds,cell,tint)
 
 func ink_transform(at: Vector2 = Vector2.ZERO, rotation: float = 0.0, scale: Vector2 = Vector2.ONE) -> void:

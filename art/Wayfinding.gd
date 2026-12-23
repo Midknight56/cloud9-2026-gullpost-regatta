@@ -110,7 +110,7 @@ const DIGIT_WIDTHS := [85.64,54.41,70.36,70.77,80.14,70.22,77.06,67.0,76.39,75.7
 func mark(index: int, at: Vector2, ratio: float = 1.0) -> void:
 	var marks := postal_marks()
 	if marks:
-		var source := Rect2((index%8)*200,floori(index/8.0)*200,200,200)
+		var source := Rect2((index % 8)*200,floori(index/8.0)*200,200,200)
 		var span := Vector2.ONE*(200.0/1.5)*ratio
 		draw_texture_rect_region(marks,Rect2(at-span/2,span),source)
 

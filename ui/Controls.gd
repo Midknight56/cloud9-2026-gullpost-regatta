@@ -1095,11 +1095,11 @@ func _draw_confetti(hit: Dictionary, elapsed: float) -> void:
 	var landing_x := clampf(float(hit.get("bag",640.0)),0.0,1280.0)
 	for index in range(28):
 		var angle := TAU*float(index)/28.0+progress*0.45
-		var spread := 8.0+float(index%7)*3.2
+		var spread := 8.0+float(index % 7)*3.2
 		var x := landing_x+cos(angle)*spread
-		var y := Flight.DECK_Y-16.0-float((index*11)%24)+progress*(42.0+float(index%5)*5.0)
-		var size := 3.0+float(index%3)
-		draw_rect(Rect2(x-size/2.0,y-size/2.0,size,size),colors[index%colors.size()],true)
+		var y := Flight.DECK_Y-16.0-float((index*11) % 24)+progress*(42.0+float(index % 5)*5.0)
+		var size := 3.0+float(index % 3)
+		draw_rect(Rect2(x-size/2.0,y-size/2.0,size,size),colors[index % colors.size()],true)
 
 func _draw_panel() -> void:
 	draw_rect(Rect2(0,0,1280,720),Color(Palette.NAVY,0.38))

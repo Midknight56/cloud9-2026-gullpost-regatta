@@ -410,7 +410,7 @@ func _draw_splash(at: Vector2, points: int, progress: float, color: Color) -> vo
 	for index in range(drops):
 		var spacing := 7.0 if points == 0 else 5.0
 		var x := (float(index)-(drops-1)*0.5)*spacing
-		var start_y := -20.0-float(index%3)*8.0
+		var start_y := -20.0-float(index % 3)*8.0
 		var drop := center+Vector2(x,lerpf(start_y,-1.0,progress))
 		var size := 3.0 if points == 0 else 2.3
 		ink_disc(drop,size*(1.0-progress*0.35),Color(color,fade))

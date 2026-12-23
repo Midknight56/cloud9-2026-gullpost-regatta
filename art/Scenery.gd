@@ -83,7 +83,7 @@ func water_glints() -> void:
 	for index in range(7):
 		var y := 457.0+index*36.0
 		var x := fposmod(index*191.0+elapsed*(17.0+index*1.7) if moving else index*191.0,1290.0)-5.0
-		var length := 12.0+float(index%3)*5.0
+		var length := 12.0+float(index % 3)*5.0
 		draw_line(Vector2(x,y),Vector2(x+length,y),Color(1,1,1,0.3),1.4,true)
 
 func cloud(x: float, y: float, scale_by: float) -> void:

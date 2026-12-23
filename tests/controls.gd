@@ -359,7 +359,7 @@ func check_postmarks(game) -> void:
 	if sheet:
 		var pixels := sheet.get_image()
 		for cell in range(8):
-			var cut := pixels.get_region(Rect2i((cell%4)*512,floori(cell/4.0)*512,512,512))
+			var cut := pixels.get_region(Rect2i((cell % 4)*512,floori(cell/4.0)*512,512,512))
 			var bounds := cut.get_used_rect()
 			check(bounds.size.x > 300 and bounds.size.y > 300,"stop %d is visible" % (cell+1))
 			check(bounds.end.y == 480 and bounds.position.x > 0 and bounds.end.x < 512,
