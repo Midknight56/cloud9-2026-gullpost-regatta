@@ -118,7 +118,7 @@ captions = [
     (76.0, 83.0, "Everything runs offline from the booth PC. The tests block every network request."),
     (83.0, 92.5, "Every landing shows its distance from the hatch, in plain units."),
     (92.5, 98.0, "The gull cheers a hit, winks at a catch and gasps at a miss."),
-    (98.0, 101.5, "Second visitor done: same score, new QR code."),
+    (98.0, 101.5, "Second visitor done: new name, new QR code."),
     (101.5, 105.0, "Both guests ranked. Ties go to total miss."),
     (105.0, 108.4, "After eight seconds the screen resets by itself."),
     (108.4, END, "Practice shows the projected path. It never touches the board."),

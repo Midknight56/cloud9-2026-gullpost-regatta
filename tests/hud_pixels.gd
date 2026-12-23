@@ -6,6 +6,8 @@ const MainScene = preload("res://ui/Main.tscn")
 const Regatta = preload("res://sim/Regatta.gd")
 const Course = preload("res://sim/Course.gd")
 const Palette = preload("res://art/Palette.gd")
+const Layout = preload("res://ui/PlayLayout.gd")
+const Scenery = preload("res://art/Scenery.gd")
 
 var checks := 0
 var failures: Array[String] = []
@@ -140,6 +142,11 @@ func _run() -> void:
 	var evidence_dir := ProjectSettings.globalize_path("user://evidence")
 	var directory_error := DirAccess.make_dir_recursive_absolute(evidence_dir)
 	check(directory_error == OK,"HUD pixel evidence folder is available")
+	var hint_is_clear := true
+	for index in range(7):
+		var row: float = Scenery.glint_row(index)
+		hint_is_clear = hint_is_clear and (row < Layout.KEYS.position.y or row > Layout.KEYS.end.y)
+	check(hint_is_clear,"no small wave crosses the key hint")
 	for state_name: String in states:
 		game.clock.slot = 0
 		game.clock.practice = false
@@ -214,6 +221,8 @@ func _run() -> void:
 		var image: Image = frames[state]
 		check(count_near(image,color,0.12,Rect2i(318,639,57,54)) > 200,state+" completed stamp colour")
 		check(count_near(image,Palette.WHITE,0.04,Rect2i(46,249,202,100)) > 8500,state+" upper speech")
+		# The dark line of the point ends at the edge of the bubble. No piece of it shows in the white.
+		check(count_near(image,Palette.WHITE,0.04,Rect2i(96,370,66,1)) == 66,state+" clean join under the upper bubble")
 		var pose: String = {"sealed":"cheer","caught":"wink","missed":"gasp"}[state]
 		# The cheering gull holds its wings out. All three stand on the bottom edge of the screen.
 		var at := Vector2(6,495.26) if state == "sealed" else Vector2(13.33,445.33)
@@ -227,6 +236,8 @@ func _run() -> void:
 		var area := Rect2i(240,462,245,100) if lower else Rect2i(46,249,202,100)
 		var image: Image = frames[state]
 		check(count_near(image,Palette.WHITE,0.04,area) > 8500,state+" correct receipt pocket")
+		if lower:
+			check(count_near(image,Palette.WHITE,0.04,Rect2i(235,503,8,5)) == 40 and count_near(image,Palette.WHITE,0.04,Rect2i(236,564,8,3)) == 24,state+" clean join beside the lower bubble")
 		check(count_near(image,Palette.WHITE,0.04,Rect2i(740,369,232,43)) > 3000,state+" active prompt")
 		check(count_near(image,Palette.SUN,0.12,Rect2i(945,82,163,80)) > 500,state+" earned postage")
 		check(count_near(image,Palette.SUN,0.12,Rect2i(318,639,57,54)) > 200,state+" first sealed")

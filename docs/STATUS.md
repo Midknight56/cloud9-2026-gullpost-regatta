@@ -15,7 +15,7 @@ The rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 
 | `res://tests/scene.gd` | 73 checks, 0 failures |
 | `res://tests/hud.gd` | 352,940 checks, 0 failures |
 | `res://tests/screens.gd` | 323 checks, 0 failures |
-| `tools/test_pixels.ps1` | 18 scene, 70 hud and 25 screen picture checks, 0 failures |
+| `tools/test_pixels.ps1` | 18 scene, 76 hud and 26 screen picture checks, 0 failures |
 | `node tests/logic.cjs` | 17 checks, 0 failures (QR matrix decoded by OpenCV) |
 | `node tests/launch_keys.cjs` | passes: Enter, Space, Tab and 1 in the initials bar |
 | `node tests/host.cjs`, `look-pages.cjs`, `booth-input.cjs`, `booth-portrait.cjs`, `booth.cjs`, `booth-repeat.cjs` | pass on the 0.5.0 package |

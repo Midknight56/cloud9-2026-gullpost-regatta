@@ -1060,11 +1060,15 @@ func _draw_mascot_bubble(hit: Dictionary, bubble: Rect2, elapsed: float) -> void
 	if bubble == Layout.HIGH:
 		triangle = PackedVector2Array([tail.position,Vector2(tail.get_center().x,tail.end.y),Vector2(join,tail.position.y)])
 	draw_colored_polygon(triangle,Color.WHITE)
+	if bubble == Layout.LOW:
+		# The line ends inside the dark border, so its corners never show in the white.
+		triangle[0] = triangle[0].lerp(triangle[1],0.125)
+		triangle[2] = triangle[2].lerp(triangle[1],0.125)
 	draw_polyline(triangle,INK,5,true)
 	if bubble == Layout.LOW:
 		draw_rect(Rect2(origin+Vector2(6,60),Vector2(8,56)),Color.WHITE)
 	else:
-		draw_rect(Rect2(origin+Vector2(70,126),Vector2(66,8)),Color.WHITE)
+		draw_rect(Rect2(origin+Vector2(70,126),Vector2(66,9)),Color.WHITE)
 	var title := "Hatch sealed!" if points == 100 else ("Deck catch!" if points else ("Too late!" if hit.get("timeout",false) else "Overboard!"))
 	var size := 40 if points == 100 or title == "Overboard!" else 49
 	say(title,origin.x+29,origin.y+62,size,INK,true,true)
@@ -1119,9 +1123,10 @@ func _draw_panel() -> void:
 		var skill_help := "Lead the target. The same timing as a skillshot."
 		if StageInk.text_font(600).get_string_size(skill_help,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x <= 1018:
 			say(skill_help,157,278,18,INK)
-		say("1  Release the start key or lift your finger.",157,320,23,INK)
-		say("2  Tap again while the bag swings toward the ferry.",157,370,23,INK)
-		say("3  Aim for where the hatch will be when the bag lands.",157,420,23,INK)
+		var steps: Array[String] = ["Release the start key or lift your finger.","Tap again while the bag swings toward the ferry.","Aim for where the hatch will be when the bag lands."]
+		for index in range(steps.size()):
+			say(str(index+1),157,320+index*50,23,INK)
+			say(steps[index],183,320+index*50,23,INK)
 		say("100  Hatch     60  Deck     0  Water",157,481,21,INK,true)
 		say("Practice shows the path and gives you a wider deck.",157,548,19,INK)
 	elif screen == "credits":

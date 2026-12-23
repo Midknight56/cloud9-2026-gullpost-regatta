@@ -142,6 +142,8 @@ func _run() -> void:
 		if panel == "pause":
 			header_bounds = Rect2i(303,196,674,68)
 		check(count_near(image,Palette.SUN,0.08,header_bounds) > 500,"%s panel has a visible sun header" % panel)
+		if panel == "help":
+			check(count_near(image,Palette.NAVY,0.12,Rect2i(172,300,10,126)) == 0,"the three steps start in one straight column")
 		save_frame(image,panel)
 		game.clock.phase = Regatta.Phase.ATTRACT
 

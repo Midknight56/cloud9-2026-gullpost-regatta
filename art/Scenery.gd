@@ -76,12 +76,16 @@ func _draw_harbor_plate(harbor: Texture2D) -> void:
 	draw_texture_rect_region(harbor,Rect2(-8,0,8,720),Rect2(0,0,1,1080),Color.WHITE)
 	draw_texture_rect_region(harbor,Rect2(1280,0,8,720),Rect2(1919,0,1,1080),Color.WHITE)
 
+static func glint_row(index: int) -> float:
+	# One row passes above the key hint and one below, so no wave reads as a mark after its last letter.
+	return 457.0+index*38.0
+
 func water_glints() -> void:
 	var parent := get_parent()
 	var elapsed := float(parent.get("animation")) if parent else 0.0
 	var moving := bool(parent.get("motion")) if parent else false
 	for index in range(7):
-		var y := 457.0+index*36.0
+		var y := glint_row(index)
 		var x := fposmod(index*191.0+elapsed*(17.0+index*1.7) if moving else index*191.0,1290.0)-5.0
 		var length := 12.0+float(index % 3)*5.0
 		draw_line(Vector2(x,y),Vector2(x+length,y),Color(1,1,1,0.3),1.4,true)
