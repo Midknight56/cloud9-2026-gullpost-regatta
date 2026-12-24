@@ -12,20 +12,30 @@ function fixture() {
 	const button = Object.assign(new EventTarget(), { setPointerCapture() {} });
 	const window = new EventTarget();
 	const document = new EventTarget();
+	// The game's picture and the dock under it. On a small screen the dock hands a finger on to the picture.
+	const canvas = new EventTarget();
+	const dock = new EventTarget();
+	const picture = [];
+	let turnPhase = "";
+	for (const kind of ["mouseover","mousedown","mouseleave"]) canvas.addEventListener(kind,(input) => picture.push(kind + " " + input.clientX + "," + input.clientY));
+	for (const kind of ["mousemove","mouseup"]) window.addEventListener(kind,(input) => picture.push(kind + " " + input.clientX + "," + input.clientY));
 	document.body = { dataset:{} };
 	const commandsRow = { dataset:{}, replaceChildren(...buttons) { this.buttons = buttons; } };
 	document.getElementById = (id) => {
 		if (id === "mobile-tap") return button;
 		if (id === "mobile-actions") return commandsRow;
+		if (id === "canvas") return canvas;
+		if (id === "dock") return dock;
 		// The initials bar is a form with an input and buttons. A bare event target is enough for this fixture.
 		if (id === "initials" || id === "initials-input" || id === "initials-skip") return Object.assign(new EventTarget(), { hidden:true, value:"", contains:() => false });
 		return {};
 	};
 	document.createElement = () => new EventTarget();
 	vm.runInNewContext(source, {
-		Element: class Element {}, GullpostLogic:{ cleanInitials:(value) => String(value) }, GullpostBoard:{}, performance, setTimeout, clearTimeout, setInterval, clearInterval,
+		Element: class Element {}, MouseEvent: class MouseEvent extends Event { constructor(type,init) { super(type); Object.assign(this,init); } },
+		GullpostLogic:{ cleanInitials:(value) => String(value) }, GullpostBoard:{}, performance, setTimeout, clearTimeout, setInterval, clearInterval,
 		window, document, location:{ protocol:"file:" },
-		Gullpost:{ receive:(command) => commands.push(command), state:() => ({ phase:"", run:"" }) }
+		Gullpost:{ receive:(command) => commands.push(command), state:() => ({ phase:turnPhase, run:"" }) }
 	});
 	function event(target,type,properties = {}) {
 		const input = Object.assign(new Event(type,{ cancelable:true }),properties);
@@ -33,7 +43,9 @@ function fixture() {
 		return input;
 	}
 	return {
-		commands, window, document,
+		commands, window, document, picture,
+		turn:(phase) => { turnPhase = phase; },
+		finger:(type) => event(["pointerdown","click"].includes(type) ? dock : window,type,{ button:0,clientX:7,clientY:9 }),
 		action:(label) => commandsRow.buttons.find((item) => item.textContent === label),
 		event,
 		pointer:(type,id) => event(button,type,{ pointerId:id,button:0 }),
@@ -90,6 +102,31 @@ const tests = [
 		click(1);
 		click(0);
 		assert.deepEqual(commands,["down","up"]);
+	}],
+	["finger on the picture outside a turn", ({turn,finger,picture}) => {
+		turn("attract");
+		finger("pointerdown");
+		finger("pointerup");
+		assert.deepEqual(picture,[]);
+		finger("click");
+		assert.deepEqual(picture,["mouseover 7,9","mousemove 7,9","mousedown 7,9","mouseup 7,9","mouseleave 7,9"]);
+	}],
+	["swipe on the picture", ({turn,finger,picture}) => {
+		turn("attract");
+		finger("pointerdown");
+		finger("pointercancel");
+		finger("click");
+		assert.deepEqual(picture,[]);
+	}],
+	["finger on the picture in a turn", ({turn,finger,picture}) => {
+		turn("play");
+		finger("pointerdown");
+		assert.deepEqual(picture,["mouseover 7,9","mousemove 7,9","mousedown 7,9"]);
+		finger("pointerup");
+		// The last drop ends the turn before the click comes. That click must not start the next turn.
+		turn("results");
+		finger("click");
+		assert.deepEqual(picture,["mouseover 7,9","mousemove 7,9","mousedown 7,9","mouseup 7,9","mouseleave 7,9"]);
 	}]
 ];
 
