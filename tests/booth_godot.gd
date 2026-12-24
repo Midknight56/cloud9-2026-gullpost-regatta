@@ -81,6 +81,9 @@ func check_qr_layout() -> void:
 	for rows in range(21,66,4):
 		var box: Rect2 = postcard.qr_box(rows)
 		check(box.end.y <= Postcard.FOOTER_RULE-2.0 or rows > 57,"QR box with %d rows stays above the footer rule" % rows)
+		var above := box.position.y - Postcard.STOPS_END
+		var below := Postcard.FOOTER_RULE - box.end.y
+		check(minf(above,below) >= 7.0 and absf(above-below) <= 1.0,"QR box with %d rows stands in the middle: %.1f above it, %.1f below it" % [rows,above,below])
 		check(not box.intersects(postcard.mascot_rect()),"mascot clears code")
 		check(box.end.x <= paper.end.x and not box.intersects(stamps[7]) and not box.intersects(stamps[4]),"QR box with %d rows stays clear" % rows)
 	# The last line of the card stands between the footer rule and the row of dots. The tail of a "p" reaches a quarter of its size down.

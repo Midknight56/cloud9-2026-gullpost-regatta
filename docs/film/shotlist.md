@@ -16,4 +16,4 @@ Made by `docs/film/capture.mjs` (real headless Chrome on the packaged build, two
 | 2:41 to 2:47 | repo file | Rider report |
 | 2:47 to 2:52 | game page | Close |
 
-Film: 172.4 seconds, 1920 by 1080, 29 captions.
+Film: 172.3 seconds, 1920 by 1080, 29 captions.

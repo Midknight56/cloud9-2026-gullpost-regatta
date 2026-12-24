@@ -412,11 +412,12 @@ async function runViewport(browser, width, height, server) {
 				const scale = canvas.width / 1280;
 				const module = qr.rows.length * 3 + 24 <= 176 ? 3 : 2;
 				const size = qr.rows.length * module + 24;
-				const qrBounds = { left: canvas.left + (838.5 - size / 2) * scale, top: canvas.top + 369 * scale,
+				const qrTop = Math.floor((358 + 543 - size) / 2); // in the middle between the names of the stops and the footer rule
+				const qrBounds = { left: canvas.left + (838.5 - size / 2) * scale, top: canvas.top + qrTop * scale,
 					width: size * scale, height: size * scale };
 				const inside = (box) => box.width > 0 && box.height > 0 && box.left >= 0 && box.top >= 0 &&
 					box.right <= innerWidth && box.bottom <= innerHeight;
-				return { qrCount: qr.rows.length, qr: inside({ ...qrBounds, right: qrBounds.left + qrBounds.width, bottom: qrBounds.top + qrBounds.height }),
+				return { qrCount: qr.rows.length, qrTop, qr: inside({ ...qrBounds, right: qrBounds.left + qrBounds.width, bottom: qrBounds.top + qrBounds.height }),
 					canvas: inside(canvas), initials: inside(initials), scrollX, scrollY,
 					scrollWidth: document.documentElement.scrollWidth, scrollHeight: document.documentElement.scrollHeight,
 					width: innerWidth, height: innerHeight, qrCss: qrBounds.width,
@@ -445,7 +446,7 @@ async function runViewport(browser, width, height, server) {
 			// Avoid fractional canvas edge coverage while retaining the full rendered size measurement.
 			const clipInset = 1;
 			qrMeta = { x: box.x + (838.5 - size / (box.width / 1280) / 2) * box.width / 1280 + clipInset,
-				y: box.y + 369 * box.height / 720 + clipInset, width: size - clipInset * 2,
+				y: box.y + state.qrTop * box.height / 720 + clipInset, width: size - clipInset * 2,
 				height: size - clipInset * 2, renderedWidth: size, rows: state.qrCount };
 			return `QR=${state.qrCss.toFixed(1)} CSS px, canvas and initials fit ${width}x${height}, scroll=${state.scrollWidth}x${state.scrollHeight}`;
 		});

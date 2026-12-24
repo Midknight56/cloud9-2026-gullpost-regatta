@@ -36,7 +36,7 @@ The second screen board updates by itself.
 
 10
 00:00:50,100 --> 00:00:55,950
-Scan the code and the same postcard opens on the guest's phone.
+Scan this code and the same postcard opens on your phone.
 
 11
 00:00:56,000 --> 00:01:01,950
@@ -75,41 +75,41 @@ Both guests ranked. Ties go to total miss.
 After eight seconds the screen resets by itself.
 
 20
-00:01:48,400 --> 00:01:59,317
+00:01:48,400 --> 00:01:59,292
 Practice shows the projected path. It never touches the board.
 
 21
-00:01:59,367 --> 00:02:09,317
+00:01:59,333 --> 00:02:09,283
 We tested the packaged build end to end: 36 of 36 checks pass at 1280 by 720 and 1920 by 1080.
 
 22
-00:02:09,367 --> 00:02:14,317
+00:02:09,333 --> 00:02:14,283
 All 57,697 model checks pass.
 
 23
-00:02:14,367 --> 00:02:20,317
+00:02:14,333 --> 00:02:20,283
 The QR encoder matches a public capacity table, 10 of 10.
 
 24
-00:02:20,367 --> 00:02:25,817
+00:02:20,333 --> 00:02:25,783
 JetBrains Junie took its work from task files like this one.
 
 25
-00:02:25,867 --> 00:02:30,817
+00:02:25,833 --> 00:02:30,783
 Every Junie run is logged: 17 tasks and 11 reviews.
 
 26
-00:02:30,867 --> 00:02:34,817
+00:02:30,833 --> 00:02:34,783
 Junie's guidelines keep commits clean and tests first.
 
 27
-00:02:34,867 --> 00:02:41,317
+00:02:34,833 --> 00:02:41,283
 JetBrains Air hunted for a fault our tests had missed. It found one, and fixed it.
 
 28
-00:02:41,367 --> 00:02:46,817
+00:02:41,333 --> 00:02:46,783
 Rider checked the Godot project: 993 reports, triaged.
 
 29
-00:02:46,867 --> 00:02:52,317
+00:02:46,833 --> 00:02:52,283
 Gullpost Regatta. Open source and ready for the booth.

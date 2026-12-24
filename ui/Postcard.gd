@@ -13,6 +13,7 @@ const CARD := Rect2(140,72,994,512)
 const DOTS_INSET := 13.0
 const DOT_RADIUS := 3.1
 const FOOTER_RULE := 543.0
+const STOPS_END := 358.0
 const FOOTER_LINE := 560.0
 const FOOTER_SIZE := 18
 
@@ -121,9 +122,10 @@ static func format_total_miss(value: float) -> String:
 func qr_module(row_count: int) -> float:
 	return QR_MODULE if float(maxi(0,row_count))*QR_MODULE + QR_QUIET*2.0 <= QR_ROOM else 2.0
 
+# In the middle between the names of the stops and the footer rule.
 func qr_box(row_count: int) -> Rect2:
 	var size := maxf(0.0,float(maxi(0,row_count))*qr_module(row_count) + QR_QUIET*2.0)
-	return Rect2(Vector2(838.5-size*0.5,369),Vector2(size,size))
+	return Rect2(Vector2(838.5-size*0.5,floorf((STOPS_END+FOOTER_RULE-size)*0.5)),Vector2(size,size))
 
 func stamp_rects() -> Array[Rect2]:
 	var bounds: Array[Rect2] = []

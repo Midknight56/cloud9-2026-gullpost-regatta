@@ -171,7 +171,8 @@ func _run() -> void:
 	images["results"] = results
 	check(near_color(results.get_pixel(160,100),Palette.CREAM,0.12),"results card cream paper is visible")
 	check(count_near(results,Palette.TOMATO,0.08,Rect2i(150,78,980,15)) > 30,"results card has a visible scalloped stamp border")
-	check(count_near(results,Color.BLACK,0.04,Rect2i(753,369,171,171)) > 500,"results QR modules remain black on white")
+	check(count_near(results,Color.BLACK,0.04,Rect2i(753,365,171,171)) > 500,"results QR modules remain black on white")
+	check(count_near(results,Palette.NAVY,0.10,Rect2i(598,358,480,7)) == 0,"the names of the stops end above the QR box")
 	check(count_near(results,Palette.WHITE,0.10,Rect2i(466,473,64,64)) > 100,"results mascot image is visible at bottom left")
 	check(count_near(results,Palette.SUN,0.10,Rect2i(170,360,240,10)) > 30,"results score has a visible sun underline")
 	save_frame(results,"results")
