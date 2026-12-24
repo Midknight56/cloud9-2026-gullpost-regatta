@@ -200,7 +200,7 @@ func _run() -> void:
 			state_name + " _draw_run renders one 1280x720 Image frame")
 		if capture_states.has(state_name):
 			var save_error := image.save_png(evidence_dir.path_join("hud-" + state_name + ".png"))
-			check(save_error == OK,"saved hud-" + state_name + ".png")
+			check(save_error == OK and StageInk.harbor_gull() != null,"saved hud-" + state_name + ".png with the standing gull")
 
 	var held: Image = frames["held"]
 	pixel(held,Vector2(940,110),Palette.WHITE,"right HUD card is a white sticker")

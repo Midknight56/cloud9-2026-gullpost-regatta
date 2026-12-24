@@ -138,6 +138,8 @@ func _run() -> void:
 					"standing gull fallback draws the old envelope carrying gull")
 				check(near_color(fallback_frame.get_pixel(700,545),normal_frame.get_pixel(700,545)),
 					"gull fallback leaves the new ferry unchanged")
+	# The next suites share this cache: give them every picture back.
+	Ink.plates.clear()
 
 	if failures.is_empty():
 		print("%d checks, 0 failures" % checks)

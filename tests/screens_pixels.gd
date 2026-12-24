@@ -62,7 +62,7 @@ func render(viewport: SubViewport, game: Node2D) -> Image:
 	return viewport.get_texture().get_image()
 
 func save_frame(image: Image, name: String) -> void:
-	check(image.save_png(evidence_dir.path_join("screen-"+name+".png")) == OK,"saved screen-"+name+".png")
+	check(image.save_png(evidence_dir.path_join("screen-"+name+".png")) == OK and StageInk.harbor_gull() != null,"saved screen-"+name+".png with the standing gull")
 
 func _run() -> void:
 	var frames_before := Engine.get_frames_drawn()

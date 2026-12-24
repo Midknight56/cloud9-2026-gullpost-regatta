@@ -12,7 +12,7 @@ A booth game needs a fair tie-break and a way to make the late ferries winnable.
 
 ## A fault hunt with JetBrains Air
 
-On 23 December, with every test green, a coding agent ran inside JetBrains Air. Its brief was one page: find one real fault that the tests miss, prove it with a test that fails, then fix it. It checked 8 possible faults in 2.3 minutes. The worst one: a guest who saved initials still took a QR code with the bird name home. Junie then fixed the next fault on the list: Enter in the initials bar saved nothing. Junie's review of the whole branch found no defect. An earlier review run showed a check that failed on a slow PC, and that test is fixed too. [The table, the failing test and the fix](docs/AIR-FAULT-HUNT.md)
+On 23 December, with every test green, a coding agent ran inside JetBrains Air. Its brief was one page: find one real fault that the tests miss, prove it with a test that fails, then fix it. It checked 8 possible faults in 2.3 minutes. The worst one: a guest who saved initials still took a QR code with the bird name home. Junie then fixed the next fault on the list: Enter in the initials bar saved nothing. Junie's review of the whole branch found no defect. An earlier review run showed a check that failed on a slow PC, and that test is fixed too. A day later the other two real faults on the list were fixed too: a run over midnight got no bar for initials, and a slow booth file left the default name on the title. [The table, the failing test and the fix](docs/AIR-FAULT-HUNT.md)
 
 ## Mistakes caught
 
