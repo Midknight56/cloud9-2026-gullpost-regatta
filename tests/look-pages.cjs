@@ -102,6 +102,35 @@ async function countNavyRowPixels(page, screenshot, box, verticalOffset) {
 	}, { data: screenshot.toString("base64"), bounds: { ...box, verticalOffset } });
 }
 
+// The names of the edges of the stage that are a black line. A window is almost never exactly 16 by 9, and the engine once filled the last pixel with black.
+async function blackEdges(page, screenshot) {
+	return page.evaluate(async (data) => {
+		const bytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
+		const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+		const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+		const context = canvas.getContext("2d");
+		context.drawImage(bitmap, 0, 0);
+		bitmap.close();
+		const stage = document.getElementById("canvas").getBoundingClientRect();
+		const left = Math.max(0, Math.floor(stage.left)), right = Math.min(canvas.width, Math.ceil(stage.right));
+		const top = Math.max(0, Math.floor(stage.top)), bottom = Math.min(canvas.height, Math.ceil(stage.bottom));
+		const black = (x, y, width, height) => {
+			const strip = context.getImageData(x, y, width, height).data;
+			let count = 0;
+			for (let offset = 0; offset < strip.length; offset += 4) if (Math.max(strip[offset], strip[offset + 1], strip[offset + 2]) < 12) count += 1;
+			return count > strip.length / 8;
+		};
+		const found = [];
+		for (let step = 0; step < 2; step += 1) {
+			if (black(left + step, top, 1, bottom - top)) found.push("left");
+			if (black(right - 1 - step, top, 1, bottom - top)) found.push("right");
+			if (black(left, top + step, right - left, 1)) found.push("top");
+			if (black(left, bottom - 1 - step, right - left, 1)) found.push("bottom");
+		}
+		return found;
+	}, screenshot.toString("base64"));
+}
+
 function colorNear(actual, expected, tolerance = 12) {
 	return expected.every((channel, index) => Math.abs(actual[index] - channel) <= tolerance);
 }
@@ -477,6 +506,18 @@ async function main() {
 		assert.ok(colorNear(creamPanel, [255, 246, 214]), "title cream panel pixel is incorrect: " + creamPanel);
 		assert.ok(navyTextPixels > 20, "title area has too few navy text pixels: " + navyTextPixels);
 		report.stageCanvas = { fill, border, shadow, creamPanel, navyTextPixels };
+		const edgeFailures = [];
+		for (const [width, height] of [[1920, 911], [1536, 730], [1440, 789], [1366, 625], [1280, 600], [844, 390], [390, 844]]) {
+			await stagePage.setViewportSize({ width, height });
+			await stagePage.waitForFunction(() => {
+				const canvas = document.getElementById("canvas");
+				return canvas.width === Math.round(canvas.getBoundingClientRect().width * Math.min(2, devicePixelRatio));
+			}, null, { timeout: 5000 });
+			await stagePage.waitForTimeout(400);
+			for (const edge of await blackEdges(stagePage, await stagePage.screenshot())) edgeFailures.push(`${width}x${height} ${edge}`);
+		}
+		await stagePage.setViewportSize({ width: 1280, height: 720 });
+		assert.deepEqual(edgeFailures, [], "no black line at an edge of the stage");
 		await stagePage.evaluate(() => { document.querySelector("#initials").hidden = false; });
 		for (const [width, height] of [[1280, 720], [1920, 1080], [390, 844]]) {
 			await stagePage.setViewportSize({ width, height });

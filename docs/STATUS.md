@@ -14,6 +14,7 @@ The landing rules and the Pro difficulty are unchanged: 57,697 model checks pass
 - **Staff page, December 24.** The page opened only at `/board.html`, so its reset button was gone when the game stands in a folder of a site. It opens there too now.
 - **Slow PC, December 24.** With a processor four times slower, the first ferry took 0.4 seconds to draw. The game took that for a break and stopped the ranked run. The title prepares the play screen now, so the first ferry comes at once. A stall of up to one second holds the run, and the run stays ranked. A longer one pauses it.
 - **Reload, December 24.** After a reload the game said "Spectator window" for five seconds and took no tap, because its own old lease locked it out. A reload keeps the play seat now.
+- **Black edge, December 24.** A window is almost never exactly 16 by 9. The picture was then one pixel off, and the engine filled that pixel with a black line down one side, in 12 of 21 usual window sizes. The picture fills the whole stage now.
 
 Each change has a check that failed before the repair, except the gull and the three wordings. Every suite below ran again on the final code, then the package and the end to end run.
 
