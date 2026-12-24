@@ -1,12 +1,12 @@
 # Rider inspection record
 
-## 0.5.0, final code (23 December 2026, 6:30 PM)
+## 0.5.0, final code (23 December 2026, 7:33 PM)
 
-[scripts/inspect.ps1](../scripts/inspect.ps1) ran JetBrains Rider 2026.3.1 from the command line with the [Contest profile](../.idea/inspectionProfiles/Contest.xml) on the whole project, on a clean copy that holds only the tracked files. It finished in 88 seconds with exit code 0 and wrote 27 result files with 972 reports.
+[scripts/inspect.ps1](../scripts/inspect.ps1) ran JetBrains Rider 2026.3.1 from the command line with the [Contest profile](../.idea/inspectionProfiles/Contest.xml) on the whole project, on a clean copy that holds only the tracked files. It finished in 162 seconds with exit code 0 and wrote 27 result files with 974 reports.
 
 | Inspection | Reports | Note |
 | --- | ---: | --- |
-| GDScript: field type can be specified | 72 | Type hints: 55 in `tests/`, 8 in `ui/`, 5 in `sim/` and 4 in `art/`. Style only. |
+| GDScript: field type can be specified | 74 | Type hints: 57 in `tests/`, 8 in `ui/`, 5 in `sim/` and 4 in `art/`. Style only. |
 | GDScript: string name member usage | 17 | All in `tests/`. Style only. |
 | GDScript reader errors | 0 | 156 before the nine lines below were changed. |
 | JavaScript unresolved reference | 425 | Node names such as `require` (118), `process` (89), `__dirname` (21) and `module` (12) in the Node test files, and test helper names such as `waitFor` (26) and `setFixedTime` (17). Rider has no Node typings here. |
@@ -15,9 +15,9 @@
 
 The Node names are real in Node, where those tests run. The GDScript hints are style suggestions and the tests pass as written.
 
-## 0.5.0 after the fault hunt (23 December 2026, 12:45 PM to 5:41 PM)
+## 0.5.0 after the fault hunt (23 December 2026, 12:45 PM to 6:30 PM)
 
-The first run of the day, at 12:45 PM, listed 1,130 reports. 156 of them came from nine lines of GDScript: Rider's reader does not accept a remainder written without spaces, such as `index%3`. We put the spaces in. Nothing else changed in those lines, every Godot suite passed again, and the 156 reports are gone. The runs at 12:48 PM, 4:01 PM and 4:31 PM listed 974 reports each. The run at 5:41 PM listed 972.
+The first run of the day, at 12:45 PM, listed 1,130 reports. 156 of them came from nine lines of GDScript: Rider's reader does not accept a remainder written without spaces, such as `index%3`. We put the spaces in. Nothing else changed in those lines, every Godot suite passed again, and the 156 reports are gone. The runs at 12:48 PM, 4:01 PM and 4:31 PM listed 974 reports each. The runs at 5:41 PM and 6:30 PM listed 972. The two more at 7:33 PM are type hints on two new lines in `tests/hud_pixels.gd`.
 
 ## 0.5.0 (20 December 2026, 4:47 PM)
 
