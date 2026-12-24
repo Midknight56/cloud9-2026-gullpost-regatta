@@ -206,6 +206,15 @@ check("QR matrix is square, binary and deterministic", () => {
 	}
 });
 
+check("Screens and pages say scoreboard in one word and points out of 800", () => {
+	for (const folder of ["booth", "ui"]) for (const name of fs.readdirSync(folder)) {
+		if (!/\.(html|js|gd)$/.test(name)) continue;
+		const text = fs.readFileSync(path.join(folder, name), "utf8");
+		assert.doesNotMatch(text, /score board/i, folder + "/" + name);
+		assert.doesNotMatch(text, /Points of \d/, folder + "/" + name);
+	}
+});
+
 for (const [index, card] of qrCards.entries()) {
 	check("OpenCV decodes QR card " + (index + 1), () => {
 		const url = logic.postcardUrl({ siteUrl: "" }, "https://example.com", card);

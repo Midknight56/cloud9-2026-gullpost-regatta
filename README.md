@@ -19,22 +19,22 @@ Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their
 ## Play in one minute
 
 1. Open the game. Press **Space**, **Enter**, the bottom controller face button or tap the harbor. Release to arm the controls.
-2. Press once in the first 3.5 seconds of each crossing. Lead the yellow hatch. A bag on the hatch earns 100 and a star. A bag on the deck earns 60 and a check. A miss or a late drop earns 0 and a cross.
-3. Check the signed distance after landing. Positive is right of the hatch. Negative is left. The postcard records all eight crossings and your daily rank. A played zero counts. Idle turns stay off the board.
+2. Press once in the first 3.5 seconds of each crossing. Lead the amber hatch. A bag on the hatch earns 100 and a star. A bag on the deck earns 60 and a check. A miss or a late drop earns 0 and a cross.
+3. After each landing the gull tells the distance, for example "58.9 units right of the hatch". The postcard records all eight crossings and your daily rank. A played zero counts. Idle turns stay off the board.
 4. Start the next visitor with a new press. The title returns after eight seconds without input.
 
 **Practice** draws the flight arc and the ferry's projected deck edges. In **Settings**, switch off Music for effects only or Sound for silence. High contrast strengthens the rail. Reduced motion stops the shake, the splash drops, the confetti and the rocking hull. The landing ring and the words stay. Pause, focus loss, a controller disconnect or a long frame suspends the attempt. Resume within ten seconds in practice or start a fresh ranked run.
 
-## New in 0.4.0: booth layer
+## Made for a booth
 
 - **Skill line.** Lead the target. The same timing as a skillshot.
 - **Difficulty.** Settings has a Pro and a Booth setting. Pro is the course as built. Booth makes ferries 5 to 8 about 40 percent easier (the press window grows 1.2 to 1.5 times, 1.4 on average). Booth is the default.
 - **Booth file.** `booth.json` sets the booth name, accent colour, an optional logo file path you supply, a score to beat, the public site the QR code opens (`siteUrl`) and a four digit staff PIN. No logo file is in the repo.
-- **Precision.** Ties on points are broken by precision, the total distance from the hatch over the eight drops. Lower wins. The postcard and the board show it.
+- **Total miss.** A tie on points goes to the lower total miss, the distance from the hatch added over the eight drops. The postcard and the board show it.
 - **Initials.** A top ten score can add up to three letters for six seconds. Then the random name stays.
 - **QR postcard.** The postcard shows a QR code. It opens `postcard.html` on the site named in `siteUrl`, which draws the same postcard from the link alone. The QR code is made in the page with no network call. When `siteUrl` is empty the link uses the booth's own address, which a guest phone reaches only on the same network or after the site is hosted.
 - **Staff PIN.** The reset page asks for the PIN first. It keeps a guest from tapping the staff page by mistake. It is not security: `booth.json` is a readable file on the booth PC.
-- **Bigger action.** The mailbag is drawn 1.6 times larger. A score pop-up and a splash show at the ferry and a short shake marks a hit. Reduced motion turns off the shake, the rise and the spray.
+- **Clear action.** The mail bag is drawn 1.6 times larger. A ring and a splash show where it lands, and a short shake marks a hit. Reduced motion turns off the shake and the spray.
 
 ## Technological Implementation
 
@@ -70,7 +70,7 @@ The first crossings use still air. Later crossings change direction and introduc
 
 ## Presentation
 
-Open the board in a second window before playing. Keep the game window active. Watch one ghost drop on the title, try a practice crossing and restart a ranked run. Compare the origin and ferry alignment at release with the two contact positions shown after landing.
+Open the board in a second window before playing. Keep the game window active. Watch one ghost drop on the title, try a practice crossing and restart a ranked run. After each landing, compare the ring, where the bag came down, with the white dot, the middle of the hatch.
 
 ## Build and test
 
@@ -114,25 +114,11 @@ Leave `GULLPOST_TURNS` unset for the standard run. The repeat test advances the 
 
 The optional GL observer adds a registry reference to the Godot script in a disposable browser session. It leaves the package on disk intact. Omit `GULLPOST_MEMORY_GL` and the separate `--memory` check for a memory run with the ordinary script.
 
-To test artwork recovery, create two isolated builds. One omits only the landmark sheet. The other strips all seven optional images from the game. Each runs the model and controls tests before packaging. The fallback script preserves existing comparison folders and refuses to overwrite them.
+To test artwork recovery, run the picture tests. They take out the harbor, the crane, the ferry and the gull, one at a time, and check that the older vector layer shows in its place. They need `Godot_v4.7.2-stable_win64_console.exe` on the PATH.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/fallback.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/fallback.ps1 -Bare
-$env:GULLPOST_TURNS = '1'
-$env:GULLPOST_QUICK = '1'
-$env:GULLPOST_NO_ATLAS = '1'
-node tests/booth.cjs
-$env:GULLPOST_NO_ATLAS = $null
-$env:GULLPOST_BARE = '1'
-node tests/booth.cjs
-$env:GULLPOST_BARE = $null
-$env:GULLPOST_TURNS = $null
-$env:GULLPOST_QUICK = $null
-python -B tests/landmark_check.py
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/test_pixels.ps1
 ```
-
-The optional Pillow comparison reads all three sets of screenshots. It checks the painted layers, compares the eight rendered shoreline marks against every postcard stamp and measures the physical span of the scoring rail in the captured frames.
 
 See the [license](LICENSE) and [asset notices](THIRD-PARTY-NOTICES.md).
 

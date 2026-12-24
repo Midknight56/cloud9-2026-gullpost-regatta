@@ -118,7 +118,7 @@ await sleep(1500);
 const pageErrors = [];
 for (const p of [game, board]) p.on('pageerror', (e) => pageErrors.push(e.message));
 
-// ---- take 1: both visitors, the board, the postcard page, practice (about 116 s) ----
+// ---- take 1: both visitors, the board, the postcard page, practice (about 119 s) ----
 const t0 = now();
 await recorder('game', game);
 await recorder('board', board);
@@ -171,8 +171,10 @@ await sleep(900);
 await recorder('card', card);
 await card.evaluate(() => { document.body.style.opacity = '0.99'; requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.opacity = ''; })); });
 const run2 = await visitor(56.0, 'v2', null);
-await at(mark['v2-results'] + 8.3);           // the score screen resets by itself
+// the score screen resets by itself after 8 s: the title stays on the film for two seconds before practice starts
+await game.waitForFunction(() => Gullpost.state().phase === 'attract', null, { timeout: 12000 });
 mark['v2-reset'] = now() - t0;
+await at(mark['v2-results'] + 10.3);
 await game.evaluate(() => { Gullpost.receive('practice-down'); Gullpost.receive('up'); });
 mark['practice'] = now() - t0;
 // two real drops in practice (the same timing as a ranked run), so the film shows the projected path and a landing

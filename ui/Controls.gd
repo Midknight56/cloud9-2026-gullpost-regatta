@@ -338,7 +338,7 @@ func _action(action: String) -> void:
 		"board":
 			if _bridge_has("board"):
 				bridge.board()
-				board_note = "Open the score board at the top."
+				board_note = "Open the scoreboard at the top."
 			else:
 				board_note = "Use the Web booth package."
 	_sync_buttons()

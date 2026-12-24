@@ -31,4 +31,4 @@
 
 **Reduced motion.** The shake, the splash drops, the confetti, the rocking hull and the moving light on the water stop. The landing ring, the bubble and the words stay.
 
-**When a picture does not load.** The game draws the older vector layers in its place: `bay.svg`, `quay.svg`, `piles.svg`, `hull.svg`, `gull.svg` and `wing.svg` in [art](../art). [tools/fallback.ps1](../tools/fallback.ps1) builds a copy without the pictures for this test.
+**When a picture does not load.** The game draws the older vector layers in its place: `bay.svg`, `quay.svg`, `piles.svg`, `hull.svg`, `gull.svg` and `wing.svg` in [art](../art). [The picture test](../tests/scene_pixels.gd) takes the pictures out, one at a time, and checks this.
