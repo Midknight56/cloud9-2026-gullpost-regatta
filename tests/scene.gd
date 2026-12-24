@@ -33,7 +33,11 @@ func _check_back_pier(path: String) -> void:
 	var step := 0.0
 	for x in range(0,640):
 		step += absf(picture.get_pixel(x,724).get_luminance()-picture.get_pixel(x,723).get_luminance())/640.0
-	check(step < 0.03,"%s: no hard line in the water under the back pier (%.3f)" % [path,step])
+	var grid := 0.0
+	for y in range(682,696):
+		for x in range(99,103):
+			grid += absf(picture.get_pixel(x+1,y).get_luminance()-2.0*picture.get_pixel(x,y).get_luminance()+picture.get_pixel(x-1,y).get_luminance())/56.0
+	check(step < 0.03 and grid < 0.006,"%s: no hard line under the back pier and no fine grid between its posts (%.3f, %.4f)" % [path,step,grid])
 	var water := Color(0.0,0.0,0.0)
 	for y in range(640,650):
 		for x in range(480,520):
@@ -61,12 +65,21 @@ func _run() -> void:
 	_check_back_pier("res://booth/harbor-plate.jpg")
 	var crane := Image.load_from_file(ProjectSettings.globalize_path("res://art/crane-pier-c.png"))
 	var pink := 0
-	for y in range(0,476):
-		for x in range(0,789):
+	for y in range(0,crane.get_height()):
+		for x in range(0,crane.get_width()):
 			var c := crane.get_pixel(x,y)
-			if c.a > 0.16 and c.r > 0.59 and c.g < c.r*0.62 and c.b > c.r*0.38:
+			if c.a > 0.16 and c.r-c.g > 0.1 and c.b > c.g*0.92:
 				pink += 1
-	check(pink < 500,"the crane has no pink rim from its cut-out (%d points)" % pink)
+	var lilac := 0
+	for gull: String in ["art/gull-stand","art/mascot-cheer","art/mascot-gasp","art/mascot-wink","art/reactions/mascot-cheer","art/reactions/mascot-gasp",
+			"art/reactions/mascot-wink","booth/gull-stand","booth/mascot-cheer","booth/mascot-gasp","booth/mascot-wink"]:
+		var bird := Image.load_from_file(ProjectSettings.globalize_path("res://"+gull+".png"))
+		for y in range(0,bird.get_height()):
+			for x in range(0,bird.get_width()):
+				var c := bird.get_pixel(x,y)
+				if c.a > 0.16 and minf(c.r,c.b)-c.g > 0.047:
+					lilac += 1
+	check(pink < 500 and lilac < 300,"no pink rim from a cut-out on the crane, the pier and its ropes (%d points) or on a gull (%d points)" % [pink,lilac])
 
 	var script_holder = HarborScript.new()
 	var constants: Dictionary = script_holder.get_script().get_script_constant_map()
