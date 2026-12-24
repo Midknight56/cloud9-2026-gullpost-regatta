@@ -33,4 +33,4 @@ On 23 December, with every test green, a coding agent ran inside JetBrains Air. 
 - `node tests/host.cjs`: three ranked turns in headless Chrome with every booth feature on. A second program (OpenCV) decodes the game's QR code to the same link as the postcard page.
 - `node tests/booth.cjs` and five more packaged checks pass on the 0.5.0 ZIP.
 - `node tests/slow-pc.cjs`: a whole ranked run on a processor four times slower reaches the board.
-- Rider inspection: 976 reports, 91 of them GDScript style hints. The first run of the day listed 156 more, from nine lines that Rider's GDScript reader did not accept. We fixed those lines. [docs/RIDER.md](docs/RIDER.md)
+- Rider inspection: 991 reports, 91 of them GDScript style hints. The film says 976. The last two fixes brought a new test file, so the count went up by 15. The first run of the day listed 156 more, from nine lines that Rider's GDScript reader did not accept. We fixed those lines. [docs/RIDER.md](docs/RIDER.md)
