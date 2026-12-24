@@ -24,6 +24,7 @@ const FILE_SERVER = "import functools, http.server as web, sys; web.ThreadingHTT
 	+ "web.ThreadingHTTPServer(('127.0.0.1', 8765), functools.partial(web.SimpleHTTPRequestHandler, directory=sys.argv[1])).serve_forever()";
 const pillVisualFailures = [];
 const baseFailures = [];
+const letterFailures = [];
 
 // The dark base of a button is a shadow with no blur. It ends 3 px or more above the bottom edge of the box that holds the button.
 async function checkBases(page, label) {
@@ -227,6 +228,9 @@ async function main() {
 					await document.fonts.ready;
 					await Promise.all([document.fonts.load('700 24px "Lilita One"'), document.fonts.load('600 24px "Fredoka"')]);
 				});
+				// Safari on an iPhone can make letters bigger by itself when the phone lies on its side. The pages ask it to leave them.
+				const letters = await page.evaluate(() => getComputedStyle(document.documentElement).textSizeAdjust);
+				if (letters !== "100%") letterFailures.push(filename + " at " + width + ", " + letters);
 				if (filename === "board.html") {
 					await page.waitForFunction(() => document.querySelector("#status")?.textContent !== "Reading the mail ledger…");
 					await page.waitForFunction((showLogo) => {
@@ -532,6 +536,7 @@ async function main() {
 		console.log(JSON.stringify(report));
 		assert.deepEqual(pillVisualFailures, [], "utility pills and their shadows fit in all measured viewports");
 		assert.deepEqual(baseFailures, [], "the dark base of each button stays inside its box");
+		assert.deepEqual(letterFailures, [], "a phone on its side is asked to leave the letters at their size");
 	} finally {
 		if (browser) await browser.close();
 		if (server.exitCode === null && server.signalCode === null) {
