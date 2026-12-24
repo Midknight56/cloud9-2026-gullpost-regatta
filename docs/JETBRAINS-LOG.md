@@ -71,4 +71,6 @@
 | 2026-12-24 06:30 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy of the final code | crane-foot | finished, 993 reports | 0.8 |
 | 2026-12-24 08:02 | lane lead, by hand | the link of a good run was so long that its QR code dropped to 2 pixels for each dot, one third smaller than the others. The link holds one digit for each stop now, so every guest gets the big code. Two new checks in tests/logic.cjs failed first | qr-size | done | - |
 | 2026-12-24 08:47 | lane lead, by hand | the QR code in the film and in the gallery pictures opened a local address. It opens the live page now, and the film shows it large beside the postcard page | qr-size | done | - |
-| 2026-12-24 08:52 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy of the final code | qr-size | finished, 994 reports | 0.8 |
+| 2026-12-24 08:52 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy after the shorter link | qr-size | finished, 994 reports | 0.8 |
+| 2026-12-24 09:17 | lane lead, by hand | the box of the QR code stood 3 units above the footer line of the postcard and 11 units under the stop names. It stands in the middle now, at every size of the code. The new check in tests/booth_godot.gd failed first | qr-size | done | - |
+| 2026-12-24 09:36 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy of the final code | qr-size | finished, 994 reports | 1 |

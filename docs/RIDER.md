@@ -15,7 +15,7 @@
 
 The Node names are real in Node, where those tests run. The GDScript hints are style suggestions and the tests pass as written.
 
-It ran again at 8:51 AM, on the final code: 994 reports. The new one is a false alarm. Rider says that `Array.from` in `booth/booth-logic.js` takes one argument. JavaScript allows a second one, and the test of that line passes.
+It ran again at 9:35 AM, on the final code: 994 reports. The new one is a false alarm. Rider says that `Array.from` in `booth/booth-logic.js` takes one argument. JavaScript allows a second one, and the test of that line passes.
 
 ## 0.5.0 after the fault hunt (23 and 24 December 2026)
 
