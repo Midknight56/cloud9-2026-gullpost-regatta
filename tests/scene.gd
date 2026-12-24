@@ -80,6 +80,14 @@ func _run() -> void:
 				if c.a > 0.16 and minf(c.r,c.b)-c.g > 0.047:
 					lilac += 1
 	check(pink < 500 and lilac < 300,"no pink rim from a cut-out on the crane, the pier and its ropes (%d points) or on a gull (%d points)" % [pink,lilac])
+	var boat := Image.load_from_file(ProjectSettings.globalize_path("res://art/ferry-c.png"))
+	var seam := 0.0
+	for x in range(300,705):
+		seam += absf(boat.get_pixel(x,343).get_luminance()-boat.get_pixel(x,342).get_luminance())/405.0
+	var side := 0.0
+	for y in range(344,391):
+		side += absf(boat.get_pixel(298,y).get_luminance()-boat.get_pixel(297,y).get_luminance())/47.0
+	check(seam < 0.05 and side < 0.05,"the lids of the boat are one picture with no pasted block (%.3f, %.3f)" % [seam,side])
 
 	var script_holder = HarborScript.new()
 	var constants: Dictionary = script_holder.get_script().get_script_constant_map()
