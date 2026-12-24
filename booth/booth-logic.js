@@ -4,6 +4,8 @@
 	const DEFAULT_NAME = "Cloud9 x JetBrains booth";
 	const DEFAULT_ACCENT = "#e3be7a";
 	const POSTCARD_KEYS = ["v", "d", "a", "p", "c", "k", "m", "s"];
+	// One digit for each stop in the link: 0 missed, 1 caught, 2 centered. A short link keeps the dots of the QR code big.
+	const STAMP_POINTS = [0, 60, 100];
 
 	function parseConfig(value) {
 		const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
@@ -126,7 +128,7 @@
 		if (!card || typeof card !== "object" || !validDay(card.day) || !validAlias(card.alias) ||
 			!validScore({ ...card, accepted: 8 })) return false;
 		if (!Array.isArray(card.stamps) || card.stamps.length !== 8 ||
-			!card.stamps.every((stamp) => Number.isInteger(stamp) && [0, 60, 100].includes(stamp))) return false;
+			!card.stamps.every((stamp) => STAMP_POINTS.includes(stamp))) return false;
 		const centered = card.stamps.filter((stamp) => stamp === 100).length;
 		const caught = card.stamps.filter((stamp) => stamp >= 60).length;
 		return card.centered === centered && card.caught === caught;
@@ -136,7 +138,7 @@
 		if (!validPostcard(card)) throw new TypeError("Invalid postcard");
 		return "v=1&d=" + card.day + "&a=" + encodeURIComponent(card.alias) +
 			"&p=" + card.points + "&c=" + card.centered + "&k=" + card.caught +
-			"&m=" + card.distance + "&s=" + card.stamps.join(",");
+			"&m=" + card.distance + "&s=" + card.stamps.map((stamp) => STAMP_POINTS.indexOf(stamp)).join("");
 	}
 
 	function decodePostcard(fragment) {
@@ -162,8 +164,8 @@
 		}
 		if (!validAlias(alias) || !validDay(values.d)) return null;
 		if (!/^\d+$/.test(values.p) || !/^\d+$/.test(values.c) || !/^\d+$/.test(values.k) ||
-			! /^(?:\d+)(?:\.\d{1,3})?$/.test(values.m) || !/^\d+(?:,\d+){7}$/.test(values.s)) return null;
-		const stamps = values.s.split(",").map(Number);
+			! /^(?:\d+)(?:\.\d{1,3})?$/.test(values.m) || !/^[012]{8}$/.test(values.s)) return null;
+		const stamps = Array.from(values.s, (digit) => STAMP_POINTS[digit]);
 		const card = { day: values.d, alias, points: Number(values.p), centered: Number(values.c), caught: Number(values.k),
 			distance: Number(values.m), stamps };
 		return validPostcard(card) ? card : null;

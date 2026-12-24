@@ -165,8 +165,9 @@ check("postcard decoder rejects invalid, missing, duplicate and extra fields", (
 		encoded + "&x=1",
 		encoded + "&a=again",
 		encoded.replace("p=520", "p=519"),
-		encoded.replace("s=100,100,60,0,100,60,100,0", "s=100,100,60,0,100,60,100,0,0"),
-		encoded.replace("s=100,100,60,0,100,60,100,0", "s=100,100,50,0,100,60,100,0"),
+		encoded.replace("s=22102120", "s=221021200"),
+		encoded.replace("s=22102120", "s=22302120"),
+		encoded.replace("s=22102120", "s=100,100,60,0,100,60,100,0"),
 		encoded.replace("a=Tern%20123", "a=%3Cbad%3E"),
 		encoded.replace("m=87.4", "m=NaN"),
 		encoded.replace("m=87.4", "m=10241"),
@@ -206,6 +207,19 @@ check("QR matrix is square, binary and deterministic", () => {
 	}
 });
 
+// The public address of the game is long, and a perfect run has the longest link.
+const live = { siteUrl: "https://midknight56.github.io/cloud9-2026-gullpost-regatta/" };
+const perfectCard = (alias) => ({ ...postcard(alias), points: 800, centered: 8, caught: 8, stamps: Array(8).fill(100), distance: 109.825 });
+
+check("a perfect run keeps the big dots of the QR code", () => {
+	// ui/Postcard.gd draws 3 units per dot while rows * 3 + 24 fits in 176. A bigger code gets 2, too small for a phone.
+	for (const alias of ["ABC", "Petrel 999", "A".repeat(24)]) {
+		const url = logic.postcardUrl(live, "", perfectCard(alias));
+		const count = logic.qrRows(url).length;
+		assert.ok(count * 3 + 24 <= 176, url.length + " characters make " + count + " rows");
+	}
+});
+
 check("Screens and pages say scoreboard in one word and points out of 800", () => {
 	for (const folder of ["booth", "ui"]) for (const name of fs.readdirSync(folder)) {
 		if (!/\.(html|js|gd)$/.test(name)) continue;
@@ -215,9 +229,10 @@ check("Screens and pages say scoreboard in one word and points out of 800", () =
 	}
 });
 
-for (const [index, card] of qrCards.entries()) {
+const readCards = [...qrCards.map((card) => [{ siteUrl: "" }, card]), [live, perfectCard("Petrel 999")]];
+for (const [index, [config, card]] of readCards.entries()) {
 	check("OpenCV decodes QR card " + (index + 1), () => {
-		const url = logic.postcardUrl({ siteUrl: "" }, "https://example.com", card);
+		const url = logic.postcardUrl(config, "https://example.com", card);
 		const rows = logic.qrRows(url);
 		const matrixPath = path.join(process.env.TEMP || os.tmpdir(), "gullpost-qr-" + process.pid + "-" + index + ".txt");
 		try {
