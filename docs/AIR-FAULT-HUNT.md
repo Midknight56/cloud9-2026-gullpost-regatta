@@ -8,8 +8,8 @@
 | --- | --- | --- | --- | --- |
 | 1 | QR code | Reach the top ten, save initials, then scan the code. The phone shows the bird name, not the initials. | Yes | Fixed in this run |
 | 2 | Initials bar | Type initials and press Enter. Nothing is saved, and the bar closes after 6 seconds. | Yes | Fixed by Junie, [task 13](tasks/13-enter-key.md) |
-| 3 | Title | The booth has its own name. The title can show the default name until the first turn starts. | Only with a slow config file | Open. Not seen in a browser |
-| 4 | Midnight | A run starts before midnight and ends after it. The bar for initials does not open. | Yes | Open. The score is still saved |
+| 3 | Title | The booth has its own name. The title can show the default name until the first turn starts. | Only with a slow config file | Fixed on 24 December: the page tells the game when the file arrives |
+| 4 | Midnight | A run starts before midnight and ends after it. The bar for initials does not open. | Yes | Fixed on 24 December: the bar looks on the board of the day the run began |
 | 5 | Initials bar | The next guest sees the initials of the last guest. | No | The box was empty |
 | 6 | booth.json | A missing or wrong value stops the booth. | No | Every bad value gave a working setup |
 | 7 | Board | Equal scores get the wrong rank. | No | Equal rows share a rank |

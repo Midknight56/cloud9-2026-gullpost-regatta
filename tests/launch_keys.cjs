@@ -109,6 +109,7 @@ function makePage() {
 			windowListeners.set(type, listeners);
 		}
 	};
+	const boards = { today: ["same-run", "skip-run", "save-button-run"], "2026-12-23": ["gullpost-regatta/0.5.0/G01/2026-12-23/late-run"] };
 	const saved = [];
 	let currentAlias = "RND";
 	const state = { phase: "results", run: "same-run" };
@@ -127,9 +128,9 @@ function makePage() {
 		},
 		GullpostLogic: {
 			cleanInitials: (value) => value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3),
-			isTopTen: () => true
+			isTopTen: (rows, run) => rows.includes(run)
 		},
-		GullpostBoard: { readBoard: async () => [] },
+		GullpostBoard: { readBoard: async (day = "today") => boards[day] || [] },
 		setTimeout: () => 1,
 		clearTimeout: () => {},
 		setInterval: () => 1,
@@ -231,7 +232,43 @@ async function main() {
 	assert.equal(form.submissions, 2, "Save button activation follows the form submit path");
 	assert.deepEqual(saved[1], { run: "save-button-run", alias: "XYZ" });
 	assert.equal(form.hidden, true);
+
+	state.run = "gullpost-regatta/0.5.0/G01/2026-12-23/late-run";
+	document.dispatch("gullpost:saved");
+	await new Promise(setImmediate);
+	assert.equal(form.hidden, false, "a run that began before midnight still opens the initials bar");
+	await lateConfig();
 	console.log("launch key checks passed");
+}
+
+// The booth file can arrive after the game has drawn its title. The page then tells the game.
+async function lateConfig() {
+	const told = [];
+	let answer;
+	const window = { addEventListener() {} };
+	const context = vm.createContext({
+		window,
+		document: { documentElement: { dataset: {}, style: { setProperty() {} } }, hidden: false, addEventListener() {}, dispatchEvent() {} },
+		location: { pathname: "/", search: "", origin: "http://127.0.0.1" },
+		crypto: globalThis.crypto,
+		CustomEvent: class {},
+		URL,
+		URLSearchParams,
+		setInterval: () => 1,
+		fetch: () => new Promise((resolve) => {
+			answer = () => resolve({ ok: true, json: async () => ({ name: "Late Booth" }) });
+		})
+	});
+	for (const file of ["booth-logic.js", "score-bridge.js"]) {
+		vm.runInContext(fs.readFileSync(require.resolve("../booth/" + file), "utf8"), context, { filename: "booth/" + file });
+		context.GullpostLogic = window.GullpostLogic;
+	}
+	window.Gullpost.register((command) => told.push(command));
+	assert.equal(JSON.parse(window.Gullpost.config()).name, "Cloud9 x JetBrains booth");
+	answer();
+	await new Promise(setImmediate);
+	assert.equal(JSON.parse(window.Gullpost.config()).name, "Late Booth");
+	assert.ok(told.includes("config"), "the game hears that a slow booth file has arrived");
 }
 
 main().catch((error) => {

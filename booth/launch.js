@@ -70,7 +70,8 @@
 		}
 		if (!state.run || offeredRun === state.run) return;
 		try {
-			const rows = await GullpostBoard.readBoard();
+			// The score is on the board of the day the run began, also when it ends after midnight.
+			const rows = await GullpostBoard.readBoard(state.run.split("/")[3]);
 			if (Gullpost.state().phase === "results" && Gullpost.state().run === state.run &&
 				GullpostLogic.isTopTen(rows, state.run)) showInitials(state.run);
 		} catch {

@@ -326,6 +326,10 @@ func check_booth_bridge(game) -> void:
 	fake.qr_value = "{\"rows\":[\"101\",\"010\",\"111\"]}"
 	check(game.postcard.booth_name == "Test Booth" and game.postcard.score_to_beat == 42,
 		"booth details reach the postcard")
+	# The booth file can arrive after the title is drawn. The page then sends "config".
+	fake.config_value = "{\"name\":\"Late Booth\",\"accent\":\"#12ab34\",\"scoreToBeat\":42}"
+	game._web_event(["config"])
+	check(game.title_copy().get("booth","") == "Late Booth","a booth file that arrives late reaches the title")
 	game.bridge = null
 	game.clock.attract()
 	game.clock.slots.clear()

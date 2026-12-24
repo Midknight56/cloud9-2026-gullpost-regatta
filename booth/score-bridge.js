@@ -68,6 +68,7 @@
 		applyConfig();
 		if (JSON.stringify(config) !== previous) {
 			document.dispatchEvent(new CustomEvent("gullpost:config", { detail: config }));
+			callback?.("config");
 		}
 		return config;
 	}

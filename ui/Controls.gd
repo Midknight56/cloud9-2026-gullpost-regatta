@@ -547,6 +547,7 @@ func _web_event(arguments: Array) -> void:
 			foreground = false
 			_interrupt("The game window lost focus.")
 		"focus": foreground = true
+		"config": _read_booth_config()
 		"lease":
 			_interrupt("Another window took the booth controls.")
 		"practice", "resume", "restart", "practice-down", "resume-down", "restart-down":
