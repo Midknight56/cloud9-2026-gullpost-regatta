@@ -38,7 +38,7 @@ Each change has a check that failed before the repair, except the gull and the t
 | `node tests/booth-faults.cjs` | 19 offline cases, 0 errors, 0 outside requests |
 | `node tests/e2e.cjs` | 36 of 36 rows pass, see [E2E.md](E2E.md) |
 
-Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,973,724 bytes, SHA-256 `42184cc9d5343e7dd3c8b769b25916273c3b315ae183bb392be4251a9b9cd5b9`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 993 reports, triaged.
+Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,974,502 bytes, SHA-256 `87c4f97d953bdbaa74a7914ad208108f7e7983a0997aa367c97cd5bd0fd952a7`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 993 reports, triaged.
 
 Not verified: physical controls, a venue display and human play of the Booth setting.
 
