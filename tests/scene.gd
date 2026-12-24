@@ -27,6 +27,23 @@ func check(value: bool, detail: String) -> void:
 	if not value:
 		failures.append(detail)
 
+## The back pier is part of the harbour picture. Its water, rail and posts must read as one picture, with no cut.
+func _check_back_pier(path: String) -> void:
+	var picture := Image.load_from_file(ProjectSettings.globalize_path(path))
+	var step := 0.0
+	for x in range(0,640):
+		step += absf(picture.get_pixel(x,724).get_luminance()-picture.get_pixel(x,723).get_luminance())/640.0
+	check(step < 0.03,"%s: no hard line in the water under the back pier (%.3f)" % [path,step])
+	var water := Color(0.0,0.0,0.0)
+	for y in range(640,650):
+		for x in range(480,520):
+			water += picture.get_pixel(x,y)/400.0
+	check(water.b > water.r,"%s: water, not sand, behind the rail" % path)
+	var line := 0.0
+	for y in range(665,700):
+		line += (picture.get_pixel(640,y).get_luminance()+picture.get_pixel(650,y).get_luminance())/70.0-picture.get_pixel(645,y).get_luminance()/35.0
+	check(line < 0.08,"%s: no loose dark line beside the end post (%.3f)" % [path,line])
+
 func _run() -> void:
 	if DisplayServer.get_name() == "headless":
 		print("pixel checks need a renderer: run tools/test_pixels.ps1")
@@ -39,6 +56,17 @@ func _run() -> void:
 	# The -c pictures replaced these three. Nothing loads them, so they must not ship (1.8 MB).
 	for retired: String in ["res://art/harbor.png","res://art/crane-pier.png","res://art/ferry.png"]:
 		check(not FileAccess.file_exists(retired),"%s is retired and stays out of the export" % retired)
+
+	_check_back_pier("res://art/harbor-c.png")
+	_check_back_pier("res://booth/harbor-plate.jpg")
+	var crane := Image.load_from_file(ProjectSettings.globalize_path("res://art/crane-pier-c.png"))
+	var pink := 0
+	for y in range(0,476):
+		for x in range(0,789):
+			var c := crane.get_pixel(x,y)
+			if c.a > 0.16 and c.r > 0.59 and c.g < c.r*0.62 and c.b > c.r*0.38:
+				pink += 1
+	check(pink < 500,"the crane has no pink rim from its cut-out (%d points)" % pink)
 
 	var script_holder = HarborScript.new()
 	var constants: Dictionary = script_holder.get_script().get_script_constant_map()

@@ -2,7 +2,7 @@
 
 ## 0.5.0 look edition · December 20, 2026
 
-The rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 adds the harbour look (see the [README](../README.md)). On December 23 [a fault hunt in JetBrains Air](AIR-FAULT-HUNT.md) and one Junie task changed the code for saved initials. Then a slow look at the film showed two faults on the postcard. A guest with the top points and a larger total miss read "Daily rank #2 · Daily best". That guest reads "Tied on points" now. The last line of the card touched the row of dots, and it stands clear now. Both checks failed first. Then we filled the second screen with ten guests. The board was up to 192 pixels taller than the screen, so its buttons were cut, and the heading "Rank" broke in two. A full board fits one landscape screen now, with the same text size, and its new check failed first too. Last, the dark base of Save and Skip ran into the edge of the initials bar, and two buttons of the booth guide touched their box on a phone on its side. Both stand clear now, with a check on every page that failed first. Every suite below ran again on the final code, then the package and the end to end run.
+The rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 adds the harbour look (see the [README](../README.md)). On December 23 [a fault hunt in JetBrains Air](AIR-FAULT-HUNT.md) and one Junie task changed the code for saved initials. Then a slow look at the film showed two faults on the postcard. A guest with the top points and a larger total miss read "Daily rank #2 · Daily best". That guest reads "Tied on points" now. The last line of the card touched the row of dots, and it stands clear now. Both checks failed first. Then we filled the second screen with ten guests. The board was up to 192 pixels taller than the screen, so its buttons were cut, and the heading "Rank" broke in two. A full board fits one landscape screen now, with the same text size, and its new check failed first too. Last, the dark base of Save and Skip ran into the edge of the initials bar, and two buttons of the booth guide touched their box on a phone on its side. Both stand clear now, with a check on every page that failed first. The cheering gull floated above the bottom edge of the screen. It stands on the edge now, like the other two, and it is 16 percent bigger. Three wordings are plainer: "Open scoreboard", "Points out of 800", and "scoreboard" as one word. The back pier in the harbour picture had a hard line in the water, a patch of beach behind its rail and a loose dark line. The crane had a thin pink rim from its cut-out. Both pictures are repaired, and the new checks failed on the old pictures first. Every suite below ran again on the final code, then the package and the end to end run.
 
 | Check | Result |
 | --- | --- |
@@ -12,7 +12,7 @@ The rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 
 | `res://tests/booth_godot.gd` | 76 checks, 0 failures |
 | `res://tests/action.gd` | 6,153 checks, 0 failures |
 | `res://tests/look.gd` | 123 checks, 0 failures |
-| `res://tests/scene.gd` | 73 checks, 0 failures |
+| `res://tests/scene.gd` | 80 checks, 0 failures |
 | `res://tests/hud.gd` | 352,940 checks, 0 failures |
 | `res://tests/screens.gd` | 323 checks, 0 failures |
 | `tools/test_pixels.ps1` | 18 scene, 76 hud and 26 screen picture checks, 0 failures |
@@ -22,7 +22,7 @@ The rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 
 | `node tests/booth-faults.cjs` | 18 offline cases, 0 errors, 0 outside requests |
 | `node tests/e2e.cjs` | 36 of 36 rows pass, see [E2E.md](E2E.md) |
 
-Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,977,255 bytes, SHA-256 `1c2336c42a56bcd7cc3243f93cdd359e08ce3834253ca196e91493214ce553ef`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 974 reports, triaged.
+Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,977,263 bytes, SHA-256 `5b3bdf105efff022e05a78ccca574f7df1f543e25fa596d6b5f06945b3ddadcc`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 974 reports, triaged.
 
 Not verified: physical controls, a venue display and human play of the Booth setting.
 

@@ -36,13 +36,17 @@ const server = spawn('python', [path.join(extract, 'serve.py')], { cwd: extract,
 await sleep(2000);
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars', '--mute-audio'] });
-const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
 const outside = [];
-await context.route('**/*', (route) => {
-  const u = route.request().url();
-  if (u.startsWith(ORIGIN + '/') || u.startsWith(VIEWER + '/')) return route.continue();
-  outside.push(u); return route.abort('internetdisconnected');
-});
+async function open(width, height, deviceScaleFactor) {
+  const made = await browser.newContext({ viewport: { width, height }, deviceScaleFactor, serviceWorkers: 'block' });
+  await made.route('**/*', (route) => {
+    const u = route.request().url();
+    if (u.startsWith(ORIGIN + '/') || u.startsWith(VIEWER + '/')) return route.continue();
+    outside.push(u); return route.abort('internetdisconnected');
+  });
+  return made;
+}
+const context = await open(1920, 1080, 1);
 const shot = async (page, name) => { await page.screenshot({ path: path.join(out, name + '.png') }); console.log('saved', name); };
 
 try {
@@ -88,11 +92,18 @@ try {
     return GullpostLogic.postcardUrl(JSON.parse(Gullpost.config()), location.origin,
       { day: r.day, alias: r.alias, points: r.points, centered: r.centered, caught: r.caught, distance: r.distance, stamps: r.stamps });
   }), run1);
-  const card = await context.newPage();
+  // the postcard page is taller than the picture: a window as tall as the page shows the whole card
+  const probe = await context.newPage();
+  await probe.goto(link);
+  await sleep(800);
+  const tall = Math.ceil(await probe.evaluate(() => document.documentElement.scrollHeight) / 90) * 90;
+  await probe.close();
+  const whole = await open(tall * 16 / 9, tall, 1080 / tall);
+  const card = await whole.newPage();
   await card.goto(link);
   await sleep(1500);
   await shot(card, 'card-page');
-  await card.close();
+  await whole.close();
   await game.bringToFront();
   await sleep(7500);                      // the score screen resets by itself
   await visitor(null, {});
