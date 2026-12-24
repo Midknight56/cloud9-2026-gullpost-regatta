@@ -23,7 +23,7 @@ The postcard QR code is made by Project Nayuki open encoder. The public table at
 
 ## 2. A second program reads our QR codes
 
-`tests/qr_decode_check.py` draws the matrix as an image and decodes it with OpenCV's QR reader. `node tests/logic.cjs` runs it on 5 postcards and `node tests/host.cjs` runs it on the live game. All decoded text equals the link the page built.
+`tests/qr_decode_check.py` draws the matrix as an image and decodes it with OpenCV's QR reader. `node tests/logic.cjs` runs it on 6 postcards and `node tests/host.cjs` runs it on the live game. All decoded text equals the link the page built.
 
 ## 3. The offline claim
 

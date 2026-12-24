@@ -7,6 +7,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { LIVE, boothFile } from './live.mjs';
 
 const repo = path.resolve(import.meta.dirname, '..', '..');
 const require = createRequire(path.join(repo, 'tests', 'package.json'));
@@ -80,6 +81,8 @@ await context.route('**/*', (route) => {
   if (u.startsWith(ORIGIN + '/') || u.startsWith(VIEWER + '/')) return route.continue();
   outside.push(u); return route.abort('internetdisconnected');
 });
+
+await context.route(ORIGIN + '/booth.json', (route) => route.fulfill({ json: boothFile(extract) }));
 
 const clock0 = Date.now();
 const now = () => (Date.now() - clock0) / 1000;
@@ -163,7 +166,7 @@ const link = await game.evaluate((id) => {
     { day: r.day, alias: r.alias, points: r.points, centered: r.centered, caught: r.caught, distance: r.distance, stamps: r.stamps }));
 }, run1);
 const card = await context.newPage();
-await card.goto(link);
+await card.goto(link.replace(LIVE, ORIGIN));   // the same page and the same link text, from this PC
 mark['card-open'] = now() - t0;
 // record only once the page shows its text, then force one repaint so the screencast sends the finished card
 await card.waitForFunction(() => document.body.innerText.includes('AB'), null, { timeout: 8000 });
@@ -190,6 +193,18 @@ const audio = await game.evaluate(() => window.__stopRec());
 fs.writeFileSync(path.join(out, 'game.webm'), Buffer.from(audio, 'base64'));
 await stopRecorder('game'); await stopRecorder('board'); await stopRecorder('card');
 fs.writeFileSync(path.join(out, 'marks.json'), JSON.stringify({ t0, mark, run1, run2, outside, pageErrors, link }, null, 2));
+// The code of visitor 1 once more, large, on a card like the ones in the game, for the scene with the page it opens.
+const code = await game.evaluate((url) => {
+  const rows = GullpostLogic.qrRows(url), dot = 7, edge = 44, side = rows.length * dot + edge * 2;
+  const canvas = document.createElement('canvas'), pen = canvas.getContext('2d');
+  canvas.width = side; canvas.height = side + 9;
+  const card = (color, x, y, size, radius) => { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x, y, size, size, radius); pen.fill(); };
+  card('#1B2B5A', 0, 9, side, 34); card('#1B2B5A', 0, 0, side, 34); card('#FFFFFF', 6, 6, side - 12, 28);
+  pen.fillStyle = '#000000';
+  rows.forEach((row, y) => [...row].forEach((dark, x) => { if (dark === '1') pen.fillRect(edge + x * dot, edge + y * dot, dot, dot); }));
+  return canvas.toDataURL().split(',')[1];
+}, link);
+fs.writeFileSync(path.join(out, 'code.png'), code, 'base64');
 
 // ---- take 2: the real files, on screen (about 45 s) ----
 const viewer = await context.newPage();

@@ -7,6 +7,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { LIVE, boothFile } from './live.mjs';
 
 const repo = path.resolve(import.meta.dirname, '..', '..');
 const require = createRequire(path.join(repo, 'tests', 'package.json'));
@@ -44,6 +45,7 @@ async function open(width, height, deviceScaleFactor) {
     if (u.startsWith(ORIGIN + '/') || u.startsWith(VIEWER + '/')) return route.continue();
     outside.push(u); return route.abort('internetdisconnected');
   });
+  await made.route(ORIGIN + '/booth.json', (route) => route.fulfill({ json: boothFile(extract) }));
   return made;
 }
 const context = await open(1920, 1080, 1);
@@ -94,13 +96,13 @@ try {
   }), run1);
   // the postcard page is taller than the picture: a window as tall as the page shows the whole card
   const probe = await context.newPage();
-  await probe.goto(link);
+  await probe.goto(link.replace(LIVE, ORIGIN));
   await sleep(800);
   const tall = Math.ceil(await probe.evaluate(() => document.documentElement.scrollHeight) / 90) * 90;
   await probe.close();
   const whole = await open(tall * 16 / 9, tall, 1080 / tall);
   const card = await whole.newPage();
-  await card.goto(link);
+  await card.goto(link.replace(LIVE, ORIGIN));
   await sleep(1500);
   await shot(card, 'card-page');
   await whole.close();

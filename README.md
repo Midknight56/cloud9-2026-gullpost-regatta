@@ -29,7 +29,7 @@ Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their
 
 - **Skill line.** Lead the target. The same timing as a skillshot.
 - **Difficulty.** Settings has a Pro and a Booth setting. Pro is the course as built. Booth makes ferries 5 to 8 about 40 percent easier (the press window grows 1.2 to 1.5 times, 1.4 on average). Booth is the default.
-- **Booth file.** `booth.json` sets the booth name, accent colour, an optional logo file path you supply, a score to beat, the public site the QR code opens (`siteUrl`) and a four digit staff PIN. No logo file is in the repo.
+- **Booth file.** `booth.json` sets the booth name, accent colour, an optional logo file path you supply, a score to beat, the public site the QR code opens (`siteUrl`) and a four digit staff PIN. A site address of up to 58 characters keeps the QR code at its full size. No logo file is in the repo.
 - **Total miss.** A tie on points goes to the lower total miss, the distance from the hatch added over the eight drops. The postcard and the board show it.
 - **Initials.** A top ten score can add up to three letters for six seconds. Then the random name stays.
 - **QR postcard.** The postcard shows a QR code. It opens `postcard.html` on the site named in `siteUrl`, which draws the same postcard from the link alone. The QR code is made in the page with no network call. When `siteUrl` is empty the link uses the booth's own address, which a guest phone reaches only on the same network or after the site is hosted.

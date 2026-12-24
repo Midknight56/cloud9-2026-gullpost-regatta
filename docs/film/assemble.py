@@ -111,7 +111,7 @@ captions = [
     (34.5, 41.0, "A direct hit on the hatch scores 100. The rest of the deck scores 60."),
     (41.0, 46.5, "The postcard shows points, total miss and a QR code. Top ten add initials."),
     (46.5, 50.1, "The second screen board updates by itself."),
-    (50.1, 56.0, "Scan the code and the same postcard opens on the guest's phone."),
+    (50.1, 56.0, "Scan this code and the same postcard opens on your phone."),
     (56.0, 62.0, "Next guest. A second visitor starts at once, with nothing carried over."),
     (62.0, 69.0, "Eight ferries, each on its own path. A run takes about 42 seconds."),
     (69.0, 76.0, "On the Booth setting the last four ferries have a wider deck, so late ferries stay winnable."),
@@ -152,8 +152,10 @@ run("-i", OUT / "game.webm", "-af", "loudnorm=I=-22:TP=-3:LRA=8,aresample=48000:
 film = OUT / "gullpost-regatta-silent-voice.mp4"
 # The picture is 90 percent of the frame, over a dark, soft copy of itself. The captions stand in the free band below it, so they
 # never lie over a button, a score or a mask.
+# While the postcard page shows, its QR code stands beside it, large enough to scan from the film.
+CODE = f"overlay=118:280:enable='between(t,{cum['s03'][0]:.3f},{cum['s03'][1] - 0.02:.3f})'"
 LAYOUT = ("[0:v]split[front][back];[back]scale=480:270,boxblur=12:2,scale=1920:1080,eq=brightness=-0.22:saturation=0.85[soft];"
-          "[front]scale=1728:972:flags=lanczos[small];[soft][small]overlay=96:10,ass=film.ass[out]")
+          "[front]scale=1728:972:flags=lanczos[small];[soft][small]overlay=96:10[page];" + f"[page][2:v]{CODE},ass=film.ass[out]")
 
 
 def ass_time(t):
@@ -170,6 +172,6 @@ head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nWrap
 events = "".join(f"Dialogue: 0,{ass_time(a)},{ass_time(b - 0.05)},Cap,,0,0,0,,{text}\n" for a, b, text in captions)
 (OUT / "film.ass").write_text(head + events, encoding="utf-8")
 os.chdir(OUT)
-run("-i", "silent.mp4", "-i", "sound.wav", "-filter_complex", LAYOUT, "-map", "[out]", "-map", "1:a", "-c:v", "libx264", "-crf", "17", "-preset", "medium",
+run("-i", "silent.mp4", "-i", "sound.wav", "-i", "code.png", "-filter_complex", LAYOUT, "-map", "[out]", "-map", "1:a", "-c:v", "libx264", "-crf", "17", "-preset", "medium",
     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", film.name)
 print(json.dumps({"seconds": round(total, 2), "film": str(film), "captions": len(captions), "tasks": tasks, "reviews": reviews}))

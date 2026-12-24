@@ -16,6 +16,7 @@ The landing rules and the Pro difficulty are unchanged: 57,697 model checks pass
 - **Reload, December 24.** After a reload the game said "Spectator window" for five seconds and took no tap, because its own old lease locked it out. A reload keeps the play seat now.
 - **Black edge, December 24.** A window is almost never exactly 16 by 9. The picture was then one pixel off, and the engine filled that pixel with a black line down one side, in 12 of 21 usual window sizes. The picture fills the whole stage now.
 - **Crane, December 24.** The leg of the crane jumped sideways at a striped board that was painted twice. It runs straight down to its foot now, with one board, as in the picture that set the look.
+- **QR code, December 24.** A good run made the link in the QR code longer. From 153 characters on, the code dropped from 3 to 2 pixels for each dot, so the best guests got a code one third smaller than the others. The link holds one digit for each stop now, and every guest gets the big code.
 
 Each change has a check that failed before the repair, except the gull and the three wordings. Every suite below ran again on the final code, then the package and the end to end run.
 
@@ -31,14 +32,14 @@ Each change has a check that failed before the repair, except the gull and the t
 | `res://tests/hud.gd` | 352,942 checks, 0 failures |
 | `res://tests/screens.gd` | 323 checks, 0 failures |
 | `tools/test_pixels.ps1` | 18 scene, 76 hud and 26 screen picture checks, 0 failures |
-| `node tests/logic.cjs` | 18 checks, 0 failures (QR matrix decoded by OpenCV) |
+| `node tests/logic.cjs` | 20 checks, 0 failures (QR matrix decoded by OpenCV) |
 | `node tests/launch_keys.cjs` | passes: Enter, Space, Tab and 1 in the initials bar, a run over midnight, a booth file that arrives late, the staff page in a folder of a site |
 | `node tests/host.cjs`, `look-pages.cjs`, `booth-input.cjs`, `booth-portrait.cjs`, `booth.cjs`, `booth-repeat.cjs` | pass on the 0.5.0 package |
 | `node tests/slow-pc.cjs` | a ranked run on a processor four times slower, with one picture held for 0.6 seconds, reaches the board; a break of 1.5 seconds pauses the run |
 | `node tests/booth-faults.cjs` | 19 offline cases, 0 errors, 0 outside requests |
 | `node tests/e2e.cjs` | 36 of 36 rows pass, see [E2E.md](E2E.md) |
 
-Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,974,502 bytes, SHA-256 `87c4f97d953bdbaa74a7914ad208108f7e7983a0997aa367c97cd5bd0fd952a7`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 993 reports, triaged.
+Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,974,596 bytes, SHA-256 `b1bda0493fea086123a11a0d8c0b4009c9e901e6ace217d91c3449a181ae4b4d`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 994 reports, triaged.
 
 Not verified: physical controls, a venue display and human play of the Booth setting.
 

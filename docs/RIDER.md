@@ -1,6 +1,6 @@
 # Rider inspection record
 
-## 0.5.0, final code (24 December 2026, 6:29 AM)
+## 0.5.0 (24 December 2026, 6:29 AM)
 
 [scripts/inspect.ps1](../scripts/inspect.ps1) ran JetBrains Rider 2026.3.1 from the command line with the [Contest profile](../.idea/inspectionProfiles/Contest.xml) on the whole project, on a clean copy that holds only the tracked files. It finished in 50 seconds with exit code 0 and wrote 28 result files with 993 reports.
 
@@ -14,6 +14,8 @@
 | Other (CSS, HTML links, duplicated code, JS style) | 233 | Includes 62 reports about the design mock page `docs/design/tiny-harbour-mock.html`, 51 loose equality reports in the vendored QR encoder `booth/qrcodegen.js` and 18 unused CSS reports in `booth/site.css`. |
 
 The Node names are real in Node, where those tests run. The GDScript hints are style suggestions and the tests pass as written.
+
+It ran again at 8:51 AM, on the final code: 994 reports. The new one is a false alarm. Rider says that `Array.from` in `booth/booth-logic.js` takes one argument. JavaScript allows a second one, and the test of that line passes.
 
 ## 0.5.0 after the fault hunt (23 and 24 December 2026)
 
