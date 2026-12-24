@@ -238,37 +238,53 @@ async function main() {
 	await new Promise(setImmediate);
 	assert.equal(form.hidden, false, "a run that began before midnight still opens the initials bar");
 	await lateConfig();
+	staffPage();
 	console.log("launch key checks passed");
+}
+
+// The score code of the pages, loaded as if the page stood at this address.
+function loadBridge(pathname, search, fetch) {
+	const window = { addEventListener() {} };
+	const context = vm.createContext({
+		window,
+		document: { documentElement: { dataset: {}, style: { setProperty() {} } }, hidden: false, addEventListener() {}, dispatchEvent() {} },
+		location: { pathname, search, origin: "http://127.0.0.1" },
+		crypto: globalThis.crypto,
+		CustomEvent: class {},
+		URL,
+		URLSearchParams,
+		setInterval: () => 1,
+		fetch
+	});
+	for (const file of ["booth-logic.js", "score-bridge.js"]) {
+		vm.runInContext(fs.readFileSync(require.resolve("../booth/" + file), "utf8"), context, { filename: "booth/" + file });
+		context.GullpostLogic = window.GullpostLogic;
+	}
+	return window;
 }
 
 // The booth file can arrive after the game has drawn its title. The page then tells the game.
 async function lateConfig() {
 	const told = [];
 	let answer;
-	const window = { addEventListener() {} };
-	const context = vm.createContext({
-		window,
-		document: { documentElement: { dataset: {}, style: { setProperty() {} } }, hidden: false, addEventListener() {}, dispatchEvent() {} },
-		location: { pathname: "/", search: "", origin: "http://127.0.0.1" },
-		crypto: globalThis.crypto,
-		CustomEvent: class {},
-		URL,
-		URLSearchParams,
-		setInterval: () => 1,
-		fetch: () => new Promise((resolve) => {
-			answer = () => resolve({ ok: true, json: async () => ({ name: "Late Booth" }) });
-		})
-	});
-	for (const file of ["booth-logic.js", "score-bridge.js"]) {
-		vm.runInContext(fs.readFileSync(require.resolve("../booth/" + file), "utf8"), context, { filename: "booth/" + file });
-		context.GullpostLogic = window.GullpostLogic;
-	}
+	const window = loadBridge("/", "", () => new Promise((resolve) => {
+		answer = () => resolve({ ok: true, json: async () => ({ name: "Late Booth" }) });
+	}));
 	window.Gullpost.register((command) => told.push(command));
 	assert.equal(JSON.parse(window.Gullpost.config()).name, "Cloud9 x JetBrains booth");
 	answer();
 	await new Promise(setImmediate);
 	assert.equal(JSON.parse(window.Gullpost.config()).name, "Late Booth");
 	assert.ok(told.includes("config"), "the game hears that a slow booth file has arrived");
+}
+
+// A web host can hold the game in a folder of its site. The staff page must open there too, and guests must never get the reset.
+function staffPage() {
+	const canClear = (pathname, search) => "clearDay" in loadBridge(pathname, search, () => new Promise(() => {})).GullpostBoard;
+	assert.equal(canClear("/board.html", "?operator=1"), true, "the staff page at the root of a site");
+	assert.equal(canClear("/cloud9-2026-gullpost-regatta/board.html", "?operator=1"), true, "the staff page in a folder of a site");
+	assert.equal(canClear("/cloud9-2026-gullpost-regatta/board.html", ""), false, "the board that guests see");
+	assert.equal(canClear("/cloud9-2026-gullpost-regatta/", "?operator=1"), false, "the game page");
 }
 
 main().catch((error) => {

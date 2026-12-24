@@ -61,3 +61,5 @@
 | 2026-12-24 00:11 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy of the final code | gull-stands | finished, 976 reports | 1.8 |
 | 2026-12-24 00:44 | lane lead, by hand | the record pictures in docs/evidence/0.5.0 showed the old drawn gull on the crane. One picture test switches single pictures off and left the gull off for the tests after it. It puts them back now, and the other tests ask for the gull before they save a picture (13 checks failed first). The game itself was right | gull-stands | done | - |
 | 2026-12-24 00:48 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy of the final code | gull-stands | finished, 976 reports | 1.3 |
+| 2026-12-24 01:31 | lane lead, by hand | the live page stands in a folder of a site, and the staff page opened only at /board.html, so its reset button was gone there. It looks at the end of the address now. The new check in tests/launch_keys.cjs failed first | staff-page | done | - |
+| 2026-12-24 02:21 | Rider 2026.3.1 inspect (scripts/inspect.ps1) | whole Godot project, clean copy of the final code | staff-page | finished, 976 reports | 2.8 |

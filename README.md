@@ -74,7 +74,7 @@ Open the board in a second window before playing. Keep the game window active. W
 
 ## Build and test
 
-Install Python 3 before running the offline booth, and use a browser with WebGL 2. On Windows, unzip the release folder and open `Start-Booth.cmd`. It opens your default browser. Press Ctrl+C in the server terminal to stop.
+To run the offline booth, download the ZIP from [the release page](https://github.com/Midknight56/cloud9-2026-gullpost-regatta/releases/latest) and unzip it. Install Python 3, and use a browser with WebGL 2. On Windows, open `Start-Booth.cmd`. It opens your default browser. Press Ctrl+C in the server terminal to stop.
 
 Use Godot **4.7.2.stable**, the matching Web export templates, Node 24 and Python 3. Windows PowerShell packages the versioned release. The [WebGL adjustment](tools/gl-pool.cjs) checks the stock loader by SHA-256 and reuses released buffer, vertex array and sync IDs in the exported copy. A different template stops the build for review. Neither the installed engine nor the WebAssembly file changes. Packaging tests 150,000 release and reuse cycles.
 

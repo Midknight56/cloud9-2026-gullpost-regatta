@@ -374,7 +374,7 @@
 	});
 	// The staff URL selects a local interface. Access to the kiosk itself
 	// must be controlled by the host.
-	const staff = location.pathname === "/board.html" && new URLSearchParams(location.search).get("operator") === "1";
+	const staff = location.pathname.endsWith("/board.html") && new URLSearchParams(location.search).get("operator") === "1";
 	window.GullpostBoard = Object.freeze({
 		localDay, readBoard, maintain, subscribe, VERSION, COURSE, ...(staff ? { clearDay } : {})
 	});
