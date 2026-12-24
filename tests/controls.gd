@@ -225,7 +225,7 @@ func _run() -> void:
 	game.clock.begin(1000000)
 	game.held_sources["mouse"] = true
 	game.pad = 2
-	game.clock.frame(1251000)
+	game.clock.frame(2000001)
 	check(game.clock.phase == Regatta.Phase.PAUSED,"simulation stall opens the pause panel")
 	check(game.held_sources.is_empty() and game.pad == -1,"simulation pause clears inputs and active controller")
 	game._action("quit")
@@ -258,6 +258,7 @@ func _run() -> void:
 	game._input(key(KEY_ENTER))
 	check(game.clock.phase == Regatta.Phase.CUE and game.held_sources.has("key-%d" % KEY_ENTER),"next guest starts with a fresh press")
 	check_booth_bridge(game)
+	check_stall(game)
 	check_receipt(game)
 	check_pause_corner(game)
 	print("%d injected control checks, %d failures" % [checks,failures.size()])
@@ -460,6 +461,18 @@ func check_pause_corner(game) -> void:
 	game._unhandled_input(start_input("mouse",true,pause.position+pause.size/2.0))
 	check(not game.held_sources.has("mouse"),"a tap on the round pause button never counts as a play tap")
 	game.held_sources.clear()
+
+func check_stall(game) -> void:
+	# A busy PC can hold one picture for a moment. The run waits for it, stays ranked and takes the next drop.
+	game.clock.begin(0)
+	for tick in range(1,31):
+		game.clock.frame(tick*100000)
+	check(game.clock.phase == Regatta.Phase.PLAY and game.clock.slot_tick == 120,"one second into the first ferry")
+	game.clock.frame(3900000)
+	check(game.clock.phase == Regatta.Phase.PLAY and game.clock.eligible,"a stall of 0.9 seconds keeps the ranked run")
+	check(game.clock.slot_tick == 150,"the run waits for a slow picture")
+	check(game.clock.press(3900000) and game.clock.queued == 151,"the drop after a stall counts where the bag hangs")
+	game.clock.attract()
 
 func check_receipt(game) -> void:
 	game.held_sources.clear()

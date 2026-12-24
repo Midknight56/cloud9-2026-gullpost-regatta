@@ -164,15 +164,16 @@ func clock_checks() -> void:
 			check(game.accepted == 1 and not game.outcome.get("timeout",false),"last release cannot become timeout")
 		else:
 			check(game.outcome.get("timeout",false),"cutoff gives timeout")
-	for interval: int in [67000,100000,250000,251000]:
+	# One picture moves the run by a quarter second at most. A longer stall holds the run. Over one second it pauses.
+	for interval: int in [67000,250000,1000000,1000001]:
 		var game := Regatta.new()
 		game.begin(0)
 		game.frame(interval)
-		if interval <= 250000:
+		if interval <= 1000000:
 			check(game.phase == Regatta.Phase.CUE,"valid frame %s" % interval)
-			check(game.tick == floori(interval * 120.0 / 1000000.0),"catch-up frame %s" % interval)
+			check(game.tick == floori(mini(interval,250000) * 120.0 / 1000000.0),"catch-up frame %s" % interval)
 		else:
-			check(game.phase == Regatta.Phase.PAUSED and not game.eligible,"251 ms invalidates")
+			check(game.phase == Regatta.Phase.PAUSED and not game.eligible,"a stall over one second invalidates")
 			game.resume(interval+1000000)
 			check(game.phase == Regatta.Phase.CUE and game.practice,"resume in practice")
 			game.interrupt(interval+1000000,"lost focus")

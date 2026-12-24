@@ -13,4 +13,5 @@
 - Same for `res://tests/controls.gd`, `res://tests/difficulty.gd`, `res://tests/booth_godot.gd`.
 - `node tests/logic.cjs` (booth logic).
 - `node tests/host.cjs` (headless Chrome, full loop with every booth feature on; run `cd tests && npm install` once).
+- `node tests/slow-pc.cjs` (a ranked run on a processor four times slower must reach the board).
 - The browser flow must also check that the stylesheet parses (`document.styleSheets[0].cssRules.length > 0`).

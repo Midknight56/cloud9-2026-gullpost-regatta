@@ -23,7 +23,7 @@ Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their
 3. After each landing the gull tells the distance, for example "58.9 units right of the hatch". The postcard records all eight crossings and your daily rank. A played zero counts. Idle turns stay off the board.
 4. Start the next visitor with a new press. The title returns after eight seconds without input.
 
-**Practice** draws the flight arc and the ferry's projected deck edges. In **Settings**, switch off Music for effects only or Sound for silence. High contrast strengthens the rail. Reduced motion stops the shake, the splash drops, the confetti and the rocking hull. The landing ring and the words stay. Pause, focus loss, a controller disconnect or a long frame suspends the attempt. Resume within ten seconds in practice or start a fresh ranked run.
+**Practice** draws the flight arc and the ferry's projected deck edges. In **Settings**, switch off Music for effects only or Sound for silence. High contrast strengthens the rail. Reduced motion stops the shake, the splash drops, the confetti and the rocking hull. The landing ring and the words stay. Pause, focus loss, a controller disconnect or a stall of more than one second suspends the attempt. Resume within ten seconds in practice or start a fresh ranked run.
 
 ## Made for a booth
 
@@ -38,7 +38,7 @@ Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their
 
 ## Technological Implementation
 
-The game follows a curated route with a two-second cue, eight five-second slots and an eight-second results hold. The fixed game clock uses a monotonic accumulator with 120 steps per second. It resolves accepted release bins through tick 420 and checks for the bag bottom's exact downward crossing within the last simulation interval. The same contact records feed the points, freeze-frame markers, cue and stamp. See [simulation](sim/Regatta.gd), [course](sim/Course.gd) and [landing](sim/Flight.gd).
+The game follows a curated route with a two-second cue, eight five-second slots and an eight-second results hold. The fixed game clock uses a monotonic accumulator with 120 steps per second. It resolves accepted release bins through tick 420 and checks for the bag bottom's exact downward crossing within the last simulation interval. One picture moves the run by a quarter second at most. So a slow PC holds the run for a moment, and it skips no ferry. The same contact records feed the points, freeze-frame markers, cue and stamp. See [simulation](sim/Regatta.gd), [course](sim/Course.gd) and [landing](sim/Flight.gd).
 
 The worked route used 3,360 accepted release boundaries. A separate bisection-based calculation in the headless tests reproduced all grades. Sampling at the next simulation frame instead would have changed 19 of those grades. The current course has a longest flight of 0.765651 seconds. See the [test command](#build-and-test) and [test sources](tests/run.gd).
 
@@ -100,6 +100,7 @@ node tests/booth-portrait.cjs
 node tests/booth.cjs
 node tests/booth-faults.cjs
 node tests/booth-repeat.cjs
+node tests/slow-pc.cjs
 $env:GULLPOST_MEMORY_GL = '1'
 node tests/booth-memory.cjs
 node tests/gl-pool.cjs --memory

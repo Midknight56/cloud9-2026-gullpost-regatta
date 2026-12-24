@@ -131,11 +131,70 @@ func check_poses() -> void:
 		check(clear and count > 100,pose+" visible silhouette avoids bubble and tail")
 		check(bounds.end.y >= 720 and bounds.position.x >= 0,pose+" stands on the bottom edge of the screen")
 
+# Everything that is made once and kept: loaded pictures, panel textures and the letters of each font size.
+func made(game: Node2D) -> Dictionary:
+	var kept := {}
+	for path: String in StageInk.plates:
+		kept["picture "+path.get_file()] = true
+	for key: String in game.surfaces:
+		kept["panel "+key] = true
+	var server := TextServerManager.get_primary_interface()
+	for path: String in StageInk.font_cache:
+		for font: RID in StageInk.font_cache[path].get_rids():
+			for size: Vector2i in server.font_get_size_cache_list(font):
+				for glyph: int in server.font_get_glyph_list(font,size):
+					kept["letter %d of %s at %s" % [glyph,path.get_file(),size]] = true
+	return kept
 
+# A slow PC cannot make a whole play screen in one frame. The title makes it, so no ferry waits for it.
+func check_first_ferry() -> void:
+	var game := MainScene.instantiate()
+	root.add_child(game)
+	game.audio.set_enabled(false)
+	for frame in range(30):
+		await process_frame
+	var before := made(game)
+	game.set_process(false)
+	var errors := [0.0,3.1,-27.4,56.8,-90.2]
+	for practice: bool in [false,true]:
+		game.clock.begin(0,practice,"booth")
+		game.clock.phase = Regatta.Phase.PLAY
+		for index in range(8):
+			game.clock.slot = index
+			game.clock.outcome = {}
+			game.clock.flight = null
+			for tick in [0,150,300,410,412,414,416,418]:
+				game.clock.slot_tick = tick
+				game.queue_redraw()
+				await process_frame
+			game.clock.flight = Course.bag(index,0.0)
+			game.queue_redraw()
+			await process_frame
+			for points: int in [100,60,0]:
+				for late: bool in ([false,true] if points == 0 else [false]):
+					var hit := {"slot":index,"points":points,"at":0.95,"bag":640.0,"ferry":640.0,"tick":1}
+					if late:
+						hit["timeout"] = true
+					else:
+						hit["error"] = errors[(index+points) % errors.size()]
+					game.clock.outcome = hit
+					game.queue_redraw()
+					await process_frame
+			game.clock.slots.append(game.clock.outcome)
+	await process_frame
+	var new_work: Array[String] = []
+	for thing: String in made(game):
+		if not before.has(thing):
+			new_work.append(thing)
+	check(before.size() > 100,"the title made its own pictures, panels and letters")
+	check(new_work.is_empty(),"the run had to make %d things: %s" % [new_work.size(),", ".join(new_work.slice(0,14))])
+	game.queue_free()
+	await process_frame
 
 func _run() -> void:
 	if DisplayServer.get_name() == "headless":
 		print("pixel checks need a renderer: run tools/test_pixels.ps1")
+	await check_first_ferry()
 	var game := MainScene.instantiate()
 	root.add_child(game)
 	await process_frame

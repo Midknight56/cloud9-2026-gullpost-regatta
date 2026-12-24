@@ -2,7 +2,7 @@
 
 ## 0.5.0 look edition · December 20, 2026
 
-The rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 adds the harbour look (see the [README](../README.md)). Changes since then:
+The landing rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 adds the harbour look (see the [README](../README.md)). Changes since then:
 
 - **Saved initials, December 23.** [A fault hunt in JetBrains Air](AIR-FAULT-HUNT.md) and one Junie task changed the code for saved initials.
 - **Postcard, December 23.** A slow look at the film showed two faults. A guest with the top points and a larger total miss read "Daily rank #2 · Daily best". That guest reads "Tied on points" now. The last line of the card touched the row of dots, and it stands clear now.
@@ -12,24 +12,26 @@ The rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 
 - **Harbour picture, December 23.** The back pier had a hard line in the water, a patch of beach behind its rail and a loose dark line. The crane, the pier and the gulls had a thin pink edge. A block was pasted over the lids of the mail boat. All are repaired.
 - **Midnight, December 24.** A run that began before midnight got no bar for initials, because the bar looked on the board of the new day. It looks on the board of the day the run began now. A booth file that arrives late reaches the title too.
 - **Staff page, December 24.** The page opened only at `/board.html`, so its reset button was gone when the game stands in a folder of a site. It opens there too now.
+- **Slow PC, December 24.** With a processor four times slower, the first ferry took 0.4 seconds to draw. The game took that for a break and stopped the ranked run. The title prepares the play screen now, so the first ferry comes at once. A stall of up to one second holds the run, and the run stays ranked. A longer one pauses it.
 
 Each change has a check that failed before the repair, except the gull and the three wordings. Every suite below ran again on the final code, then the package and the end to end run.
 
 | Check | Result |
 | --- | --- |
 | `res://tests/run.gd` | 57,697 checks, 0 failures |
-| `res://tests/controls.gd` | 470 injected control checks, 0 failures |
+| `res://tests/controls.gd` | 474 injected control checks, 0 failures |
 | `res://tests/difficulty.gd` | 3,397 checks, 0 failures |
 | `res://tests/booth_godot.gd` | 76 checks, 0 failures |
 | `res://tests/action.gd` | 6,153 checks, 0 failures |
 | `res://tests/look.gd` | 123 checks, 0 failures |
 | `res://tests/scene.gd` | 81 checks, 0 failures |
-| `res://tests/hud.gd` | 352,940 checks, 0 failures |
+| `res://tests/hud.gd` | 352,942 checks, 0 failures |
 | `res://tests/screens.gd` | 323 checks, 0 failures |
 | `tools/test_pixels.ps1` | 18 scene, 76 hud and 26 screen picture checks, 0 failures |
 | `node tests/logic.cjs` | 18 checks, 0 failures (QR matrix decoded by OpenCV) |
 | `node tests/launch_keys.cjs` | passes: Enter, Space, Tab and 1 in the initials bar, a run over midnight, a booth file that arrives late, the staff page in a folder of a site |
 | `node tests/host.cjs`, `look-pages.cjs`, `booth-input.cjs`, `booth-portrait.cjs`, `booth.cjs`, `booth-repeat.cjs` | pass on the 0.5.0 package |
+| `node tests/slow-pc.cjs` | a ranked run on a processor four times slower, with one picture held for 0.6 seconds, reaches the board; a break of 1.5 seconds pauses the run |
 | `node tests/booth-faults.cjs` | 18 offline cases, 0 errors, 0 outside requests |
 | `node tests/e2e.cjs` | 36 of 36 rows pass, see [E2E.md](E2E.md) |
 

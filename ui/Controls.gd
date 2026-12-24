@@ -8,6 +8,8 @@ const HarborAudio = preload("res://audio/HarborAudio.gd")
 const Layout = preload("res://ui/PlayLayout.gd")
 const PauseButton = preload("res://ui/PauseButton.gd")
 const PREFS := "user://gullpost-settings.cfg"
+# The countdown of each rehearsal frame, in ticks. These make every width of the timer bar.
+const REHEARSAL := [0,210,380,409,412,415,418,0,0]
 
 @onready var stage = $Harbor
 @onready var postcard = $Postcard
@@ -42,6 +44,7 @@ var foreground := true
 var ghost_tick := 243
 var ghost_flight: Flight
 var ghost_hit: Dictionary
+var rehearsed := 0
 
 func _ready() -> void:
 	super()
@@ -234,6 +237,7 @@ func _sync_buttons() -> void:
 	for key: String in buttons:
 		var button: Button = buttons[key]
 		button.position = button.get_meta("base_position")
+		button.begin_bulk_theme_override()
 		var visually_disabled: bool = button.disabled or button.get_meta("visual_disabled",false)
 		var primary := key == "play" or key == "restart" or key == "resume"
 		var danger := key == "quit" or key == "confirm"
@@ -283,6 +287,7 @@ func _sync_buttons() -> void:
 					style.shadow_size = 1
 					style.shadow_offset.y = 6
 			button.add_theme_stylebox_override(state,style)
+		button.end_bulk_theme_override()
 		button.hide()
 	if screen == "settings":
 		buttons["sound"].text = "All sound"
@@ -791,6 +796,9 @@ func _draw() -> void:
 		return
 	if clock.phase == Regatta.Phase.ATTRACT:
 		_draw_title()
+		if rehearsed < REHEARSAL.size() and foreground and held_sources.is_empty():
+			_rehearse(rehearsed)
+			rehearsed += 1
 	elif clock.phase == Regatta.Phase.CUE:
 		surface(Rect2(420,308,440,153),Palette.WHITE)
 		surface(Rect2(428,316,424,44),Palette.SUN,0,18,0)
@@ -891,6 +899,32 @@ func _can_prompt() -> bool:
 	return clock.phase == Regatta.Phase.PLAY and screen.is_empty() and foreground and held_sources.is_empty() \
 		and clock.queued < 0 and clock.release_tick < 0 and clock.flight == null and clock.outcome.is_empty() \
 		and clock.slot_tick < Course.RELEASE_TICKS
+
+# The first drawing of a play screen loads its pictures and makes its panels and letters. A slow PC needs
+# longer for that than a run allows for one frame. So the title draws nine play screens out of sight first.
+func _rehearse(step: int) -> void:
+	var live := clock
+	clock = Regatta.new()
+	clock.phase = Regatta.Phase.PLAY
+	clock.practice = step % 2 == 1
+	clock.slot = mini(step,7)
+	clock.slot_tick = REHEARSAL[step]
+	for index in range(step):
+		var record := {"slot":index,"points":[100,60,0,0][index % 4]}
+		if index == 3:
+			record["timeout"] = true
+		else:
+			record["error"] = [12.3,-45.6,78.9,0.0][mini(index,3)]
+		clock.slots.append(record)
+	draw_offset = Vector2(0,-4000)
+	ink_transform()
+	_draw_run()
+	if step == 0:
+		clock.flight = ghost_flight
+		_draw_run()
+	draw_offset = Vector2.ZERO
+	ink_transform()
+	clock = live
 
 func _draw_run() -> void:
 	var active := maxi(0,clock.slot)

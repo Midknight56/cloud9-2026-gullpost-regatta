@@ -5,6 +5,7 @@ const Flight = preload("res://sim/Flight.gd")
 const CUE_TICKS := 240
 const OUTRO_TICKS := 960
 const MAX_FRAME_US := 250000
+const STALL_US := 1000000
 const INTERRUPT_US := 10000000
 const ONE_SECOND := 1000000
 const NO_DROP_DISTANCE := 500.0
@@ -73,12 +74,16 @@ func frame(now_us: int) -> void:
 		return
 	if phase == Phase.ATTRACT:
 		return
-	if now_us - last_frame_us > MAX_FRAME_US and phase != Phase.RESULTS:
+	var gap := now_us - last_frame_us
+	if gap > STALL_US and phase != Phase.RESULTS:
 		# Include the time spent suspended, even when the window never lost focus.
 		interrupt(last_frame_us, "A long frame interrupted this run.")
-		if now_us - last_frame_us >= INTERRUPT_US:
+		if gap >= INTERRUPT_US:
 			attract()
 		return
+	if gap > MAX_FRAME_US and phase != Phase.RESULTS:
+		# One picture moves the run by a quarter second at most. So a slow picture holds the run and never ends it.
+		epoch_us += gap - MAX_FRAME_US
 	last_frame_us = now_us
 	@warning_ignore("integer_division")
 	var target := ((now_us - epoch_us) * Course.RATE) / ONE_SECOND
