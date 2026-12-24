@@ -1,8 +1,8 @@
 # Rider inspection record
 
-## 0.5.0, final code (24 December 2026, 12:11 AM)
+## 0.5.0, final code (24 December 2026, 12:48 AM)
 
-[scripts/inspect.ps1](../scripts/inspect.ps1) ran JetBrains Rider 2026.3.1 from the command line with the [Contest profile](../.idea/inspectionProfiles/Contest.xml) on the whole project, on a clean copy that holds only the tracked files. It finished in 108 seconds with exit code 0 and wrote 27 result files with 976 reports.
+[scripts/inspect.ps1](../scripts/inspect.ps1) ran JetBrains Rider 2026.3.1 from the command line with the [Contest profile](../.idea/inspectionProfiles/Contest.xml) on the whole project, on a clean copy that holds only the tracked files. It finished in 79 seconds with exit code 0 and wrote 27 result files with 976 reports.
 
 | Inspection | Reports | Note |
 | --- | ---: | --- |
@@ -17,7 +17,7 @@ The Node names are real in Node, where those tests run. The GDScript hints are s
 
 ## 0.5.0 after the fault hunt (23 December 2026, 12:45 PM to 6:30 PM)
 
-The first run of the day, at 12:45 PM, listed 1,130 reports. 156 of them came from nine lines of GDScript: Rider's reader does not accept a remainder written without spaces, such as `index%3`. We put the spaces in. Nothing else changed in those lines, every Godot suite passed again, and the 156 reports are gone. The runs at 12:48 PM, 4:01 PM and 4:31 PM listed 974 reports each. The runs at 5:41 PM and 6:30 PM listed 972. The run at 7:33 PM listed 974: the two more are type hints on two new lines in `tests/hud_pixels.gd`. The run at 12:11 AM on 24 December lists 976: three more Node names in the longer `tests/launch_keys.cjs`, three fewer notes in the test and film scripts and two more in the docs.
+The first run of the day, at 12:45 PM, listed 1,130 reports. 156 of them came from nine lines of GDScript: Rider's reader does not accept a remainder written without spaces, such as `index%3`. We put the spaces in. Nothing else changed in those lines, every Godot suite passed again, and the 156 reports are gone. The runs at 12:48 PM, 4:01 PM and 4:31 PM listed 974 reports each. The runs at 5:41 PM and 6:30 PM listed 972. The run at 7:33 PM listed 974: the two more are type hints on two new lines in `tests/hud_pixels.gd`. The run at 12:11 AM on 24 December lists 976: three more Node names in the longer `tests/launch_keys.cjs`, three fewer notes in the test and film scripts and two more in the docs. The run at 12:48 AM, after a change in three picture tests, lists the same 976.
 
 ## 0.5.0 (20 December 2026, 4:47 PM)
 
