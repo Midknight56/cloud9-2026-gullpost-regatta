@@ -15,6 +15,7 @@ The landing rules and the Pro difficulty are unchanged: 57,697 model checks pass
 - **Slow PC, December 24.** With a processor four times slower, the first ferry took 0.4 seconds to draw. The game took that for a break and stopped the ranked run. The title prepares the play screen now, so the first ferry comes at once. A stall of up to one second holds the run, and the run stays ranked. A longer one pauses it.
 - **Reload, December 24.** After a reload the game said "Spectator window" for five seconds and took no tap, because its own old lease locked it out. A reload keeps the play seat now.
 - **Black edge, December 24.** A window is almost never exactly 16 by 9. The picture was then one pixel off, and the engine filled that pixel with a black line down one side, in 12 of 21 usual window sizes. The picture fills the whole stage now.
+- **Crane, December 24.** The leg of the crane jumped sideways at a striped board that was painted twice. It runs straight down to its foot now, with one board, as in the picture that set the look.
 
 Each change has a check that failed before the repair, except the gull and the three wordings. Every suite below ran again on the final code, then the package and the end to end run.
 
@@ -26,7 +27,7 @@ Each change has a check that failed before the repair, except the gull and the t
 | `res://tests/booth_godot.gd` | 76 checks, 0 failures |
 | `res://tests/action.gd` | 6,153 checks, 0 failures |
 | `res://tests/look.gd` | 123 checks, 0 failures |
-| `res://tests/scene.gd` | 81 checks, 0 failures |
+| `res://tests/scene.gd` | 82 checks, 0 failures |
 | `res://tests/hud.gd` | 352,942 checks, 0 failures |
 | `res://tests/screens.gd` | 323 checks, 0 failures |
 | `tools/test_pixels.ps1` | 18 scene, 76 hud and 26 screen picture checks, 0 failures |
@@ -37,7 +38,7 @@ Each change has a check that failed before the repair, except the gull and the t
 | `node tests/booth-faults.cjs` | 19 offline cases, 0 errors, 0 outside requests |
 | `node tests/e2e.cjs` | 36 of 36 rows pass, see [E2E.md](E2E.md) |
 
-Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,973,724 bytes, SHA-256 `42184cc9d5343e7dd3c8b769b25916273c3b315ae183bb392be4251a9b9cd5b9`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 991 reports, triaged.
+Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,973,724 bytes, SHA-256 `42184cc9d5343e7dd3c8b769b25916273c3b315ae183bb392be4251a9b9cd5b9`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 993 reports, triaged.
 
 Not verified: physical controls, a venue display and human play of the Booth setting.
 

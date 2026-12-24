@@ -80,6 +80,17 @@ func _run() -> void:
 				if c.a > 0.16 and minf(c.r,c.b)-c.g > 0.047:
 					lilac += 1
 	check(pink < 500 and lilac < 300,"no pink rim from a cut-out on the crane, the pier and its ropes (%d points) or on a gull (%d points)" % [pink,lilac])
+	var leg: Array[int] = []
+	for y in range(350,484):
+		for x in range(470,520):
+			var c := crane.get_pixel(x,y)
+			if c.a > 0.5 and c.r > 0.45 and c.r-c.b > 0.2:
+				leg.append(x)
+				break
+	var bend := 0.0
+	for i in range(0,leg.size()):
+		bend = maxf(bend,absf(leg[i]-lerpf(leg[0],leg[-1],float(i)/(leg.size()-1))))
+	check(leg.size() == 134 and bend < 2.5,"the leg of the crane runs straight down to its foot (%.1f px off the line)" % bend)
 	var boat := Image.load_from_file(ProjectSettings.globalize_path("res://art/ferry-c.png"))
 	var seam := 0.0
 	for x in range(300,705):

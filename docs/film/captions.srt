@@ -108,7 +108,7 @@ JetBrains Air hunted for a fault our tests had missed. It found one, and fixed i
 
 28
 00:02:41,367 --> 00:02:46,817
-Rider checked the Godot project: 976 reports, triaged.
+Rider checked the Godot project: 993 reports, triaged.
 
 29
 00:02:46,867 --> 00:02:52,317
