@@ -42,6 +42,23 @@ async function approveReset(board) {
 	await board.locator("#confirm").waitFor({state:"visible"});
 }
 
+// A reload is the same tab, so it keeps the play seat. A copied tab is one more window, so it gets no seat while the first tab lives.
+async function reloadedSeat(browser) {
+	const profile = await offline(browser);
+	const lease = async (page) => (await page.waitForFunction(()=>document.documentElement.dataset.lease)).jsonValue();
+	const first = await profile.newPage();
+	first.on("pageerror",error=>report.errors.push(error.message));
+	await first.goto(origin+"/");
+	assert.equal(await lease(first),"active");
+	await first.reload();
+	assert.equal(await lease(first),"active","A reload locked the player out of the game");
+	const [copy] = await Promise.all([profile.waitForEvent("page"),first.evaluate(()=>{window.open(location.href);})]);
+	copy.on("pageerror",error=>report.errors.push(error.message));
+	assert.equal(await lease(copy),"spectator","A copied tab took the play seat");
+	await profile.close();
+	report.passed.push("A reload keeps the play seat, and a copied tab gets none");
+}
+
 async function guestNavigation(context,game,board) {
 	const guide = await context.newPage();
 	try {
@@ -214,6 +231,7 @@ async function main() {
 		await game.clock.setFixedTime(new Date(await game.evaluate(()=>Date.now())+5501));
 		await game.waitForFunction(()=>document.documentElement.dataset.lease === "active",null,{timeout:3500});
 		report.passed.push("A stale finish cannot write after seat transfer and an abandoned seat recovers");
+		await reloadedSeat(browser);
 
 		const blocked = await offline(browser);
 		await retention.prepare(blocked,origin);

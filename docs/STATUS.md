@@ -13,6 +13,7 @@ The landing rules and the Pro difficulty are unchanged: 57,697 model checks pass
 - **Midnight, December 24.** A run that began before midnight got no bar for initials, because the bar looked on the board of the new day. It looks on the board of the day the run began now. A booth file that arrives late reaches the title too.
 - **Staff page, December 24.** The page opened only at `/board.html`, so its reset button was gone when the game stands in a folder of a site. It opens there too now.
 - **Slow PC, December 24.** With a processor four times slower, the first ferry took 0.4 seconds to draw. The game took that for a break and stopped the ranked run. The title prepares the play screen now, so the first ferry comes at once. A stall of up to one second holds the run, and the run stays ranked. A longer one pauses it.
+- **Reload, December 24.** After a reload the game said "Spectator window" for five seconds and took no tap, because its own old lease locked it out. A reload keeps the play seat now.
 
 Each change has a check that failed before the repair, except the gull and the three wordings. Every suite below ran again on the final code, then the package and the end to end run.
 
@@ -32,7 +33,7 @@ Each change has a check that failed before the repair, except the gull and the t
 | `node tests/launch_keys.cjs` | passes: Enter, Space, Tab and 1 in the initials bar, a run over midnight, a booth file that arrives late, the staff page in a folder of a site |
 | `node tests/host.cjs`, `look-pages.cjs`, `booth-input.cjs`, `booth-portrait.cjs`, `booth.cjs`, `booth-repeat.cjs` | pass on the 0.5.0 package |
 | `node tests/slow-pc.cjs` | a ranked run on a processor four times slower, with one picture held for 0.6 seconds, reaches the board; a break of 1.5 seconds pauses the run |
-| `node tests/booth-faults.cjs` | 18 offline cases, 0 errors, 0 outside requests |
+| `node tests/booth-faults.cjs` | 19 offline cases, 0 errors, 0 outside requests |
 | `node tests/e2e.cjs` | 36 of 36 rows pass, see [E2E.md](E2E.md) |
 
 Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,972,233 bytes, SHA-256 `440ed77558020b020b413356150670de1d7f2a9446a4b187fb9f984a7b51864c`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 976 reports, triaged.

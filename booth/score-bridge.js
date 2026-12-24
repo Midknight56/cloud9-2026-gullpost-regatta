@@ -8,7 +8,8 @@
 	const DB_REVISION = 2;
 	const LEASE_TTL = 5500;
 	const RETENTION_DAYS = 14;
-	const sessionToken = crypto.randomUUID();
+	const SEAT_NAME = GAME + "-seat";
+	let sessionToken = crypto.randomUUID();
 	const birds = ["Tern", "Gull", "Petrel", "Skua", "Puffin", "Heron"];
 	const activeRuns = new Map();
 	const runAliases = new Map();
@@ -28,6 +29,21 @@
 		notify = new BroadcastChannel(GAME + "-board");
 	} catch {
 		// Polling handles updates when BroadcastChannel is unavailable.
+	}
+
+	// A reload is the same tab, so the game takes its own seat name back. Without it, the old lease keeps the player out for
+	// five seconds. The name leaves the tab's store when the game starts, so a copied tab never gets it.
+	function seatName(step) {
+		try {
+			if (step === "keep") sessionStorage.setItem(SEAT_NAME, sessionToken);
+			else {
+				const kept = sessionStorage.getItem(SEAT_NAME);
+				sessionStorage.removeItem(SEAT_NAME);
+				return kept;
+			}
+		} catch {
+			// No tab store: a new name waits until the old lease ends.
+		}
 	}
 
 	function localDay(time = new Date()) {
@@ -342,14 +358,21 @@
 
 	function register(receiver) {
 		callback = receiver;
+		sessionToken = seatName("take") || sessionToken;
 		window.addEventListener("blur", () => callback("blur"));
 		window.addEventListener("focus", () => callback("focus"));
 		document.addEventListener("visibilitychange", () => {
 			if (!document.hidden) void maintain();
 			callback(document.hidden ? "blur" : "focus");
 		});
-		window.addEventListener("pagehide", relinquish);
-		window.addEventListener("pageshow", claim);
+		window.addEventListener("pagehide", () => {
+			seatName("keep");
+			void relinquish();
+		});
+		window.addEventListener("pageshow", () => {
+			seatName("take");
+			void claim();
+		});
 		claim();
 		setInterval(claim, 1250);
 	}
