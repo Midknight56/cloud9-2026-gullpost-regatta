@@ -52,7 +52,7 @@ async function run() {
 		browser = await chromium.launch({ channel:"chrome",args:["--enable-unsafe-swiftshader","--mute-audio"] });
 		report.browser = browser.version();
 		const actions = { restart:"Fresh turn", resume:"Resume practice", practice:"Practice" };
-		for (const kind of ["mixed","Enter","Space",...Object.keys(actions)]) {
+		for (const kind of ["picture","mixed","Enter","Space",...Object.keys(actions)]) {
 			const context = await browser.newContext({ viewport:{ width:390,height:844 },hasTouch:true,serviceWorkers:"block" });
 			try {
 				await context.route("**/*",(route) => {
@@ -67,7 +67,31 @@ async function run() {
 				const control = page.locator("#mobile-tap");
 				await control.waitFor({ state:"visible" });
 				await wait(page,() => document.documentElement.dataset.lease === "active");
-				if (kind === "mixed") {
+				if (kind === "picture") {
+					// A finger on the picture itself, at points of the 1280 by 720 game: a swipe only scrolls, a tap plays.
+					const picture = await page.locator("#dock").boundingBox();
+					const at = (x,y) => [picture.x+x/1280*picture.width,picture.y+y/720*picture.height];
+					const touch = await context.newCDPSession(page);
+					const [x,y] = at(640,500);
+					await touch.send("Input.synthesizeScrollGesture",{ x,y,yDistance:-90,speed:900,gestureSourceType:"touch" });
+					await page.waitForTimeout(250);
+					assert.equal(await page.evaluate(() => Gullpost.state().phase),"attract","a swipe on the picture starts no turn");
+					await page.evaluate(() => scrollTo(0,0));
+					await page.touchscreen.tap(...at(620,666));
+					await wait(page,() => Gullpost.state().panel === "help");
+					await page.touchscreen.tap(...at(1030,564));
+					await wait(page,() => Gullpost.state().panel === "");
+					await page.touchscreen.tap(...at(640,300));
+					await wait(page,() => Gullpost.state().phase === "cue");
+					await wait(page,() => Gullpost.state().phase === "play");
+					await page.touchscreen.tap(...at(1211,663));
+					await wait(page,() => Gullpost.state().phase === "paused");
+					await page.touchscreen.tap(...at(803,423));
+					await wait(page,() => Gullpost.state().phase === "cue");
+					await wait(page,() => Gullpost.state().phase === "play");
+					await page.touchscreen.tap(...at(640,300));
+					report.pictureTaps = "Swipe, painted How to play, Back, open sky, round pause, Fresh turn, drop";
+				} else if (kind === "mixed") {
 					await page.setViewportSize({width:844,height:390});
 					const dock = await page.locator("#canvas").boundingBox();
 					const tap = await control.boundingBox();

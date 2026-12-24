@@ -226,6 +226,35 @@
 	});
 	window.addEventListener("blur", () => heldInputs.clear());
 
+	// On a small screen the picture itself takes no finger (site.css), so a swipe on it scrolls the page. The dock under it hands a
+	// tap on as a click at the same point: in a turn when the finger lands, because the moment counts, else when it lifts.
+	const dock = document.getElementById("dock");
+	const inTurn = (phase) => phase === "cue" || phase === "play";
+	let touchedPhase = "";
+	function handOn(event, ...kinds) {
+		for (const kind of kinds) {
+			const target = kind === "mousemove" || kind === "mouseup" ? window : canvas;
+			target.dispatchEvent(new MouseEvent(kind, { clientX: event.clientX, clientY: event.clientY }));
+		}
+	}
+	dock.addEventListener("pointerdown", (event) => {
+		if (event.target !== dock || event.button !== 0) return;
+		touchedPhase = Gullpost.state().phase;
+		if (inTurn(touchedPhase)) handOn(event, "mouseover", "mousemove", "mousedown");
+	});
+	for (const kind of ["pointerup", "pointercancel"]) {
+		window.addEventListener(kind, (event) => {
+			if (inTurn(touchedPhase)) handOn(event, "mouseup", "mouseleave");
+			// The click that follows the last drop of a turn must not start the next one.
+			if (kind === "pointercancel" || inTurn(touchedPhase)) touchedPhase = "";
+		});
+	}
+	dock.addEventListener("click", (event) => {
+		if (event.target !== dock || !touchedPhase) return;
+		touchedPhase = "";
+		handOn(event, "mouseover", "mousemove", "mousedown", "mouseup", "mouseleave");
+	});
+
 	if (location.protocol === "file:") {
 		unavailable("Open this folder through the local booth server.");
 		return;
