@@ -19,11 +19,11 @@ Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their
 ## Play in one minute
 
 1. Open the game. Press **Space**, **Enter**, the bottom controller face button or tap the harbor. Release to arm the controls.
-2. Press once in the first 3.5 seconds of each crossing. Lead the amber hatch. A centered envelope earns 100. A tilted envelope earns 60 for the padded deck. Three dots mean zero for a miss or late drop.
+2. Press once in the first 3.5 seconds of each crossing. Lead the yellow hatch. A bag on the hatch earns 100 and a star. A bag on the deck earns 60 and a check. A miss or a late drop earns 0 and a cross.
 3. Check the signed distance after landing. Positive is right of the hatch. Negative is left. The postcard records all eight crossings and your daily rank. A played zero counts. Idle turns stay off the board.
 4. Start the next visitor with a new press. The title returns after eight seconds without input.
 
-**Practice** draws the flight arc and the ferry's projected deck edges. In **Settings**, switch off Music for effects only or Sound for silence. High contrast strengthens the rail. Reduced motion keeps the final impression and skips the wing fold and stamp animation. Pause, focus loss, a controller disconnect or a long frame suspends the attempt. Resume within ten seconds in practice or start a fresh ranked run.
+**Practice** draws the flight arc and the ferry's projected deck edges. In **Settings**, switch off Music for effects only or Sound for silence. High contrast strengthens the rail. Reduced motion stops the shake, the splash drops, the confetti and the rocking hull. The landing ring and the words stay. Pause, focus loss, a controller disconnect or a long frame suspends the attempt. Resume within ten seconds in practice or start a fresh ranked run.
 
 ## New in 0.4.0: booth layer
 
@@ -46,9 +46,9 @@ The booth exports a single-threaded Compatibility build. The [versioned bridge](
 
 ## Design
 
-The folded wing and wheel on the crane gull repeat in the title and scoreboard seal. Each shoreline silhouette comes from one of [eight vector masks](art/landmarks.svg). Look for the same shape on the postcard. The deck line stays fixed while the hull rocks. A silent demonstration drops on tick 243. The title receives its cancellation once the bag reaches the hatch.
+The look is a toy harbour: a sunny bay, a yellow crane, a red ferry and a gull who carries the mail. Each stop has its own sign, one of [eight masks](art/landmarks.svg). The same sign is on the stop card, on the route at the bottom and on the postcard. The scoring line on the deck stays level while the hull rocks. On the title screen a bag drops by itself and lands on the hatch, so a guest sees the goal before the first tap.
 
-The 0.5.0 build draws a harbour picture, a crane and pier, a ferry, a standing gull and three mascot poses, all made for this project. The older vector layers stay in `art/` as the fallback if a picture fails to load. The envelope wing, eye, wheel, wind and score marks move independently. The [art notes](docs/ART-DIRECTION.md) describe the look.
+The gull answers every drop. It cheers for the hatch, winks at a deck catch and gasps at a miss. Color is never the only signal: each stop on the postcard has a star, a check or a cross, and a word. All pictures were made for this project. If one fails to load, the game draws the older vector layers in `art/` in its place. The [look page](docs/LOOK.md) has the palette, the type and the eight signs.
 
 The [original music](audio/HarborAudio.gd) spans 16 bars at 96 BPM. A plucked D major pentatonic phrase gets a lower reed reply, thins on stops five and six, then settles on D. It follows only the crossing clock. Impacts briefly lower the music. A missed delivery splashes and a late one earns a dry tap.
 
