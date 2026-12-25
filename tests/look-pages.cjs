@@ -15,7 +15,8 @@ const stageOrigin = "http://127.0.0.1:8766";
 const pages = ["board.html", "postcard.html", "booth-guide.html", "shell.html"];
 const backdropPages = ["board.html", "postcard.html", "booth-guide.html"];
 const widths = [390, 1280, 1366, 1440, 1920];
-const visualEvidence = process.env.GULLPOST_SHOTS || path.join(__dirname, "..", "docs", "evidence", "0.5.0");
+// Set GULLPOST_SHOTS to a folder to keep one picture of the page links at each desktop size. The game itself is a stand-in here, so the page says that it could not load
+const visualEvidence = process.env.GULLPOST_SHOTS;
 const postcard = GullpostLogic.encodePostcard({ day: "2026-12-19", alias: "Gull 1", points: 380,
 	centered: 2, caught: 5, distance: 321.5, stamps: [100, 100, 60, 60, 60, 0, 0, 0] });
 const report = { cases: [], pageErrors: [], consoleErrors: [], failedRequests: [], externalRequests: [] };
@@ -164,7 +165,7 @@ async function backdropStats(page, screenshot) {
 }
 
 async function main() {
-	await fs.mkdir(visualEvidence, { recursive: true });
+	if (visualEvidence) await fs.mkdir(visualEvidence, { recursive: true });
 	const server = spawn("python", ["-c", FILE_SERVER, booth], { windowsHide: true, stdio: "ignore" });
 	let browser;
 	let stageServer;
@@ -358,7 +359,7 @@ async function main() {
 				if (filename === "shell.html") {
 					const viewportShot = width >= 1280 ? await page.screenshot() : null;
 					if (width >= 1280) assert.ok(checks.scrollHeight <= checks.clientHeight, label + " shell page has vertical scroll");
-					if (width >= 1280) await fs.writeFile(path.join(visualEvidence, `links-${width}x${viewportHeight}.png`), viewportShot);
+					if (width >= 1280 && visualEvidence) await fs.writeFile(path.join(visualEvidence, `links-${width}x${viewportHeight}.png`), viewportShot);
 					for (const link of checks.utilityLinks) {
 						if (link.height < 44) pillVisualFailures.push({ viewport: `${width}x${viewportHeight}`,
 							text: link.text, reason: "pill shorter than 44px", height: link.height });
