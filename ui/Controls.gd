@@ -45,6 +45,8 @@ var ghost_tick := 243
 var ghost_flight: Flight
 var ghost_hit: Dictionary
 var rehearsed := 0
+var advice := ""
+var advice_about: Array = []
 
 func _ready() -> void:
 	super()
@@ -754,7 +756,7 @@ func _web_update() -> void:
 	var phase_name: String = ["attract","cue","play","results","paused"][clock.phase]
 	var message := "Tap to play. Release, then tap to drop a bag."
 	if clock.phase == Regatta.Phase.CUE:
-		message = "First ferry approaching. Release the start control."
+		message = "First ferry approaching. %s." % cue_text()
 	elif clock.phase == Regatta.Phase.PLAY:
 		var stop := maxi(0,clock.slot)
 		var wind := _breeze(Course.STOPS[stop].z)
@@ -803,9 +805,9 @@ func _draw() -> void:
 		surface(Rect2(420,308,440,153),Palette.WHITE)
 		surface(Rect2(428,316,424,44),Palette.SUN,0,18,0)
 		centered("First ferry approaching",640,347,22,INK,true,true)
-		centered("Release the start control",640,394,23,INK,true)
-		centered("Opening in %d" % maxi(1,ceili((Regatta.CUE_TICKS-clock.tick)*Course.STEP)),640,431,18,INK)
-		label("AMBER HATCH  /  AIM FOR ITS CENTER",36,683)
+		centered(cue_text(),640,394,23,INK,true)
+		centered("First drop in %d" % maxi(1,ceili((Regatta.CUE_TICKS-clock.tick)*Course.STEP)),640,431,18,INK)
+		label("YELLOW HATCH 100  /  GREEN DECK 60",36,683)
 	elif clock.phase == Regatta.Phase.PLAY:
 		_draw_run()
 	if screen == "" and board_note != "" and [Regatta.Phase.ATTRACT,Regatta.Phase.RESULTS].has(clock.phase):
@@ -1065,6 +1067,35 @@ func _draw_route(done: int, x: float, half: float) -> void:
 				for side in [-4,4]:
 					rule(medal+Vector2(-4,side),medal+Vector2(4,-side),INK,2.4)
 
+# The start card. A control that is still held from the start does not drop a bag, so the card asks to let go first.
+func cue_text() -> String:
+	return "Press once to drop the bag" if held_sources.is_empty() else "Let go, then press once to drop"
+
+# The small line in the bubble of the gull: praise for a catch, advice for a miss. It must also be right after the last ferry.
+func cheer_text(hit: Dictionary) -> String:
+	var points := int(hit.get("points",0))
+	if points > 0:
+		return "PERFECT AIM" if points == 100 else "STEADY HAND"
+	if hit.get("timeout",false):
+		return "PRESS SOONER"
+	var about := [hit.get("slot",0),hit.get("tick",0),clock.practice,difficulty]
+	if about != advice_about:
+		advice_about = about
+		advice = _advice(about[0],about[1])
+	return advice
+
+# Which way to move the press. The nearest moment that would have caught this ferry decides.
+func _advice(slot: int, released: int) -> String:
+	for gap in range(1,Course.RELEASE_TICKS):
+		for way: int in [-1,1]:
+			var at := released+way*gap
+			if at < 1 or at > Course.RELEASE_TICKS:
+				continue
+			var hit := Course.contact(slot,Course.bag(slot,at*Course.STEP),0,1,clock.practice,difficulty)
+			if int(hit.get("points",0)) > 0:
+				return "PRESS SOONER" if way < 0 else "PRESS LATER"
+	return "LEAD THE HATCH"
+
 func _distance(hit: Dictionary) -> String:
 	if not hit.has("error"):
 		return "No bag released"
@@ -1109,7 +1140,7 @@ func _draw_mascot_bubble(hit: Dictionary, bubble: Rect2, elapsed: float) -> void
 	say(title,origin.x+29,origin.y+62,size,INK,true,true)
 	say(_distance(hit),origin.x+31,origin.y+99,19,INK if contrast else DEEP)
 	mark(Mark.MINT_STAR,origin+Vector2(40,113))
-	tracked("PERFECT AIM" if points == 100 else ("STEADY HAND" if points else "TRY AGAIN"),origin+Vector2(55,118),15,1.3,INK if contrast else Color("#14795f"))
+	tracked(cheer_text(hit),origin+Vector2(55,118),15,1.3,INK if contrast else Color("#14795f"))
 	var burst := Layout.burst(bubble)
 	var scale_by := Layout.burst_scale(elapsed,not reduce_motion)
 	ink_transform(burst.get_center(),0,Vector2.ONE*scale_by)
@@ -1158,7 +1189,7 @@ func _draw_panel() -> void:
 		var skill_help := "Lead the target. The same timing as a skillshot."
 		if StageInk.text_font(600).get_string_size(skill_help,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x <= 1018:
 			say(skill_help,157,278,18,INK)
-		var steps: Array[String] = ["Release the start key or lift your finger.","Tap again while the bag swings toward the ferry.","Aim for where the hatch will be when the bag lands."]
+		var steps: Array[String] = ["Let go of the start key, or lift your finger.","Tap again while the bag swings toward the ferry.","Aim for where the yellow hatch will be when the bag lands."]
 		for index in range(steps.size()):
 			say(str(index+1),157,320+index*50,23,INK)
 			say(steps[index],183,320+index*50,23,INK)

@@ -3,7 +3,8 @@ extends RefCounted
 const Course = preload("res://sim/Course.gd")
 const Flight = preload("res://sim/Flight.gd")
 const CUE_TICKS := 240
-const OUTRO_TICKS := 960
+# 15 seconds: time to take out a phone and scan the code. A press starts the next guest at once.
+const OUTRO_TICKS := 1800
 const MAX_FRAME_US := 250000
 const STALL_US := 1000000
 const INTERRUPT_US := 10000000

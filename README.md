@@ -19,9 +19,9 @@ Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their
 ## Play in one minute
 
 1. Open the game. Press **Space**, **Enter**, the bottom controller face button or tap the harbor. Release to arm the controls.
-2. Press once in the first 3.5 seconds of each crossing. Lead the amber hatch. A bag on the hatch earns 100 and a star. A bag on the deck earns 60 and a check. A miss or a late drop earns 0 and a cross.
-3. After each landing the gull tells the distance, for example "58.9 units right of the hatch". The postcard records all eight crossings and your daily rank. A played zero counts. Idle turns stay off the board.
-4. Start the next visitor with a new press. The title returns after eight seconds without input.
+2. Press once in the first 3.5 seconds of each crossing. Lead the yellow hatch. A bag on the hatch earns 100 and a star. A bag on the deck earns 60 and a check. A miss or a late drop earns 0 and a cross.
+3. After each landing the gull tells the distance, for example "58.9 units right of the hatch". After a miss it says "press sooner" or "press later": the nearest press that would have caught this ferry decides. The postcard records all eight crossings and your daily rank. A played zero counts. Idle turns stay off the board.
+4. Start the next visitor with a new press. The title returns after fifteen seconds without input.
 
 **Practice** draws the flight arc and the ferry's projected deck edges. In **Settings**, switch off Music for effects only or Sound for silence. High contrast strengthens the rail. Reduced motion stops the shake, the splash drops, the confetti and the rocking hull. The landing ring and the words stay. Pause, focus loss, a controller disconnect or a stall of more than one second suspends the attempt. Resume within ten seconds in practice or start a fresh ranked run.
 
@@ -31,14 +31,14 @@ Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their
 - **Difficulty.** Settings has a Pro and a Booth setting. Pro is the course as built. Booth makes ferries 5 to 8 about 40 percent easier (the press window grows 1.2 to 1.5 times, 1.4 on average). Booth is the default.
 - **Booth file.** `booth.json` sets the booth name, accent colour, an optional logo file path you supply, a score to beat, the public site the QR code opens (`siteUrl`) and a four digit staff PIN. A site address of up to 58 characters keeps the QR code at its full size. No logo file is in the repo.
 - **Total miss.** A tie on points goes to the lower total miss, the distance from the hatch added over the eight drops. The postcard and the board show it.
-- **Initials.** A top ten score can add up to three letters for six seconds. Then the random name stays.
+- **Initials.** A top ten score can add up to three letters for ten seconds. Then the random name stays.
 - **QR postcard.** The postcard shows a QR code. It opens `postcard.html` on the site named in `siteUrl`, which draws the same postcard from the link alone. The QR code is made in the page with no network call. When `siteUrl` is empty the link uses the booth's own address, which a guest phone reaches only on the same network or after the site is hosted.
 - **Staff PIN.** The reset page asks for the PIN first. It keeps a guest from tapping the staff page by mistake. It is not security: `booth.json` is a readable file on the booth PC.
 - **Clear action.** The mail bag is drawn 1.6 times larger. A ring and a splash show where it lands, and a short shake marks a hit. Reduced motion turns off the shake and the spray.
 
 ## Technological Implementation
 
-The game follows a curated route with a two-second cue, eight five-second slots and an eight-second results hold. The fixed game clock uses a monotonic accumulator with 120 steps per second. It resolves accepted release bins through tick 420 and checks for the bag bottom's exact downward crossing within the last simulation interval. One picture moves the run by a quarter second at most. So a slow PC holds the run for a moment, and it skips no ferry. The same contact records feed the points, freeze-frame markers, cue and stamp. See [simulation](sim/Regatta.gd), [course](sim/Course.gd) and [landing](sim/Flight.gd).
+The game follows a curated route with a two-second cue, eight five-second slots and a fifteen-second results hold. The fixed game clock uses a monotonic accumulator with 120 steps per second. It resolves accepted release bins through tick 420 and checks for the bag bottom's exact downward crossing within the last simulation interval. One picture moves the run by a quarter second at most. So a slow PC holds the run for a moment, and it skips no ferry. The same contact records feed the points, freeze-frame markers, cue and stamp. See [simulation](sim/Regatta.gd), [course](sim/Course.gd) and [landing](sim/Flight.gd).
 
 The worked route used 3,360 accepted release boundaries. A separate bisection-based calculation in the headless tests reproduced all grades. Sampling at the next simulation frame instead would have changed 19 of those grades. The current course has a longest flight of 0.765651 seconds. See the [test command](#build-and-test) and [test sources](tests/run.gd).
 

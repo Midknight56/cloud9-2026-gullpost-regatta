@@ -542,7 +542,7 @@ async function runViewport(browser, width, height, server) {
 			assert.equal(second.phase, "cue", "next guest did not begin a new ranked turn");
 			assert.equal(await game.locator("#initials").isVisible(), false, "visitor 1 initials bar leaked into visitor 2");
 			assert.equal(await game.evaluate((id) => Gullpost.qr(id), secondRun), "", "visitor 1 postcard QR leaked into visitor 2");
-			await game.waitForFunction(() => Gullpost.state().label === "First ferry approaching. Release the start control." ||
+			await game.waitForFunction(() => Gullpost.state().label.startsWith("First ferry approaching. ") ||
 				Gullpost.state().phase === "cue", null, { timeout: 1000 });
 			await game.waitForTimeout(100);
 			assert.equal(await phase(game), "cue", "visitor 2 controls remained held and started without a new press");
@@ -563,26 +563,26 @@ async function runViewport(browser, width, height, server) {
 			const randomAlias = await game.evaluate((id) => Gullpost.alias(id), secondRun);
 			const openedAt = await game.evaluate(() => Date.now());
 			await game.clock.pauseAt(new Date(openedAt + 50));
-			await fastForward(game, board, 6200);
+			await fastForward(game, board, 10200);
 			const hiddenAt = await game.evaluate(() => Date.now());
 			const persisted = await game.evaluate(async (id) => (await GullpostBoard.readBoard()).find((entry) => entry.id === id), secondRun);
-			assert.equal(await initials.isVisible(), false, "initials timeout did not hide the bar after six virtual seconds");
+			assert.equal(await initials.isVisible(), false, "initials timeout did not hide the bar after ten virtual seconds");
 			assert.equal(persisted.alias, randomAlias, "initials timeout changed the visitor's random board name");
-			assert.ok(hiddenAt - openedAt >= 5000 && hiddenAt - openedAt <= 7000, `initials bar hid after ${Math.round(hiddenAt - openedAt)}ms`);
+			assert.ok(hiddenAt - openedAt >= 9000 && hiddenAt - openedAt <= 11000, `initials bar hid after ${Math.round(hiddenAt - openedAt)}ms`);
 			return `bar hid in ${Math.round(hiddenAt - openedAt)}ms; board alias remained ${persisted.alias}`;
 		});
 
 		await check(9, viewport, async () => {
 			const phaseStart = await game.evaluate(() => window.__e2ePhaseTimes.results);
 			const elapsedBeforeReset = await game.evaluate((startedAt) => Date.now() - startedAt, phaseStart);
-			if (elapsedBeforeReset < 8000) await fastForward(game, board, 8000 - elapsedBeforeReset);
+			if (elapsedBeforeReset < 15000) await fastForward(game, board, 15000 - elapsedBeforeReset);
 			for (let catchup = 0; await phase(game) !== "attract" && catchup < 10; catchup += 1) await fastForward(game, board, 200);
 			assert.equal(await phase(game), "attract", `virtual reset did not reach title: ${JSON.stringify(await game.evaluate(() => Gullpost.state()))}`);
 			const timing = await game.evaluate(() => window.__e2ePhaseTimes);
 			assert.ok(Number.isFinite(timing?.results) && Number.isFinite(timing?.attract), `score phase timings missing: ${JSON.stringify(timing)}`);
 			const resetMs = Math.round(timing.attract - timing.results);
-			// The rule is about eight seconds; fake-clock stepping under load can make the observed boundary slightly early.
-			assert.ok(resetMs >= 7900 && resetMs <= 10000, `score screen reset after ${resetMs}ms, expected 7900-10000ms`);
+			// The rule is about fifteen seconds; fake-clock stepping under load can make the observed boundary slightly early.
+			assert.ok(resetMs >= 14900 && resetMs <= 17000, `score screen reset after ${resetMs}ms, expected 14900-17000ms`);
 			return `score screen returned to title after ${resetMs}ms of virtual game time`;
 		});
 		await check(7, viewport, async () => {

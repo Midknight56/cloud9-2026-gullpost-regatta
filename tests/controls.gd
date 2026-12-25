@@ -2,6 +2,7 @@ extends SceneTree
 
 const Main = preload("res://ui/Main.tscn")
 const Regatta = preload("res://sim/Regatta.gd")
+const Course = preload("res://sim/Course.gd")
 const Ink = preload("res://art/StageInk.gd")
 
 class FakeBridge:
@@ -241,7 +242,7 @@ func _run() -> void:
 			game._action("settings")
 		game._action(panel)
 		check(game.screen == panel and not game.buttons["play"].visible,"results open " + panel)
-		game.clock.frame(50000000)
+		game.clock.frame(57000000)
 		check(game.clock.phase == Regatta.Phase.ATTRACT and game.screen.is_empty() and game.buttons["play"].visible,"idle reset closes " + panel)
 		game._input(key(KEY_SPACE))
 		check(game.clock.phase == Regatta.Phase.CUE,"fresh start after " + panel)
@@ -261,6 +262,7 @@ func _run() -> void:
 	check_stall(game)
 	check_receipt(game)
 	check_pause_corner(game)
+	check_words(game)
 	print("%d injected control checks, %d failures" % [checks,failures.size()])
 	for detail in failures:
 		printerr(detail)
@@ -443,6 +445,45 @@ func check_sound(game) -> void:
 	sound.sound("seal")
 	for voice in sound.get_children():
 		check(not voice.playing,"master mute overrides all voices")
+
+# A guest reads these words in a second. Each line says what to do now, or what the number is.
+func check_words(game) -> void:
+	# The postcard slides up into its place when it opens, and then it stands still until the title returns.
+	var slides: Array = [15.0,14.88,14.76,8.0,7.9,0.0].map(func(left: float) -> float: return snappedf(game.postcard.slide(left),0.01))
+	check(slides == [32.0,8.0,0.0,0.0,0.0,0.0],"the postcard slides in once: %s" % str(slides))
+	for method in ["cue_text","cheer_text"]:
+		check(game.has_method(method),method + " is exposed for the word checks")
+	check(game.postcard.has_method("overboard_text"),"overboard_text is exposed for the word checks")
+	if not game.has_method("cue_text") or not game.has_method("cheer_text") or not game.postcard.has_method("overboard_text"):
+		return
+	game.held_sources.clear()
+	var free_hands: String = game.cue_text()
+	check(free_hands == "Press once to drop the bag","with free hands the start card says what a press does: " + free_hands)
+	game.held_sources["mouse"] = true
+	var held: String = game.cue_text()
+	check(held == "Let go, then press once to drop","with a held control the start card says to let go first: " + held)
+	game.held_sources.clear()
+	for line in [free_hands,held]:
+		check(game.heavy.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,23).x <= 404,"the start card holds: " + line)
+	check(game.cheer_text({"points":100,"error":1.0}) == "PERFECT AIM","a sealed hatch keeps its praise")
+	check(game.cheer_text({"points":60,"error":40.0}) == "STEADY HAND","a deck catch keeps its praise")
+	# After a miss the gull says which way to move the press. The nearest catch of the same ferry must lie that way.
+	for slot in range(Course.STOPS.size()):
+		var caught := range(1,Course.RELEASE_TICKS+1).filter(func(at: int) -> bool: return int(Course.contact(slot,Course.bag(slot,at*Course.STEP),0,1,false,game.difficulty)["points"]) > 0)
+		var wrong: Array[String] = []
+		var misses := 0
+		for at in range(1,Course.RELEASE_TICKS+1,2):
+			if caught.has(at):
+				continue
+			misses += 1
+			var gaps: Array = caught.map(func(good: int) -> int: return absi(good-at))
+			var said: String = game.cheer_text({"points":0,"error":90.0,"slot":slot,"tick":at})
+			var way: int = {"PRESS SOONER":-1,"PRESS LATER":1}.get(said,0)
+			if way == 0 or not caught.has(at+way*int(gaps.min())):
+				wrong.append("%d %s" % [at,said])
+		check(misses > 20 and wrong.is_empty(),"%s: advice after %d misses, wrong: %s" % [Course.NAMES[slot],misses,", ".join(wrong.slice(0,4))])
+	check(game.cheer_text({"points":0,"timeout":true}) == "PRESS SOONER","a bag that was never dropped gets advice")
+	check(game.postcard.overboard_text(66.04) == "Closest overboard bag  66.0 units","the postcard names the bag that the number is about")
 
 func check_pause_corner(game) -> void:
 	# The pause button is a circle inside a 66 x 66 square. Only the circle may swallow a tap.

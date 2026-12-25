@@ -278,7 +278,7 @@ async function main() {
 		}
 		if (!quick) {
 			const resetStarted = performance.now();
-			await game.waitForFunction(() => Gullpost.state().phase === "attract", null, { timeout: 9000 });
+			await game.waitForFunction(() => Gullpost.state().phase === "attract", null, { timeout: 16000 });
 			const returnedAt = performance.now();
 			report.resetTimes.push(Math.round(returnedAt - resetStarted));
 			report.autoResetFromLastStartMs = Math.round(returnedAt - report.turns.at(-1).started);

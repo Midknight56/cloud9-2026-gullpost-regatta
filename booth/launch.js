@@ -53,10 +53,10 @@
 		offeredRun = run;
 		initialsRun = run;
 		initialsInput.value = "";
-		initialsDeadline = performance.now() + 6000;
-		initialsCountdown.textContent = "6";
+		initialsDeadline = performance.now() + 10000;
+		initialsCountdown.textContent = "10";
 		initials.hidden = false;
-		initialsTimer = setTimeout(hideInitials, 6000);
+		initialsTimer = setTimeout(hideInitials, 10000);
 		countdownTimer = setInterval(() => {
 			initialsCountdown.textContent = String(Math.max(0, Math.ceil((initialsDeadline - performance.now()) / 1000)));
 		}, 100);
@@ -161,7 +161,7 @@
 		// Match the game's input reset when a turn ends or is interrupted.
 		if (["paused", "results", "attract"].includes(state.phase)) heldInputs.clear();
 		if (state.panel === "help") {
-			mobileReadout.textContent = "Release the start control. Tap again to drop the swinging bag. Lead the moving hatch. The hatch earns 100, the deck 60.";
+			mobileReadout.textContent = "Let go, then tap again to drop the swinging bag. Lead the moving ferry. The yellow hatch earns 100, the green deck 60.";
 		}
 		if (state.panel === "settings") {
 			mobileReadout.textContent = "Booth widens the last four ferries.";

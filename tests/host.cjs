@@ -138,7 +138,7 @@ async function main() {
 		await game.waitForFunction(() => JSON.parse(Gullpost.config()).name === "Test Booth", null, { timeout: 5000 });
 
 		for (let index = 0; index < 3; index += 1) {
-			if (index) await game.waitForFunction(() => Gullpost.state().phase === "attract", null, { timeout: 10000 });
+			if (index) await game.waitForFunction(() => Gullpost.state().phase === "attract", null, { timeout: 17000 });
 			const run = await rankedTurn(game);
 			const saved = await game.evaluate(async (id) => {
 				const row = (await GullpostBoard.readBoard()).find((entry) => entry.id === id);
@@ -184,7 +184,7 @@ async function main() {
 				}
 				await game.setViewportSize({ width: 1280, height: 775 });
 				const countdown = Number(await game.locator("#initials-countdown").textContent());
-				assert.ok(countdown > 0 && countdown <= 6, "initials countdown begins at six seconds or less");
+				assert.ok(countdown > 0 && countdown <= 10, "initials countdown begins at ten seconds or less");
 				const initialsInput = initials.locator("input");
 				await initialsInput.fill("");
 				await initialsInput.pressSequentially("a1b2c");
@@ -253,7 +253,7 @@ async function main() {
 			}
 			report.turns.push({ run, points: saved.row.points, distance: saved.row.distance, alias: saved.alias });
 		}
-		await game.waitForFunction(() => Gullpost.state().phase === "attract", null, { timeout: 10000 });
+		await game.waitForFunction(() => Gullpost.state().phase === "attract", null, { timeout: 17000 });
 		const configuredResult = await game.evaluate(async () => {
 			const realNow = Date.now;
 			let virtualNow = realNow();

@@ -1,6 +1,7 @@
 extends "res://art/Wayfinding.gd"
 
 const Course = preload("res://sim/Course.gd")
+const Regatta = preload("res://sim/Regatta.gd")
 const BLUE: Color = Palette.STEEL
 const LINE: Color = Palette.NAVY
 const PALE: Color = Palette.CREAM
@@ -16,6 +17,8 @@ const FOOTER_RULE := 543.0
 const STOPS_END := 358.0
 const FOOTER_LINE := 560.0
 const FOOTER_SIZE := 18
+const HOLD := Regatta.OUTRO_TICKS*Course.STEP
+const SLIDE := 0.24
 
 var summary: Dictionary = {}
 var records: Array[Dictionary] = []
@@ -26,13 +29,21 @@ var score_to_beat := -1
 var qr_rows: Array[String] = []
 var day := ""
 var ranking := ""
-var time_left := 8.0
+var time_left := HOLD
 var reduced := false
+
+# The total below counts all eight bags. This line is only about the bags that fell in the water.
+static func overboard_text(nearest: float) -> String:
+	return "Closest overboard bag  %.1f units" % nearest
+
+# How far below its place the card is. It slides up in the first quarter second.
+static func slide(left: float) -> float:
+	return 32.0*pow(clampf((left-HOLD+SLIDE)/SLIDE,0,1),2)
 
 func _draw() -> void:
 	if summary.is_empty():
 		return
-	position.y = 0.0 if reduced else 32.0*pow(clampf((time_left-7.76)/0.24,0,1),2)
+	position.y = 0.0 if reduced else slide(time_left)
 	draw_rect(Rect2(0,0,1280,720),Color(Palette.NAVY,0.36))
 	var paper := CARD
 	surface(paper,Palette.CREAM,8,28,10)
@@ -49,7 +60,7 @@ func _draw() -> void:
 	var nearest := float(summary["nearest"])
 	say("%d centered   ·   %d caught" % [summary["centered"],summary["caught"]],177,391,22,INK)
 	if is_finite(nearest):
-		say("Nearest miss  %.1f units" % nearest,177,419,17,BLUE)
+		say(overboard_text(nearest),177,419,17,BLUE)
 	say("Total miss  " + format_total_miss(float(summary.get("distance",0.0))),177,443,18,INK,true)
 	say("lower wins a tie",177,463,14,BLUE)
 	var font_size := 19 if heavy.get_string_size(ranking,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x <= 370 else 16
