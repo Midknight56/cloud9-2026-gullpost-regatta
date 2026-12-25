@@ -170,7 +170,7 @@ async function main() {
 	let stageServer;
 	try {
 		let serverReady = false;
-		for (let attempt = 0; attempt < 30 && !serverReady; attempt += 1) {
+		for (const start = Date.now(); Date.now() - start < 30000 && !serverReady;) {
 			if (server.exitCode !== null) throw Error("Booth server stopped with code " + server.exitCode);
 			try {
 				const response = await fetch(root + "/site.css");
@@ -472,7 +472,7 @@ async function main() {
 		stageServer = spawn("python", [path.join(release, "serve.py"), "--port", "8766"],
 			{ windowsHide: true, stdio: "ignore" });
 		let stageServerReady = false;
-		for (let attempt = 0; attempt < 30 && !stageServerReady; attempt += 1) {
+		for (const start = Date.now(); Date.now() - start < 30000 && !stageServerReady;) {
 			if (stageServer.exitCode !== null) throw Error("Packaged stage server stopped with code " + stageServer.exitCode);
 			try {
 				const response = await fetch(stageOrigin + "/");
