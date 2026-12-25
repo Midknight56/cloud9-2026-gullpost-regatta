@@ -17,13 +17,15 @@
 
 ## The fault it fixed
 
-A guest in the top ten can save initials. The board and the postcard on the screen changed, but the QR code did not. So the guest took a postcard with another name home. The game read the code only once. Now it reads the code again when the name changes.
+A guest in the top ten can save initials. The board and the postcard on the screen changed, but the QR code did not. So the guest took a postcard with another name home. The game drew the code once, before the guest typed a name. Now it draws the code again when the name changes.
 
 ## The test failed first
 
+It also fails today when the fix is taken out:
+
 ```text
-469 injected control checks, 1 failures
-QR rows are read again after the guest adds initials
+504 injected control checks, 1 failures
+the QR code changes when the guest adds initials
 ```
 
 ## How the result was checked

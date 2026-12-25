@@ -69,6 +69,20 @@
   #offline .test { left: 1260px; width: 540px }
   #offline .test strong { display: block; margin: 8px 0 4px; font: 400 92px/1 "Lilita One" }
 
+  /* the wider deck: the same drop on two ferries. The sizes come from sim/Course.gd */
+  #deck .card { top: 96px; width: 830px; height: 868px; overflow: hidden } #deck .a { left: 110px } #deck .b { left: 980px }
+  #deck svg, #frames svg { display: block; width: 100%; border-block: 7px solid var(--navy) }
+  #deck .head { height: 136px; padding: 26px 44px 0 } #deck .head .quiet { margin-top: 4px }
+  #deck .foot { display: flex; gap: 22px; align-items: center; height: 142px; padding: 0 44px; font-size: 38px; font-weight: 700 }
+  .drop { transform: translateY(-190px); animation: drop .8s cubic-bezier(.5, 0, .95, .62) 1.5s forwards } @keyframes drop { to { transform: none } }
+  .lost { transform: translateY(-190px); animation: lost 1.05s cubic-bezier(.5, 0, .95, .8) 1.5s forwards } @keyframes lost { 92% { opacity: 1 } to { transform: translateY(96px); opacity: 0 } }
+  .show { opacity: 0; animation: show .16s linear forwards; animation-delay: var(--at, 0s) } @keyframes show { to { opacity: 1 } }
+
+  /* the slow PC: one press at three speeds. The path comes from the flight model, the count from tests/run.gd */
+  #frames .card { top: 74px; width: 540px; height: 692px; overflow: hidden } #frames .card h2 { height: 100px; padding-top: 26px; text-align: center }
+  #frames .card.sum { left: 110px; top: 794px; width: 1700px; height: 192px; padding: 0 60px; display: grid; grid-template-columns: auto 1fr; gap: 44px; align-items: center }
+  #frames .sum strong { font: 400 150px/1 "Lilita One" } #frames .card.sum h2 { height: auto; padding: 0; text-align: left } #frames .sum p { margin-top: 6px }
+
   /* the outside check: the size table of somebody else beside our encoder */
   #outside .sum { left: 120px; top: 130px; width: 620px; padding: 48px 50px 46px }
   #outside .sum strong { display: block; margin: 20px 0 16px; font: 400 200px/.86 "Lilita One" }
@@ -142,8 +156,20 @@
   </div>
 </section>
 
+<section class="scene" id="deck">
+  <div class="card a in"><div class="head"><h2>Ferries 1 to 4</h2><p class="quiet">No breeze, or a light one</p></div><svg id="deck1" viewBox="-245 305 490 344"></svg><div class="foot in" style="--at:2.9s"><span class="mark bad">&#10005;</span><span>This drop misses.</span></div></div>
+  <div class="card b in" style="--at:.4s"><div class="head"><h2>Ferries 5 to 8, Booth setting</h2><p class="quiet">A steady or a strong breeze</p></div><svg id="deck2" viewBox="-245 305 490 344"></svg><div class="foot in" style="--at:2.9s"><span class="mark">&#10003;</span><span>The same drop lands.</span></div></div>
+</section>
+
+<section class="scene" id="frames">
+  <div class="card in" style="left:110px"><h2>30 frames a second</h2><svg id="f30" viewBox="548 214 384 430"></svg></div>
+  <div class="card in" style="left:690px;--at:.15s"><h2>60 frames a second</h2><svg id="f60" viewBox="548 214 384 430"></svg></div>
+  <div class="card in" style="left:1270px;--at:.3s"><h2>120 frames a second</h2><svg id="f120" viewBox="548 214 384 430"></svg></div>
+  <div class="card sum in" style="--at:3.4s"><strong id="apart">0</strong><div><h2>scores differ</h2><p class="quiet">Our test plays every press that the game allows, at all three speeds: <span id="scores"></span> scores.</p></div></div>
+</section>
+
 <section class="scene" id="phone">
-  <div class="card code in"><canvas id="code"></canvas><p class="quiet">The code from the postcard. Try it.</p></div>
+  <div class="card code in"><canvas id="code"></canvas><p class="quiet">The code from the postcard. The phone uses its own connection.</p></div>
   <svg class="arrow in" style="--at:.7s" viewBox="0 0 190 120" fill="#FFD23F" stroke="#1B2B5A" stroke-width="9" stroke-linejoin="round"><path d="M10 42 H112 V12 L180 60 L112 108 V78 H10Z"/></svg>
   <div class="phone in" style="--at:1.1s"><div><iframe id="page" title="postcard"></iframe></div></div>
 </section>
@@ -152,8 +178,8 @@
   <div class="screen in" style="left:120px;top:76px"><div><img id="shot-game" alt=""></div><h2>Screen 1: the game</h2></div>
   <div class="screen in" style="left:1000px;top:76px;--at:.3s"><div><img id="shot-board" alt=""></div><h2>Screen 2: the board</h2></div>
   <div class="card pc in" style="--at:.9s"><h2>One booth PC, one folder</h2><p class="quiet">Unzip it, start it. No account, no install of the game.</p></div>
-  <div class="card net in" style="--at:1.5s"><strong id="requests"></strong><div><h2>requests to the internet</h2><p class="quiet">Counted while two guests played for this film.</p></div></div>
-  <div class="card test in" style="--at:5s"><h2>100 guests in a row</h2><strong><span id="passed"></span> of <span id="checks"></span></strong><p class="quiet" style="margin-top:0">checks pass, on two screen sizes</p></div>
+  <div class="card net in" style="--at:1.5s"><strong id="requests"></strong><div><h2>requests to the internet</h2><p class="quiet">Counted while two guests played. Only the guest's phone goes online.</p></div></div>
+  <div class="card test in" style="--at:6.1s"><h2>100 guests in a row</h2><strong><span id="passed"></span> of <span id="checks"></span></strong><p class="quiet" style="margin-top:0">checks pass, on two screen sizes</p></div>
 </section>
 
 <section class="scene" id="outside">
@@ -163,7 +189,7 @@
 
 <section class="scene" id="tools">
   <div class="card row in" style="top:70px;--at:.2s"><h2>Junie</h2><strong id="tasks"></strong><div><p>task files for JetBrains' coding agent, with tests</p><p><span id="reviews"></span> reviews of the code. Every run has a row in the log.</p></div></div>
-  <div class="card row in" style="top:308px;--at:2.3s"><h2>Rider</h2><strong>156</strong><div><p>reports came from nine lines of GDScript</p><p>We changed the nine lines. None of the reports left is about how the game works.</p></div></div>
+  <div class="card row in" style="top:308px;--at:2.3s"><h2>Rider</h2><strong>156</strong><div><p>reports came from nine lines of GDScript</p><p>We changed the nine lines. The notes that are left are on names, grammar and style.</p></div></div>
   <div class="card row in" style="top:546px;--at:3.6s"><h2>WebStorm</h2><strong>3</strong><div><p>findings on the booth pages</p><p>They led to tests of what both screens show when storage is blocked.</p></div></div>
   <div class="card row in" style="top:784px;--at:5s"><h2>JetBrains Air</h2><strong>4</strong><div><p>real faults that every test had missed</p><p>A hunt of 2.3 minutes. All four are fixed now.</p></div></div>
 </section>
@@ -194,6 +220,35 @@
       rows.forEach((row, y) => [...row].forEach((dark, x) => { if (dark === '1') pen.fillRect(x * dot, y * dot, dot, dot) }))
       $('page').src = local(link)
     }
+    if (scene === 'deck' || scene === 'frames') {
+      const course = await text('/sim/Course.gd'), flight = await text('/sim/Flight.gd'), swing = await text('/sim/Swing.gd'), num = (from, name) => +from.match(new RegExp('const ' + name + ' := ([\\d.]+)'))[1]
+      const half = num(course, 'DECK_HALF'), bag = num(flight, 'BAG_RADIUS'), deckY = num(flight, 'DECK_Y'), widen = num(course, 'BOOTH_WIDEN')
+      const slice = (x, w, at, wide) => `<svg x="${at}" y="${deckY - 306 * .38}" width="${wide + .6}" height="${509 * .38}" viewBox="${x} 0 ${w} 509" preserveAspectRatio="none"><image href="/art/ferry-c.png" width="1188" height="509"/></svg>`
+      const waves = (y, fill) => `<path d="M-300 ${y} ${'q14 -9 28 0 t28 0 '.repeat(24)}V700 H-300Z" fill="${fill}"/>`
+      const ferry = (x, h) => { const hatch = (h - bag) / 3   // the same three slices, rim and hatch as art/Harbor.gd
+        return slice(0, 236, x - h - 236 * .38, 236 * .38) + slice(236, 666, x - h, h * 2) + slice(902, 286, x + h, 286 * .38) +
+          `<rect x="${x - h - 1}" y="${deckY - 1}" width="${h * 2 + 2}" height="9" fill="#1B2B5A"/><rect x="${x - h}" y="${deckY}" width="${h * 2}" height="6" fill="#7FE0C3"/><rect x="${x - hatch - 2}" y="${deckY - 1}" width="${hatch * 2 + 4}" height="10" fill="#1B2B5A"/><rect x="${x - hatch}" y="${deckY}" width="${hatch * 2}" height="7" fill="#FFD23F"/>` }
+      const sky = '<rect x="-400" y="150" width="1600" height="560" fill="#BDE7FA"/>', sack = (x) => `<image href="/art/mailbag-c.png" x="${x - 21}" y="${deckY - 64}" width="42" height="66"/>`
+      if (scene === 'deck') {
+        const side = 110, room = [half - bag, (half - bag) * widen]
+        if (!(room[0] < side && side < room[1])) throw new Error('the drop does not show the difference')
+        room.forEach((r, i) => { const h = r + bag
+          $('deck' + (i + 1)).innerHTML = sky + waves(566, '#54BEDC') + `<rect class="show" style="--at:.9s" x="${-r}" y="392" width="${r * 2}" height="${deckY - 392}" fill="#7FE0C3" fill-opacity=".55" stroke="#1B2B5A" stroke-width="3" stroke-dasharray="9 7"/><g class="show" style="--at:1.1s" fill="#1B2B5A" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="${i ? 25 : 22}"><text y="436">${i ? widen + ' times' : 'room'}</text><text y="464">${i ? 'the room' : 'to land'}</text></g>` + ferry(0, h) +
+            `<path d="M${-side} 312 V${deckY - 70}" stroke="#1B2B5A" stroke-width="3" stroke-dasharray="4 8"/><g class="${i ? 'drop' : 'lost'}">${sack(-side)}</g>` + waves(606, '#3BA9CB') +
+            (i ? '' : `<g class="show" style="--at:2.4s" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M${-side - 34} 604 q34 -20 68 0"/><path d="M${-side - 22} 586 l-9 -15 M${-side} 578 v-18 M${-side + 22} 586 l9 -15"/></g>`) })
+      } else {
+        const at = .75, stop = 1, [phase, ferryPhase, wind] = [...course.matchAll(/Vector3\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)/g)][stop].slice(1).map(Number)   // the second ferry, and a press after 0.75 seconds
+        const long = num(swing, 'LENGTH'), wide = num(swing, 'AMPLITUDE'), quick = num(swing, 'FREQUENCY'), g = num(flight, 'GRAVITY'), a = wide * Math.sin(quick * at + phase), turn = wide * quick * Math.cos(quick * at + phase)
+        const start = [640 + long * Math.sin(a), 66 + long * Math.cos(a)], speed = [long * turn * Math.cos(a), -long * turn * Math.sin(a)]
+        const fall = (-speed[1] + Math.sqrt(speed[1] ** 2 + 2 * g * (deckY - bag - start[1]))) / g, point = (t) => [start[0] + speed[0] * t + wind * t * t / 2, start[1] + speed[1] * t + g * t * t / 2]
+        const boat = 640 + 185 * Math.sin(1.15 * (at + fall) + ferryPhase), land = point(fall)[0], gap = Math.abs(land - boat), limit = half - bag, points = gap * 3 <= limit ? 100 : gap <= limit ? 60 : 0, slow = 2.4
+        for (const fps of [30, 60, 120]) { let dots = ''
+          for (let k = 0; k / fps < fall; k++) { const [x, y] = point(k / fps); dots += `<circle class="show" style="--at:${(.8 + k / fps * slow).toFixed(3)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${{ 30: 5.6, 60: 4.3, 120: 3 }[fps]}" fill="#1B2B5A"/>` }
+          const end = (.8 + fall * slow).toFixed(2)
+          $('f' + fps).innerHTML = sky + waves(566, '#54BEDC') + ferry(boat, half) + waves(606, '#3BA9CB') + dots + `<g class="show" style="--at:${end}s">${sack(land)}<circle cx="${land + 62}" cy="${deckY - 92}" r="38" fill="#FF5A4E" stroke="#1B2B5A" stroke-width="6"/><text x="${land + 62}" y="${deckY - 79}" text-anchor="middle" fill="#fff" font-family="Lilita One" font-size="36">+${points}</text></g>` }
+        $('scores').textContent = (+(await text('/tests/run.gd')).match(/comparisons == (\d+)/)[1]).toLocaleString('en-US')
+      }
+    }
     if (scene === 'offline') { $('shot-game').src = '/take/shot-game.jpg'; $('shot-board').src = '/take/shot-board.jpg'; $('requests').textContent = q.get('requests')
       const rows = JSON.parse(await text('/docs/e2e-results.json')).rows; $('checks').textContent = rows.length; $('passed').textContent = rows.filter((r) => r.result === 'PASS').length }
     if (scene === 'outside') {
@@ -208,8 +263,8 @@
     if (scene === 'fault') {
       const fixed = q.has('fixed')
       $('why').innerHTML = fixed
-        ? '<h2>Now the game reads the code again when the name changes.</h2><p class="quiet">The new test failed first. With the fix it passes.</p><div class="test"><span class="mark">&#10003;</span><span>QR rows are read again after the guest adds initials</span></div>'
-        : '<h2>The code still held the old name.</h2><p class="quiet">The game had read the code only once. The board and the card on the screen were right.</p><div class="test"><span class="mark bad">&#10005;</span><span>QR rows are read again after the guest adds initials</span></div>'
+        ? '<h2>Now the game draws the code again when the name changes.</h2><p class="quiet">The new test failed first. With the fix it passes.</p><div class="test"><span class="mark">&#10003;</span><span>the QR code changes when the guest adds initials</span></div>'
+        : '<h2>The code still held the old name.</h2><p class="quiet">The game drew the code once, before the guest typed a name. Only the text on the screen changed.</p><div class="test"><span class="mark bad">&#10005;</span><span>the QR code changes when the guest adds initials</span></div>'
       if (fixed) { $('fault').classList.add('both'); $('t1').textContent = 'Before'; for (const e of [$('t1'), $('b1'), $('r1'), document.querySelector('#fault .bar')]) { e.style.animation = 'none'; e.style.opacity = 1; e.style.transform = 'none' } }
       else for (const n of ['t2', 'b2', 'r2']) $(n).remove()
       const wait = () => new Promise((r) => setTimeout(r, 50))

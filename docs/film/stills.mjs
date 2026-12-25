@@ -1,5 +1,5 @@
-// Takes the gallery pictures for Gullpost Regatta: real PNG screenshots at 1920 x 1080 of the packaged 0.5.0 build, and four of
-// the drawn scenes. Hidden Chrome, muted, every request outside the local servers blocked. Two guests really play, so the board,
+// Takes the gallery pictures for Gullpost Regatta: real PNG screenshots at 1920 x 1080 of the packaged 0.5.0 build, and seven
+// of the drawn scenes. Hidden Chrome, muted, every request outside the local servers blocked. Two guests really play, so the board,
 // the postcard and the QR code show real scores.
 // Run: node docs/film/stills.mjs <output folder>
 import fs from 'node:fs';
@@ -44,7 +44,7 @@ try {
   await shot(game, '08');                                              // practice, with the path of the bag
 
   const page = await stage.main.newPage(); page.on('pageerror', (e) => stage.errors.push(e.message));
-  const scenes = { '07': ['phone', { link }], '09': ['offline', { requests: stage.outside.length }], '10': ['outside'], '11': ['tools'], '12': ['fault', { fixed: 1, old, link }] };
+  const scenes = { '07': ['phone', { link }], '09': ['deck'], '10': ['frames'], '11': ['offline', { requests: stage.outside.length }], '12': ['outside'], '13': ['tools'], '14': ['fault', { fixed: 1, old, link }] };
   for (const [name, [which, more]] of Object.entries(scenes)) {
     await page.goto(scene(which, { still: 1, ...more }));
     await page.waitForFunction(() => window.__ready === true, null, { timeout: 9000 });

@@ -54,7 +54,10 @@ P1, P2 = M["press1"], M["press2"]
 shot("story", "story", M["story"], 9.6)
 shot("run", "game", P1 - 8.9, 8.9 + 16.9)                                     # the title, the start, two landings, the breeze
 shot("miss", "game", P1 + 16.9, 5.3, (2.1, 1.4, 0.17, 0.6))                    # stop 4: the gull's advice
-shot("rest", "game", P1 + 22.2, M["results1"] - P1 - 22.2)                     # stops 5 to 8
+shot("deck", "deck", M["deck"], 6.2)                                          # the same drop on both decks
+shot("sixth", "game", P1 + 27.3, 4.5)                                         # stop 6, on the wider deck
+shot("frames", "frames", M["frames"], 6.9)                                    # one press at 30, 60 and 120 frames a second
+shot("rest", "game", P1 + 32.0, M["results1"] - P1 - 32.0)                     # stops 7 and 8
 shot("card", "game", M["results1"], M["saved"] + 1.4 - M["results1"], (3.6, 1.5, 0.433, 0.333))   # the postcard, then the initials
 shot("board", "board", M["saved"] - 1.3, 4.2, (0.9, 1.3, 0.5, 0.34))
 shot("phone", "phone", M["phone"], 6.4)
@@ -65,7 +68,7 @@ shot("reset", "game", M["reset"] - 2.2, 4.9)
 shot("practice", "game", M["practice"] + 1.7, 8.6)
 shot("staff", "staff", M["staff"], M["cleared"] + 0.1 - M["staff"], (1.3, 1.7, 0.5, 0.5))
 shot("cleared", "staff", M["cleared"] + 0.1, 2.4)
-shot("offline", "offline", M["offline"], 10.4)
+shot("offline", "offline", M["offline"], 11.6)
 shot("outside", "outside", M["outside"], 6.4)
 shot("tools", "tools", M["tools"], 11.2)
 shot("fault", "fault", M["fault"], 6.6)
@@ -84,9 +87,9 @@ captions = [  # from, to, words. The words between stars are in the sun yellow o
     (T("run", P1 + 8.4), T("run", P1 + 11.2), "The rest of the deck scores *60*."),
     (T("run", P1 + 11.8), T("run", P1 + 16.8), "From the third ferry on, *a breeze* pushes the bag. The wind card shows where."),
     (T("miss", P1 + 18.2), T("miss", P1 + 22.2), "After a miss, the gull says if you should *press sooner or later*."),
-    (T("rest") + 0.2, T("rest") + 4.4, "On the Booth setting, *the last four ferries* have a wider deck."),
-    (T("rest") + 5.4, T("rest") + 12.0, "A slow PC stays fair: the same press scores the same at *30, 60 or 120 frames a second*."),
-    (T("rest") + 13.6, T("rest") + 17.2, "A run is eight ferries, *about 42 seconds*."),
+    (T("deck") + 0.1, T("sixth"), "The breeze grows. So on the Booth setting, *the last four ferries have a wider deck*."),
+    (T("frames") + 0.1, T("rest"), "A slow PC stays fair: the same press scores the same at *30, 60 or 120 frames a second*."),
+    (T("rest") + 2.6, T("rest") + 6.4, "A run is eight ferries, *about 42 seconds*."),
     (T("card") + 0.2, T("card") + 4.5, "Then comes *a postcard*: the points, the rank and a QR code."),
     (T("card") + 4.5, T("board"), "A guest in the top ten *adds initials*."),
     (T("board"), T("phone"), "The board on *the second screen* updates by itself."),
@@ -96,13 +99,13 @@ captions = [  # from, to, words. The words between stars are in the sun yellow o
     (T("reset") + 0.1, T("practice"), "If nobody presses, the title comes back *after 15 seconds*."),
     (T("practice") + 0.05, T("practice") + 4.4, "*Practice* draws the path of the bag. It never touches the board."),
     (T("staff") + 0.3, T("offline") - 0.2, "At the end of the day, *staff clear the board* with a PIN."),
-    (T("offline") + 0.1, T("offline") + 5.1, "One PC runs it all. This recording made *0 requests to the internet*."),
-    (T("offline") + 5.1, T("outside"), "Our test plays *100 guests in a row*: {passed} of {rows} checks pass."),
+    (T("offline") + 0.1, T("offline") + 6.3, "One PC runs it all, with *0 requests to the internet*. Only the guest's phone goes online."),
+    (T("offline") + 6.3, T("outside"), "Our test plays *100 guests in a row*: {passed} of {rows} checks pass."),
     (T("outside") + 0.1, T("tools"), "The QR encoder matches a public capacity table, *10 of 10*."),
     (T("tools") + 0.1, T("tools") + 6.4, "JetBrains *Junie* did {tasks} tasks and {reviews} reviews. *Rider* checked the whole project."),
     (T("tools") + 6.4, T("fault"), "Then *JetBrains Air* found four faults that every test had missed."),
     (T("fault") + 0.1, T("fixed"), "One of the four: a guest saved AB, but *the phone still showed a bird name*."),
-    (T("fixed") + 0.1, T("close"), "Now *the game reads the code again*, and the new test passes."),
+    (T("fixed") + 0.1, T("close"), "Now *the game draws the code again*, and the new test passes."),
     (T("close") + 0.1, total, "Gullpost Regatta: *one tap, eight ferries, next guest*."),
 ]
 rows = [r for r in (REPO / "docs" / "JETBRAINS-LOG.md").read_text(encoding="utf-8").splitlines()

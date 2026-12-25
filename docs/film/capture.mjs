@@ -146,7 +146,7 @@ try {
 
   // ---- the drawn scenes ----
   const page = await stage.main.newPage(); page.on('pageerror', (e) => stage.errors.push(e.message));
-  const scenes = { story: [scene('story', { hold: 1 }), 10], phone: [scene('phone', { hold: 1, link }), 7], offline: [scene('offline', { hold: 1, requests }), 11], outside: [scene('outside', { hold: 1 }), 7.5],
+  const scenes = { story: [scene('story', { hold: 1 }), 10], phone: [scene('phone', { hold: 1, link }), 7], deck: [scene('deck', { hold: 1 }), 7], frames: [scene('frames', { hold: 1 }), 7.5], offline: [scene('offline', { hold: 1, requests }), 12.5], outside: [scene('outside', { hold: 1 }), 7.5],
     tools: [scene('tools', { hold: 1 }), 12], fault: [scene('fault', { hold: 1, old }), 7.5], fixed: [scene('fault', { hold: 1, fixed: 1, old, link }), 7] };
   for (const [name, [url, seconds]] of Object.entries(scenes)) {
     if (kept && !again.includes(name)) continue;

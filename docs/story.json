@@ -30,23 +30,23 @@
     },
     {
       "thing": "the postcard with its QR code",
-      "at": "1:01"
-    },
-    {
-      "thing": "the board on the second screen",
       "at": "1:09"
     },
     {
+      "thing": "the board on the second screen",
+      "at": "1:17"
+    },
+    {
       "thing": "the postcard on a phone",
-      "at": "1:13"
+      "at": "1:21"
     },
     {
       "thing": "the practice turn with the path",
-      "at": "1:43"
+      "at": "1:51"
     },
     {
       "thing": "the staff page with the PIN",
-      "at": "1:52"
+      "at": "1:59"
     }
   ],
   "full_use": [
@@ -64,23 +64,23 @@
     },
     {
       "step": "add initials on the postcard",
-      "at": "1:07"
+      "at": "1:14"
     },
     {
       "step": "see the score on the second screen",
-      "at": "1:09"
+      "at": "1:17"
     },
     {
       "step": "open the postcard on a phone",
-      "at": "1:13"
+      "at": "1:21"
     },
     {
       "step": "hand over to the next guest",
-      "at": "1:19"
+      "at": "1:27"
     },
     {
       "step": "clear the board at the end of the day",
-      "at": "1:54"
+      "at": "2:01"
     }
   ],
   "real_data": {

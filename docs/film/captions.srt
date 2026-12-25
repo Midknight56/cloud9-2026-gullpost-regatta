@@ -35,81 +35,81 @@ From the third ferry on, a breeze pushes the bag. The wind card shows where.
 After a miss, the gull says if you should press sooner or later.
 
 10
-00:00:40,900 --> 00:00:45,050
-On the Booth setting, the last four ferries have a wider deck.
+00:00:40,800 --> 00:00:46,850
+The breeze grows. So on the Booth setting, the last four ferries have a wider deck.
 
 11
-00:00:46,100 --> 00:00:52,650
+00:00:51,500 --> 00:00:58,250
 A slow PC stays fair: the same press scores the same at 30, 60 or 120 frames a second.
 
 12
-00:00:54,300 --> 00:00:57,850
+00:01:00,900 --> 00:01:04,650
 A run is eight ferries, about 42 seconds.
 
 13
-00:01:00,767 --> 00:01:05,017
+00:01:08,567 --> 00:01:12,817
 Then comes a postcard: the points, the rank and a QR code.
 
 14
-00:01:05,067 --> 00:01:08,183
+00:01:12,867 --> 00:01:15,983
 A guest in the top ten adds initials.
 
 15
-00:01:08,233 --> 00:01:12,383
+00:01:16,033 --> 00:01:20,183
 The board on the second screen updates by itself.
 
 16
-00:01:12,533 --> 00:01:18,783
+00:01:20,333 --> 00:01:26,583
 Scan the code, and the postcard opens on a phone. No app, no account.
 
 17
-00:01:18,933 --> 00:01:23,383
+00:01:26,733 --> 00:01:31,183
 The next guest starts with one press. Nothing is carried over.
 
 18
-00:01:29,720 --> 00:01:37,283
+00:01:37,520 --> 00:01:45,083
 This guest scores 720 and takes first place.
 
 19
-00:01:37,433 --> 00:01:42,183
+00:01:45,233 --> 00:01:49,983
 If nobody presses, the title comes back after 15 seconds.
 
 20
-00:01:42,283 --> 00:01:46,583
+00:01:50,083 --> 00:01:54,383
 Practice draws the path of the bag. It never touches the board.
 
 21
-00:01:51,133 --> 00:01:58,117
+00:01:58,933 --> 00:02:05,917
 At the end of the day, staff clear the board with a PIN.
 
 22
-00:01:58,467 --> 00:02:03,417
-One PC runs it all. This recording made 0 requests to the internet.
+00:02:06,267 --> 00:02:12,417
+One PC runs it all, with 0 requests to the internet. Only the guest's phone goes online.
 
 23
-00:02:03,467 --> 00:02:08,717
+00:02:12,467 --> 00:02:17,717
 Our test plays 100 guests in a row: 36 of 36 checks pass.
 
 24
-00:02:08,867 --> 00:02:15,117
+00:02:17,867 --> 00:02:24,117
 The QR encoder matches a public capacity table, 10 of 10.
 
 25
-00:02:15,267 --> 00:02:21,517
+00:02:24,267 --> 00:02:30,517
 JetBrains Junie did 17 tasks and 11 reviews. Rider checked the whole project.
 
 26
-00:02:21,567 --> 00:02:26,317
+00:02:30,567 --> 00:02:35,317
 Then JetBrains Air found four faults that every test had missed.
 
 27
-00:02:26,467 --> 00:02:32,917
+00:02:35,467 --> 00:02:41,917
 One of the four: a guest saved AB, but the phone still showed a bird name.
 
 28
-00:02:33,067 --> 00:02:38,917
-Now the game reads the code again, and the new test passes.
+00:02:42,067 --> 00:02:47,917
+Now the game draws the code again, and the new test passes.
 
 29
-00:02:39,067 --> 00:02:43,917
+00:02:48,067 --> 00:02:52,917
 Gullpost Regatta: one tap, eight ferries, next guest.
