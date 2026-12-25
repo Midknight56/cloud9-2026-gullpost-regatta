@@ -2,7 +2,7 @@
 
 ## 0.5.0 look edition · December 20, 2026
 
-The landing rules and the Pro difficulty are unchanged: 57,697 model checks pass. 0.5.0 adds the harbour look (see the [README](../README.md)). Changes since then:
+The landing rules and the Pro difficulty are unchanged: 57,700 model checks pass. 0.5.0 adds the harbour look (see the [README](../README.md)). Changes since then:
 
 - **Saved initials, December 23.** [A fault hunt in JetBrains Air](AIR-FAULT-HUNT.md) and one Junie task changed the code for saved initials.
 - **Postcard, December 23.** A slow look at the film showed two faults. A guest with the top points and a larger total miss read "Daily rank #2 · Daily best". That guest reads "Tied on points" now. The last line of the card touched the row of dots, and it stands clear now.
@@ -24,8 +24,8 @@ Each change has a check that failed before the repair, except the gull and the t
 
 | Check | Result |
 | --- | --- |
-| `res://tests/run.gd` | 57,697 checks, 0 failures |
-| `res://tests/controls.gd` | 474 injected control checks, 0 failures |
+| `res://tests/run.gd` | 57,700 checks, 0 failures |
+| `res://tests/controls.gd` | 494 injected control checks, 0 failures |
 | `res://tests/difficulty.gd` | 3,397 checks, 0 failures |
 | `res://tests/booth_godot.gd` | 88 checks, 0 failures |
 | `res://tests/action.gd` | 6,153 checks, 0 failures |

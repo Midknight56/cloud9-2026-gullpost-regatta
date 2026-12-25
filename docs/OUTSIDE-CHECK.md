@@ -31,4 +31,4 @@ Cloud9's public case study (https://cloud9.gg/case-study/jetbrains-integrations/
 
 ## Not matched, or not checked
 
-The course, the scoring and the tie rules are our own design. No public record exists to compare them with. Tests check them against an independent calculation (the 57,697 model checks).
+The course, the scoring and the tie rules are our own design. No public record exists to compare them with. Tests check them against an independent calculation (the 57,700 model checks).

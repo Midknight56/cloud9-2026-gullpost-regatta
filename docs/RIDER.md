@@ -1,5 +1,20 @@
 # Rider inspection record
 
+## 0.5.0 (25 December 2026, 1:26 AM)
+
+[scripts/inspect.ps1](../scripts/inspect.ps1) ran JetBrains Rider 2026.3.1 from the command line with the [Contest profile](../.idea/inspectionProfiles/Contest.xml) on the whole project, on a clean copy that holds only the tracked files. It ended with exit code 0 and wrote 28 result files with 1,001 reports.
+
+| Inspection | Reports | Note |
+| --- | ---: | --- |
+| GDScript: field type can be specified | 76 | Type hints: 58 in `tests/`, 9 in `ui/`, 5 in `sim/` and 4 in `art/`. Style only. |
+| GDScript: string name member usage | 17 | All in `tests/`. Style only. |
+| GDScript reader errors | 0 | |
+| JavaScript unresolved reference | 446 | Node names such as `require` (124), `process` (94), `__dirname` (21) and `module` (12) in the Node test files, and test helper names such as `waitFor` (26) and `setFixedTime` (18). Rider has no Node typings here. |
+| Grammar and style (Grazie) | 226 | Prose in the booth pages (104), the docs (98) and comments. |
+| Other (CSS, HTML links, duplicated code, JS style) | 236 | Includes 62 reports about the design mock page `docs/design/tiny-harbour-mock.html`, 59 about the vendored QR encoder `booth/qrcodegen.js` and 18 about `booth/site.css`. |
+
+The run after the changes of a blind check. Seven reports are new since the last run below: two type hints, two Node names, one grammar note in the docs, one unused helper in a test file, and one on a search pattern in `tests/look-pages.cjs`, written in the newer `v` form that Rider does not read and Node runs. None is about how the game works.
+
 ## 0.5.0 (24 December 2026, 6:29 AM)
 
 [scripts/inspect.ps1](../scripts/inspect.ps1) ran JetBrains Rider 2026.3.1 from the command line with the [Contest profile](../.idea/inspectionProfiles/Contest.xml) on the whole project, on a clean copy that holds only the tracked files. It finished in 50 seconds with exit code 0 and wrote 28 result files with 993 reports.
