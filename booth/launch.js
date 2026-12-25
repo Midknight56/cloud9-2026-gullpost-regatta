@@ -126,8 +126,15 @@
 		note.className = detail === "temporary" ? "error" : "";
 	});
 
-	document.addEventListener("gullpost:board", () => {
+	document.addEventListener("gullpost:board", (event) => {
 		const link = document.getElementById("board-link");
+		const board = window.open(link.href,"_blank");
+		if (board) {
+			board.opener = null;
+			event.preventDefault();
+			return;
+		}
+		// The browser opens no tab, for example after a press on a controller. The link takes the focus.
 		document.body.dataset.busy = "false";
 		link.focus({ preventScroll: true });
 		link.scrollIntoView({ block: "nearest" });
@@ -157,11 +164,12 @@
 			results: "Next guest", paused: "Paused" };
 		mobileReadout.textContent = state.label;
 		mobileTap.textContent = phaseLabels[state.phase];
-		mobileTap.disabled = state.phase === "paused" || state.panel !== "";
+		// The big button is there only when it does something.
+		mobileTap.hidden = mobileTap.disabled = state.phase === "paused" || state.panel !== "";
 		// Match the game's input reset when a turn ends or is interrupted.
 		if (["paused", "results", "attract"].includes(state.phase)) heldInputs.clear();
 		if (state.panel === "help") {
-			mobileReadout.textContent = "Let go, then tap again to drop the swinging bag. Lead the moving ferry. The yellow hatch earns 100, the green deck 60.";
+			mobileReadout.textContent = "One tap drops one bag. Tap while it swings toward the ferry. The yellow hatch earns 100, the green deck 60.";
 		}
 		if (state.panel === "settings") {
 			mobileReadout.textContent = "Booth widens the last four ferries.";
@@ -171,13 +179,16 @@
 				[state.contrast ? "High contrast" : "Standard contrast", "contrast"],
 				["Difficulty  ·  " + (state.difficulty === "booth" ? "Booth" : "Pro"), "difficulty"],
 				["Credits", "credits"], ["Back", "back"]]);
+		} else if (state.panel === "confirm") {
+			mobileReadout.textContent = "The current postcard will be discarded.";
+			buttons([["End this turn", "confirm"], ["Back", "back"]]);
 		} else if (state.panel) {
 			if (state.panel === "credits") mobileReadout.textContent = "Original music and cues. Pictures made for this project. See the booth guide for credits.";
 			buttons([["Back", "back"]]);
 		} else if (state.phase === "attract" || state.phase === "results") {
 			buttons([["Practice", "practice"], ["How to play", "help"], ["Settings", "settings"]]);
 		} else if (state.phase === "paused") {
-			buttons([["Resume practice", "resume"], ["Fresh turn", "restart"]]);
+			buttons([["Resume practice", "resume"], ["Fresh turn", "restart"], ["End turn", "quit"]]);
 		} else {
 			buttons([["Pause", "pause"]]);
 		}

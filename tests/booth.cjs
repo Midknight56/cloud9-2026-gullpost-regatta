@@ -136,8 +136,13 @@ async function main() {
 		await game.screenshot({ path:path.join(evidence,"01-help.png") });
 		await game.keyboard.press("Escape");
 		await game.waitForFunction(() => Gullpost.state().panel === "");
-		await clickCanvas(game,1075,666);
-		await game.waitForFunction(() => document.activeElement.id === "board-link",null,{timeout:1500});
+		const [opened] = await Promise.all([context.waitForEvent("page",{ timeout:4000 }),clickCanvas(game,1075,666)]);
+		await opened.waitForLoadState();
+		assert.equal(new URL(opened.url()).pathname,"/board.html");
+		assert.equal(await opened.evaluate(() => window.opener),null);
+		await opened.close();
+		await game.bringToFront();
+		await game.locator("#board-link").focus();
 		await game.screenshot({ path: path.join(evidence, "10-scoreboard-link.png") });
 		await game.locator("#canvas").focus();
 		await clickCanvas(game,832,666);

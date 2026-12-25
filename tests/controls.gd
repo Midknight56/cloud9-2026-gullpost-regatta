@@ -12,6 +12,9 @@ class FakeBridge:
 	var qr_value := "{\"rows\":[\"101\",\"010\",\"111\"]}"
 	var alias_value := "AF"
 	var config_calls := 0
+	var pending := 0
+	var board_opens := true
+	var last_payload := ""
 	var config_value := "{\"name\":\"Test Booth\",\"accent\":\"#12ab34\",\"scoreToBeat\":42}"
 
 	func config() -> String:
@@ -31,16 +34,19 @@ class FakeBridge:
 		pass
 
 	func start(_practice: bool) -> String:
+		if pending > 0:
+			pending -= 1
+			return "{\"pending\":true}"
 		return "{\"run\":\"test-run\",\"alias\":\"Guest\",\"day\":\"Today\"}"
 
 	func result(_run: String) -> String:
 		return "Score saved"
 
-	func update(_payload: String) -> void:
-		pass
+	func board() -> bool:
+		return board_opens
 
-	func board() -> void:
-		pass
+	func update(payload: String) -> void:
+		last_payload = payload
 
 var checks := 0
 var failures: Array[String] = []
@@ -333,11 +339,45 @@ func check_booth_bridge(game) -> void:
 	fake.config_value = "{\"name\":\"Late Booth\",\"accent\":\"#12ab34\",\"scoreToBeat\":42}"
 	game._web_event(["config"])
 	check(game.title_copy().get("booth","") == "Late Booth","a booth file that arrives late reaches the title")
+	check_seat(game,fake)
 	game.bridge = null
 	game.clock.attract()
 	game.clock.slots.clear()
 	game.clock.accepted = 0
 	game.postcard.qr_rows.clear()
+
+# The first press of a fast guest comes before the browser has given this window the play seat.
+func check_seat(game, fake: FakeBridge) -> void:
+	game.clock.attract()
+	check("Then one tap drops one bag." in fake.last_payload,"the page tells how to play in one plain line: " + fake.last_payload)
+	fake.pending = 2
+	game._begin(false)
+	check(game.clock.phase == Regatta.Phase.ATTRACT and game.board_note != "Play in the first game tab.",
+		"a press before the seat is known does not name another tab: " + game.board_note)
+	game._process(0.016)
+	game._process(0.016)
+	check(game.clock.phase == Regatta.Phase.CUE and not game.clock.practice and game.board_note == "","the turn starts by itself when the seat is known")
+	game.clock.attract()
+	fake.pending = 1
+	game._begin(true)
+	game._process(0.016)
+	check(game.clock.phase == Regatta.Phase.CUE and game.clock.practice,"a practice turn waits for the seat too")
+	# The phone ends a turn with its own two buttons.
+	game._web_event(["quit"])
+	check(game.screen == "" and game.clock.phase == Regatta.Phase.CUE,"a running turn has no End turn")
+	game._web_event(["pause"])
+	game._web_event(["confirm"])
+	check(game.clock.phase == Regatta.Phase.PAUSED,"a turn ends only after the question")
+	game._web_event(["quit"])
+	check(game.screen == "confirm","End turn asks first")
+	game._web_event(["confirm"])
+	check(game.clock.phase == Regatta.Phase.ATTRACT and game.screen == "","End this turn goes to the title")
+	game._action("board")
+	check(game.board_note == "","an open scoreboard needs no note")
+	fake.board_opens = false
+	game._action("board")
+	check(game.board_note == "Open the scoreboard at the top.","a browser that opens no tab gets the note")
+	game.board_note = ""
 
 func check_postmarks(game) -> void:
 	check(game.ghost_tick == 243,"demonstration release matches G01")

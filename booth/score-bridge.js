@@ -25,6 +25,7 @@
 	let notify;
 	let callback;
 	let lease = "pending";
+	let askedSince;
 	let lastRun = "";
 	let latestState = {};
 	let asleep = false;
@@ -253,8 +254,16 @@
 		return [GAME, VERSION, COURSE, day, crypto.randomUUID()].join("/");
 	}
 
+	// The seat is not known in the first moment of a page. The game asks again with each picture. A store that gives no answer
+	// for two seconds does not keep a guest out: that turn is played without a place on the board.
+	function storeIsSilent() {
+		askedSince ??= performance.now();
+		return performance.now() - askedSince > 2000;
+	}
+
 	function start(practice) {
-		if (lease === "pending" || lease === "spectator") return JSON.stringify({ spectator: true });
+		if (lease === "pending" && !storeIsSilent()) return JSON.stringify({ pending: true });
+		if (lease === "spectator") return JSON.stringify({ spectator: true });
 		activeRuns.clear();
 		resultMessages.clear();
 		const day = localDay();
@@ -436,8 +445,9 @@
 		setInterval(claim, 1250);
 	}
 
+	// True when the scoreboard is open in a tab of its own.
 	function board() {
-		document.dispatchEvent(new CustomEvent("gullpost:board"));
+		return !document.dispatchEvent(new CustomEvent("gullpost:board", { cancelable: true }));
 	}
 
 	function subscribe(listener) {

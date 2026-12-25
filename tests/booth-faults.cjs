@@ -59,6 +59,39 @@ async function reloadedSeat(browser) {
 	report.passed.push("A reload keeps the play seat, and a copied tab gets none");
 }
 
+// A fast guest presses before the browser has opened the score store. The turn starts by itself. A store that never answers
+// keeps nobody out: that turn is played without a place on the board.
+async function firstPress(browser) {
+	for (const delay of [1200,null]) {
+		const profile = await offline(browser);
+		await profile.addInitScript((late) => {
+			const open = IDBFactory.prototype.open;
+			IDBFactory.prototype.open = function(...names) {
+				// The engine keeps its own store. Only the score store is late here.
+				if (names[0] !== "gullpost-regatta-scores") return open.apply(this,names);
+				let real;
+				const answer = { get result() { return real.result; }, get transaction() { return real.transaction; }, get error() { return real.error; } };
+				if (late !== null) setTimeout(() => {
+					real = open.apply(this,names);
+					for (const kind of ["onupgradeneeded","onsuccess","onerror","onblocked"]) real[kind] = (event) => answer[kind]?.(event);
+				},late);
+				return answer;
+			};
+		},delay);
+		const page = await profile.newPage();
+		page.on("pageerror",error=>report.errors.push(error.message));
+		await page.goto(origin+"/");
+		await page.bringToFront();
+		await page.waitForFunction(()=>Gullpost.state().phase === "attract",null,{timeout:25000});
+		assert.equal(await page.evaluate(()=>document.documentElement.dataset.lease),undefined,"The seat was known before the press");
+		await page.keyboard.press("Space");
+		await page.waitForFunction(()=>Gullpost.state().phase === "cue",null,{timeout:6000});
+		assert.equal(await page.evaluate(()=>document.documentElement.dataset.lease),delay === null ? undefined : "active");
+		await profile.close();
+	}
+	report.passed.push("A press before the score store is open starts the turn, and a store that never answers keeps nobody out");
+}
+
 // The browser keeps a page that the guest leaves, for the Back button. That page sleeps. Safari lets every other page wait behind
 // a store job of a sleeping page, so the page stops its open jobs, starts no new one, and goes on when it wakes.
 async function sleepingPage(browser) {
@@ -304,6 +337,7 @@ async function main() {
 		await game.waitForFunction(()=>document.documentElement.dataset.lease === "active",null,{timeout:3500});
 		report.passed.push("A stale finish cannot write after seat transfer and an abandoned seat recovers");
 		await reloadedSeat(browser);
+		await firstPress(browser);
 		await sleepingPage(browser);
 
 		const blocked = await offline(browser);

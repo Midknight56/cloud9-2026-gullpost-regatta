@@ -21,9 +21,15 @@ function fixture() {
 	for (const kind of ["mousemove","mouseup"]) window.addEventListener(kind,(input) => picture.push(kind + " " + input.clientX + "," + input.clientY));
 	document.body = { dataset:{} };
 	const commandsRow = { dataset:{}, replaceChildren(...buttons) { this.buttons = buttons; } };
+	const boardLink = { href:"board.html", focused:0, focus() { this.focused += 1; }, scrollIntoView() {} };
+	const readout = {};
+	const tabs = { opened:[], next:null };
+	window.open = (address) => { tabs.opened.push(address); return tabs.next; };
 	document.getElementById = (id) => {
 		if (id === "mobile-tap") return button;
 		if (id === "mobile-actions") return commandsRow;
+		if (id === "board-link") return boardLink;
+		if (id === "mobile-readout") return readout;
 		if (id === "canvas") return canvas;
 		if (id === "dock") return dock;
 		// The initials bar is a form with an input and buttons. A bare event target is enough for this fixture.
@@ -43,7 +49,9 @@ function fixture() {
 		return input;
 	}
 	return {
-		commands, window, document, picture,
+		commands, window, document, picture, button, boardLink, readout, tabs,
+		labels:() => commandsRow.buttons.map((item) => item.textContent),
+		panel:(phase,panel) => event(document,"gullpost:state",{ detail:{ phase,panel,label:"" } }),
 		turn:(phase) => { turnPhase = phase; },
 		finger:(type) => event(["pointerdown","click"].includes(type) ? dock : window,type,{ button:0,clientX:7,clientY:9 }),
 		action:(label) => commandsRow.buttons.find((item) => item.textContent === label),
@@ -63,6 +71,37 @@ const tests = [
 			phase(state);
 			assert.equal(document.body.dataset.busy, String(!["attract","paused"].includes(state)));
 		}
+	}],
+	["the scoreboard button opens the board", ({document,event,boardLink,tabs}) => {
+		tabs.next = { opener:1 };
+		assert.equal(event(document,"gullpost:board").defaultPrevented,true);
+		assert.deepEqual(tabs.opened,["board.html"]);
+		assert.equal(tabs.next.opener,null);
+		assert.equal(boardLink.focused,0);
+		// A browser that opens no tab: the link at the top takes the focus.
+		tabs.next = null;
+		assert.equal(event(document,"gullpost:board").defaultPrevented,false);
+		assert.equal(boardLink.focused,1);
+	}],
+	["the big phone button is there only when it does something", ({phase,panel,button}) => {
+		for (const state of ["attract","cue","play","results"]) {
+			phase(state);
+			assert.equal(button.hidden,false,state);
+		}
+		phase("paused");
+		assert.equal(button.hidden,true,"paused");
+		panel("attract","settings");
+		assert.equal(button.hidden,true,"settings");
+	}],
+	["a paused phone can end the turn", ({phase,panel,labels,action,event,readout,commands}) => {
+		phase("paused");
+		assert.deepEqual(labels(),["Resume practice","Fresh turn","End turn"]);
+		event(action("End turn"),"click",{ detail:1 });
+		panel("paused","confirm");
+		assert.deepEqual(labels(),["End this turn","Back"]);
+		assert.equal(readout.textContent,"The current postcard will be discarded.");
+		event(action("End this turn"),"click",{ detail:1 });
+		assert.deepEqual(commands,["quit","confirm"]);
 	}],
 	["overlapping pointers", ({pointer,commands}) => {
 		pointer("pointerdown",1);

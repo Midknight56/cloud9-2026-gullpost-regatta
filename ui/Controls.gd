@@ -38,6 +38,7 @@ var score_to_beat := -1
 var day := ""
 var ranking := ""
 var board_note := ""
+var wanted := ""
 var last_status := ""
 var last_poll := 0
 var foreground := true
@@ -344,8 +345,7 @@ func _action(action: String) -> void:
 		"sound", "music", "motion", "contrast", "difficulty": _settings(action)
 		"board":
 			if _bridge_has("board"):
-				bridge.board()
-				board_note = "Open the scoreboard at the top."
+				board_note = "" if bridge.board() else "Open the scoreboard at the top."
 			else:
 				board_note = "Use the Web booth package."
 	_sync_buttons()
@@ -361,6 +361,11 @@ func _begin(practice_requested: bool) -> void:
 		var parsed = JSON.parse_string(str(bridge.start(practice_requested)))
 		if parsed is Dictionary:
 			info = parsed
+		if info.get("pending",false):
+			# The browser has not given this window the play seat yet. Ask again with the next picture.
+			wanted = "practice" if practice_requested else "play"
+			board_note = "One moment."
+			return
 		if info.get("spectator",false):
 			board_note = "Play in the first game tab."
 			_web_update()
@@ -574,6 +579,12 @@ func _web_event(arguments: Array) -> void:
 			if screen == "settings":
 				_action("credits")
 		"pause": _action("pause")
+		"quit":
+			if clock.phase == Regatta.Phase.PAUSED:
+				_action("quit")
+		"confirm":
+			if screen == "confirm":
+				_action("confirm")
 		"back":
 			if screen != "":
 				_action("back")
@@ -647,6 +658,10 @@ func _process(delta: float) -> void:
 	var now_us := Time.get_ticks_usec()
 	clock.frame(now_us)
 	animation += minf(delta,0.05)
+	if wanted != "":
+		var practice_wanted := wanted == "practice"
+		wanted = ""
+		_begin(practice_wanted)
 	if bridge != null and now_us - last_poll > 250000:
 		last_poll = now_us
 		_poll_bridge()
@@ -754,7 +769,7 @@ func _web_update() -> void:
 	if not _bridge_has("update"):
 		return
 	var phase_name: String = ["attract","cue","play","results","paused"][clock.phase]
-	var message := "Tap to play. Release, then tap to drop a bag."
+	var message := "Tap to play. Then one tap drops one bag."
 	if clock.phase == Regatta.Phase.CUE:
 		message = "First ferry approaching. %s." % cue_text()
 	elif clock.phase == Regatta.Phase.PLAY:
@@ -1189,7 +1204,7 @@ func _draw_panel() -> void:
 		var skill_help := "Lead the target. The same timing as a skillshot."
 		if StageInk.text_font(600).get_string_size(skill_help,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x <= 1018:
 			say(skill_help,157,278,18,INK)
-		var steps: Array[String] = ["Let go of the start key, or lift your finger.","Tap again while the bag swings toward the ferry.","Aim for where the yellow hatch will be when the bag lands."]
+		var steps: Array[String] = ["Each ferry gets one bag. One press drops it.","Press while the bag swings toward the ferry.","Aim for where the yellow hatch will be when the bag lands."]
 		for index in range(steps.size()):
 			say(str(index+1),157,320+index*50,23,INK)
 			say(steps[index],183,320+index*50,23,INK)
