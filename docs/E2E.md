@@ -7,21 +7,21 @@ Result: 36 of 36 rows pass (18 rows at 1280x720 and 18 at 1920x1080). No row fai
 | # | Row | 1280x720 | 1920x1080 | Measured at 1280x720 |
 | ---: | --- | --- | --- | --- |
 | 1 | Title and runtime health | PASS | PASS | lease=active, phase=attract, title skill line pixels=2699, pageErrors=0, consoleErrors=0 |
-| 2 | Ranked run and score | PASS | PASS | run=gullpost-regatta/0.5.0/G01/2026-12-24/53e0afb8-6e88-4b06-af17-dfe0478ea0e2, screen=520, board=520, elapsed=42130ms |
+| 2 | Ranked run and score | PASS | PASS | run=gullpost-regatta/0.5.0/G01/2026-12-24/383ccf59-006e-4308-8bb2-35c841ff1ffd, screen=520, board=520, elapsed=42101ms |
 | 3 | Score screen fit | PASS | PASS | QR=147.0 CSS px, canvas and initials fit 1280x720, scroll=1280x720 |
-| 4 | Initials and postcard | PASS | PASS | input=a1b -> AB; board=AB; postcard points=520, total miss=596 |
-| 5 | Initials timeout | PASS | PASS | bar hid in 6250ms; board alias remained Gull 751 |
-| 6 | QR destination | PASS | PASS | decoded QR link matches http://127.0.0.1:8765/postcard.html#v=1&d=2026-12-24&a=AB&p=520&c=4&k=6&m=595.539&s=21200122; postcard shows AB, 520 points |
-| 7 | Live board order and tie break | PASS | PASS | board rows=2; top visitor order=gullpost-regatta/0.5.0/G01/2026-12-24/53e0afb8-6e88-4b06-af17-dfe0478ea0e2,gullpost-regatta/0.5.0/G01/2026-12-24/7603f8a1-523a-4a36-aea5-8ebfce8f5ce7; ties=Near Tie A:1,Near Tie B:1,Far Tie:3; navigations=1 |
-| 8 | Next guest handoff | PASS | PASS | visitor 2 alias=Gull 751; run changed; initials/QR clear; cue remained released; start-to-start=43236ms; second score=520, board=520 |
+| 4 | Initials and postcard | PASS | PASS | input=a1b -> AB; board=AB; postcard points=520, total miss=606 |
+| 5 | Initials timeout | PASS | PASS | bar hid in 6250ms; board alias remained Tern 766 |
+| 6 | QR destination | PASS | PASS | decoded QR link matches http://127.0.0.1:8765/postcard.html#v=1&d=2026-12-24&a=AB&p=520&c=4&k=6&m=605.862&s=21200122; postcard shows AB, 520 points |
+| 7 | Live board order and tie break | PASS | PASS | board rows=2; top visitor order=gullpost-regatta/0.5.0/G01/2026-12-24/43230a6d-5073-4f50-b3db-56cb7450de27,gullpost-regatta/0.5.0/G01/2026-12-24/383ccf59-006e-4308-8bb2-35c841ff1ffd; ties=Near Tie A:1,Near Tie B:1,Far Tie:3; navigations=1 |
+| 8 | Next guest handoff | PASS | PASS | visitor 2 alias=Tern 766; run changed; initials/QR clear; cue remained released; start-to-start=43275ms; second score=520, board=520 |
 | 9 | Automatic score reset | PASS | PASS | score screen returned to title after 8000ms of virtual game time |
 | 10 | Practice run | PASS | PASS | projected dots=14/15, outline pixels=559, hint pixels=1965; practice unranked; rows stayed 5; initials hidden and QR empty |
 | 11 | Settings persistence and credits | PASS | PASS | Sound=false, Music=false, Motion=true, Contrast=true, Difficulty=booth; Credits returned to Settings |
-| 12 | Pause, resume and end turn | PASS | PASS | Resume in practice ended unranked; Next guest=gullpost-regatta/0.5.0/G01/2026-12-24/34109894-af0c-467a-a925-35c6328dd280; Fresh turn=gullpost-regatta/0.5.0/G01/2026-12-24/b58083a0-d377-4431-9ee9-1736d59e944b; End turn confirmation returned to title |
+| 12 | Pause, resume and end turn | PASS | PASS | Resume in practice ended unranked; Next guest=gullpost-regatta/0.5.0/G01/2026-12-24/5900917c-cd5c-4b9f-a98a-f61e21655f2a; Fresh turn=gullpost-regatta/0.5.0/G01/2026-12-24/5a0ed098-7276-41fe-a9e0-9c6723745cfd; End turn confirmation returned to title |
 | 13 | Focus loss interrupt | PASS | PASS | blur + hidden visibility paused run; visible return stayed paused; board rows=5; test cleanup returned to title |
 | 14 | Staff reset and guest permissions | PASS | PASS | wrong PIN refused; correct PIN opened confirmation; reset left 0 rows; guest reset controls=0 |
 | 15 | Midnight rollover | PASS | PASS | old=2026-12-24 retained but hidden; board day=2026-12-25; new run saved to 2026-12-25 |
 | 16 | Offline behavior | PASS | PASS | requests outside http://127.0.0.1:8765=0; network text absent; page errors=0; console errors=0 |
-| 17 | 100 accelerated visitors and heap | PASS | PASS | 100 distinct new rows; visible rows=10; heap10=10449120, heap100=10685168, drift=2.26% |
+| 17 | 100 accelerated visitors and heap | PASS | PASS | 100 distinct new rows; visible rows=10; heap10=10457864, heap100=10688696, drift=2.21% |
 | 18 | QR pixels and rendered size | PASS | PASS | 145x145 interior screenshot, 147.0 CSS px rendered, nonblack/white pixels=0 |
 
