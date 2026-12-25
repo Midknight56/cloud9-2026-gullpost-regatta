@@ -28,9 +28,9 @@ On 23 December, with every test green, a coding agent ran inside JetBrains Air. 
 
 ## Proof
 
-- `res://tests/run.gd`: 57,700 checks, 0 failures. Plus 504 control checks, 3,397 difficulty checks, 88 booth checks, 6,153 action checks, 123 look checks, 82 scene checks, 352,942 HUD checks and 323 screen checks. The picture checks (18 + 76 + 27) run in a tiny off screen window.
+- `res://tests/run.gd`: 57,700 checks, 0 failures. Plus 504 control checks, 3,397 difficulty checks, 88 booth checks, 6,153 action checks, 123 look checks, 82 scene checks, 323 screen checks and 352,942 HUD checks. The last number is so high because that suite moves the ferry and the bag through every place they can reach and checks that no card on the screen covers them. The picture checks (18 + 76 + 27) run in a tiny off screen window.
 - `node tests/e2e.cjs`: 36 of 36 rows on the packaged 0.5.0 build at 1280 by 720 and 1920 by 1080, offline, with 100 guests in a row and memory growth of less than 3 percent. [docs/E2E.md](docs/E2E.md)
 - `node tests/host.cjs`: three ranked turns in headless Chrome with every booth feature on. A second program (OpenCV) decodes the game's QR code to the same link as the postcard page.
 - `node tests/booth.cjs` and five more packaged checks pass on the 0.5.0 ZIP.
 - `node tests/slow-pc.cjs`: a whole ranked run on a processor four times slower reaches the board.
-- Rider inspection: 1,001 reports on December 25, 93 of them GDScript style hints. None is about how the game works. An earlier run listed 156 more, from nine lines that Rider's GDScript reader did not accept. We fixed those lines. [docs/RIDER.md](docs/RIDER.md)
+- Rider inspection: 1,001 reports on December 25, 93 of them GDScript style hints. Most of the others are grammar notes and names that Rider does not know from the test files. An earlier run listed 156 more, from nine lines that Rider's GDScript reader did not accept. We fixed those lines. [docs/RIDER.md](docs/RIDER.md)
