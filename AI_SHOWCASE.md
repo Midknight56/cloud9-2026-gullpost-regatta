@@ -22,14 +22,14 @@ On 23 December, with every test green, a coding agent ran inside JetBrains Air. 
 - Junie's review of the last task found that a long link could push the QR code over the footer rule. The code now drops from 3 to 2 pixels per module past 176 pixels. A test covers QR sizes from version 1 to version 12. Since 24 December the link is short enough for 3 pixels on every run, and a test checks the longest one.
 - In the 0.5.0 look pass, Junie's first scene and HUD tests waited for a frame that a run without a window never draws, so they hung. The lead stopped them by process id. Task gp-10b made them safe to run without a window, and the picture checks now run in a tiny off screen window with `tools/test_pixels.ps1`.
 - After the new look, the booth test still clicked fixed page positions and failed, and a window resize rule no longer matched the new button dock. Task gp-11 moved the clicks onto the canvas rectangle and gp-11b fixed the resize rule.
-- Junie's review of the screens task flagged the 8 second reset row of the end to end table: it read 7,994 ms against a lower limit of 8,000 ms. The row measures game time with some jitter, so the limit is now 7,900 ms.
+- Junie's review of the screens task flagged the 8 second reset row of the end to end table: it read 7,994 ms against a lower limit of 8,000 ms. The row measures game time with some jitter, so the limit became 7,900 ms.
 - Junie's first board page hid the points column (a text effect set on a table cell) and the sky picture never showed because a page background rule covered it. Tasks gp-07b and gp-07c fixed both.
 - Junie's review of the staff PIN called it exposed. That is true: `booth.json` is a readable file. The README says the PIN only keeps a guest from tapping the staff page by mistake.
 
 ## Proof
 
-- `res://tests/run.gd`: 57,700 checks, 0 failures. Plus 494 control checks, 3,397 difficulty checks, 88 booth checks, 6,153 action checks, 123 look checks, 82 scene checks, 352,942 HUD checks and 323 screen checks. The picture checks (18 + 76 + 27) run in a tiny off screen window.
-- `node tests/e2e.cjs`: 36 of 36 rows on the packaged 0.5.0 build at 1280 by 720 and 1920 by 1080, offline, with 100 guests in a row and heap growth of 1.7 percent at most. No game fault was found. [docs/E2E.md](docs/E2E.md)
+- `res://tests/run.gd`: 57,700 checks, 0 failures. Plus 504 control checks, 3,397 difficulty checks, 88 booth checks, 6,153 action checks, 123 look checks, 82 scene checks, 352,942 HUD checks and 323 screen checks. The picture checks (18 + 76 + 27) run in a tiny off screen window.
+- `node tests/e2e.cjs`: 36 of 36 rows on the packaged 0.5.0 build at 1280 by 720 and 1920 by 1080, offline, with 100 guests in a row and memory growth of less than 3 percent. No game fault was found. [docs/E2E.md](docs/E2E.md)
 - `node tests/host.cjs`: three ranked turns in headless Chrome with every booth feature on. A second program (OpenCV) decodes the game's QR code to the same link as the postcard page.
 - `node tests/booth.cjs` and five more packaged checks pass on the 0.5.0 ZIP.
 - `node tests/slow-pc.cjs`: a whole ranked run on a processor four times slower reaches the board.

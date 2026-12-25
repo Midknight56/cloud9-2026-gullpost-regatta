@@ -1,85 +1,92 @@
 {
-  "_status": "Public source story. The film was made again on 20 Dec 2026 from the 0.5.0 package.",
-  "who": "A guest at a Cloud9 booth at a live event: a fan who has about one minute and no account",
-  "problem": "A booth needs a game that works offline, takes one minute, and hands the next guest a clean turn",
-  "why": "An event game has to teach itself in seconds, score fairly and show a daily board so the queue keeps moving",
+  "who": "A guest at a Cloud9 booth who has about one minute, and the staff member who runs the booth",
+  "problem": "A booth game must teach itself in seconds, work with no network, and give the next guest a clean start",
+  "why": "A game that takes a minute to explain loses the queue. A game that keeps one guest on the screen confuses the next one",
   "true_story": {
     "kind": "public",
-    "words": "Cloud9 describes its AWS Aim Trainer as an offline-capable booth activation where fans compare their scores on a dynamic leaderboard at live events.",
-    "impact": "Cloud9's AWS Aim Trainer booth game generated 83 leads for JetBrains, the result a booth game has to earn from a queue of strangers.",
-    "impact_source": "https://cloud9.gg/case-study/jetbrains-integrations/",
-    "source": "public source: https://cloud9.gg/case-study/jetbrains-integrations/ (Cloud9 x JetBrains Technical Integrations, AWS Aim Trainer section, read 18 Dec 2026)"
+    "words": "In 1874 Captain J.W. Westcott began to row a small boat out to the cargo ships that passed Detroit. The ships did not stop. A crew threw him a rope and lowered a bucket, and he filled it while the moving ship towed him along. People called it mail in the pail.",
+    "source": "https://detroithistorical.org/learn/encyclopedia-of-detroit/jw-westcott-company",
+    "impact": "The company still brings mail to moving ships, with more than 6,000 trips a year, and its boat has its own ZIP code, 48222",
+    "impact_source": "https://detroithistorical.org/learn/encyclopedia-of-detroit/jw-westcott-company"
   },
   "said": {
     "who": "a Cloud9 booth",
     "problem": "A booth game must teach itself in seconds",
     "why": "then hand over to the next guest"
   },
-  "setting": "A booth at a live Cloud9 event: one screen for play, a second screen for the daily board",
+  "setting": "A booth at a live event: one screen for the game, a second screen for the daily board, the phone of a guest and the page of the staff",
   "place": [
     {
-      "thing": "the title screen and the first ferry",
-      "at": "0:03"
+      "thing": "the title screen with the crane and the ferry",
+      "at": "0:10"
     },
     {
-      "thing": "the swinging bag, the ferry and the wind card",
-      "at": "0:30"
+      "thing": "the wind card and the third ferry",
+      "at": "0:31"
     },
     {
-      "thing": "the postcard with points, total miss and QR code",
-      "at": "0:44"
+      "thing": "the gull with its advice after a miss",
+      "at": "0:37"
     },
     {
-      "thing": "the second screen board",
-      "at": "0:48"
+      "thing": "the postcard with its QR code",
+      "at": "1:01"
     },
     {
-      "thing": "the postcard page opened from the QR link",
-      "at": "0:52"
+      "thing": "the board on the second screen",
+      "at": "1:09"
     },
     {
-      "thing": "the next guest starting at once",
-      "at": "0:58"
+      "thing": "the postcard on a phone",
+      "at": "1:13"
     },
     {
-      "thing": "practice mode with the projected path",
+      "thing": "the practice turn with the path",
+      "at": "1:43"
+    },
+    {
+      "thing": "the staff page with the PIN",
       "at": "1:52"
-    },
-    {
-      "thing": "the end to end test results",
-      "at": "1:58"
     }
   ],
   "full_use": [
     {
-      "step": "start a run from the title",
-      "at": "0:01"
+      "step": "start with one press",
+      "at": "0:17"
     },
     {
-      "step": "drop the bag on each of eight ferries",
-      "at": "0:30"
+      "step": "drop the bag on eight ferries",
+      "at": "0:20"
     },
     {
-      "step": "read the postcard and add initials",
-      "at": "0:44"
+      "step": "read the advice after a miss",
+      "at": "0:37"
     },
     {
-      "step": "see the score on the second screen board",
-      "at": "0:48"
+      "step": "add initials on the postcard",
+      "at": "1:07"
     },
     {
-      "step": "scan the QR code to open the postcard page",
-      "at": "0:52"
+      "step": "see the score on the second screen",
+      "at": "1:09"
+    },
+    {
+      "step": "open the postcard on a phone",
+      "at": "1:13"
     },
     {
       "step": "hand over to the next guest",
-      "at": "0:58"
+      "at": "1:19"
+    },
+    {
+      "step": "clear the board at the end of the day",
+      "at": "1:54"
     }
   ],
   "real_data": {
-    "what": "Cloud9's public booth case study, quoted in the film, and the project's own test results shown on screen",
-    "source": "https://cloud9.gg/case-study/jetbrains-integrations/",
-    "at": "0:18"
+    "what": "The public record of the mail boat (the year, the bucket, the trips a year, the ZIP code), and a public table of QR code sizes",
+    "source": "https://detroithistorical.org/learn/encyclopedia-of-detroit/jw-westcott-company",
+    "at": "0:01"
   },
   "outside_check": {
     "answer_by": "The public QR capacity table by Thonky",
@@ -90,6 +97,6 @@
     "wrong": 0,
     "said": "The QR encoder matches a public capacity table, 10 of 10.",
     "proof": "docs/outside-check.json",
-    "extra": "Also: the offline claim in the Cloud9 case study is checked by the browser run, which makes 0 requests outside the booth address."
+    "extra": "A second program, OpenCV, reads the codes of the game and gets the same link."
   }
 }

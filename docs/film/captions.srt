@@ -1,115 +1,115 @@
 1
-00:00:00,000 --> 00:00:04,550
-Gullpost Regatta: a one tap mail drop game for a Cloud9 booth.
+00:00:00,000 --> 00:00:04,950
+In 1874, Captain Westcott rowed out to ships that did not stop.
 
 2
-00:00:04,600 --> 00:00:09,550
-Tap once. The bag swings, so lead the moving ferry.
+00:00:05,000 --> 00:00:09,350
+The crew lowered a bucket. He filled it while the ship moved on.
 
 3
-00:00:09,600 --> 00:00:14,550
-A booth game must teach itself in seconds, then hand over to the next guest.
+00:00:09,600 --> 00:00:14,150
+Gullpost Regatta makes that a one tap game for a Cloud9 booth.
 
 4
-00:00:14,600 --> 00:00:21,950
-Cloud9's own booth game, the AWS Aim Trainer, generated 83 leads. Source: Cloud9 case study.
+00:00:14,200 --> 00:00:19,150
+A booth game must teach itself in seconds, then hand over to the next guest.
 
 5
-00:00:22,000 --> 00:00:27,950
-Lead the target. The same timing as a skillshot.
+00:00:19,200 --> 00:00:23,750
+The bag swings and the ferry moves. So lead the target, like a skillshot.
 
 6
-00:00:28,000 --> 00:00:34,450
-Eight ferries, one tap each. The wind card shows where the breeze pushes the bag.
+00:00:23,800 --> 00:00:26,350
+The hatch scores 100 points.
 
 7
-00:00:34,500 --> 00:00:40,950
-A direct hit on the hatch scores 100. The rest of the deck scores 60.
+00:00:26,900 --> 00:00:29,650
+The rest of the deck scores 60.
 
 8
-00:00:41,000 --> 00:00:46,450
-The postcard shows points, total miss and a QR code. Top ten add initials.
+00:00:30,300 --> 00:00:35,250
+From the third ferry on, a breeze pushes the bag. The wind card shows where.
 
 9
-00:00:46,500 --> 00:00:50,050
-The second screen board updates by itself.
+00:00:36,700 --> 00:00:40,650
+After a miss, the gull says if you should press sooner or later.
 
 10
-00:00:50,100 --> 00:00:55,950
-Scan this code and the same postcard opens on your phone.
+00:00:40,900 --> 00:00:45,050
+On the Booth setting, the last four ferries have a wider deck.
 
 11
-00:00:56,000 --> 00:01:01,950
-Next guest. A second visitor starts at once, with nothing carried over.
+00:00:46,100 --> 00:00:52,650
+A slow PC stays fair: the same press scores the same at 30, 60 or 120 frames a second.
 
 12
-00:01:02,000 --> 00:01:08,950
-Eight ferries, each on its own path. A run takes about 42 seconds.
+00:00:54,300 --> 00:00:57,850
+A run is eight ferries, about 42 seconds.
 
 13
-00:01:09,000 --> 00:01:15,950
-On the Booth setting the last four ferries have a wider deck, so late ferries stay winnable.
+00:01:00,767 --> 00:01:05,017
+Then comes a postcard: the points, the rank and a QR code.
 
 14
-00:01:16,000 --> 00:01:22,950
-Everything runs offline from the booth PC. The tests block every network request.
+00:01:05,067 --> 00:01:08,183
+A guest in the top ten adds initials.
 
 15
-00:01:23,000 --> 00:01:32,450
-Every landing shows its distance from the hatch, in plain units.
+00:01:08,233 --> 00:01:12,383
+The board on the second screen updates by itself.
 
 16
-00:01:32,500 --> 00:01:37,950
-The gull cheers a hit, winks at a catch and gasps at a miss.
+00:01:12,533 --> 00:01:18,783
+Scan the code, and the postcard opens on a phone. No app, no account.
 
 17
-00:01:38,000 --> 00:01:41,450
-Second visitor done: new name, new QR code.
+00:01:18,933 --> 00:01:23,383
+The next guest starts with one press. Nothing is carried over.
 
 18
-00:01:41,500 --> 00:01:44,950
-Both guests ranked. Ties go to total miss.
+00:01:29,720 --> 00:01:37,283
+This guest scores 720 and takes first place.
 
 19
-00:01:45,000 --> 00:01:48,350
-After eight seconds the screen resets by itself.
+00:01:37,433 --> 00:01:42,183
+If nobody presses, the title comes back after 15 seconds.
 
 20
-00:01:48,400 --> 00:01:59,316
-Practice shows the projected path. It never touches the board.
+00:01:42,283 --> 00:01:46,583
+Practice draws the path of the bag. It never touches the board.
 
 21
-00:01:59,367 --> 00:02:09,317
-We tested the packaged build end to end: 36 of 36 checks pass at 1280 by 720 and 1920 by 1080.
+00:01:51,133 --> 00:01:58,117
+At the end of the day, staff clear the board with a PIN.
 
 22
-00:02:09,367 --> 00:02:14,317
-All 57,697 model checks pass.
+00:01:58,467 --> 00:02:03,417
+One PC runs it all. This recording made 0 requests to the internet.
 
 23
-00:02:14,367 --> 00:02:20,317
-The QR encoder matches a public capacity table, 10 of 10.
+00:02:03,467 --> 00:02:08,717
+Our test plays 100 guests in a row: 36 of 36 checks pass.
 
 24
-00:02:20,367 --> 00:02:25,817
-JetBrains Junie took its work from task files like this one.
+00:02:08,867 --> 00:02:15,117
+The QR encoder matches a public capacity table, 10 of 10.
 
 25
-00:02:25,867 --> 00:02:30,817
-Every Junie run is logged: 17 tasks and 11 reviews.
+00:02:15,267 --> 00:02:21,517
+JetBrains Junie did 17 tasks and 11 reviews. Rider checked the whole project.
 
 26
-00:02:30,867 --> 00:02:34,817
-Junie's guidelines keep commits clean and tests first.
+00:02:21,567 --> 00:02:26,317
+Then JetBrains Air found four faults that every test had missed.
 
 27
-00:02:34,867 --> 00:02:41,317
-JetBrains Air hunted for a fault our tests had missed. It found one, and fixed it.
+00:02:26,467 --> 00:02:32,917
+One of the four: a guest saved AB, but the phone still showed a bird name.
 
 28
-00:02:41,367 --> 00:02:46,817
-Rider checked the Godot project: 993 reports, triaged.
+00:02:33,067 --> 00:02:38,917
+Now the game reads the code again, and the new test passes.
 
 29
-00:02:46,867 --> 00:02:52,317
-Gullpost Regatta. Open source and ready for the booth.
+00:02:39,067 --> 00:02:43,917
+Gullpost Regatta: one tap, eight ferries, next guest.

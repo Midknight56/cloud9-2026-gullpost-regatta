@@ -1,55 +1,28 @@
-// Records the film takes for Gullpost Regatta from the packaged 0.5.0 build.
-// Real headless Chrome, 1920x1080, every page recorded frame by frame (Chrome screencast, kept at 30 per second),
-// plus the game's own sound (taken from the page's audio graph). Nothing is staged: two visitors really play.
-// Run: node docs/film/capture.mjs <output folder>   (needs dist/extract-0.5.0 from `python tests/package_check.py --extract`)
+// Records the film takes for Gullpost Regatta from the packaged 0.5.0 build, and the drawn scenes of scene.html.
+// Real hidden Chrome, 1920 x 1080, every page recorded picture by picture (Chrome screencast, at most 30 a second), and the
+// game's own sound, taken from the page. Two guests really play. Nothing on the game, the board or the phone page is staged.
+// Run: node docs/film/capture.mjs <output folder>
+// Only some drawn scenes again, the rest of the take stays: node docs/film/capture.mjs <output folder> offline fault
 import fs from 'node:fs';
-import http from 'node:http';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
-import { createRequire } from 'node:module';
-import { LIVE, boothFile } from './live.mjs';
+import { GUEST_1, GUEST_2, ORIGIN, PIN, PRACTICE, TAP, ferry, landed, linkOf, openStage, play, ranked, scene, sleep } from './stage.mjs';
 
-const repo = path.resolve(import.meta.dirname, '..', '..');
-const require = createRequire(path.join(repo, 'tests', 'package.json'));
-const { chromium } = require('playwright');
 if (!process.argv[2]) throw new Error('Usage: node docs/film/capture.mjs <output folder>');
-const out = path.resolve(process.argv[2]);
-const extract = path.join(repo, 'dist', 'extract-0.5.0');
-const ORIGIN = 'http://127.0.0.1:8765';
-const VIEWER = 'http://127.0.0.1:8790';
-const DROPS = [2000, 750, 2460, 950, 635, 3100, 2190, 2210]; // ms after each ferry appears (the same timing the tests use)
-const NAMES = ['Breakwater', 'Old Lantern', 'Sunward Shoal', 'East Lock', 'Salt Wharf', 'Tern Channel', 'Signal Point', 'Outer Light'];
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
+const out = path.resolve(process.argv[2]), again = process.argv.slice(3);
 // empty the output folder (not the folder itself: Windows refuses to delete a folder that a shell stands in)
 fs.mkdirSync(out, { recursive: true });
-for (const entry of fs.readdirSync(out)) fs.rmSync(path.join(out, entry), { recursive: true, force: true });
+if (!again.length) for (const entry of fs.readdirSync(out)) fs.rmSync(path.join(out, entry), { recursive: true, force: true });
 
-// A tiny viewer for repo files: large plain text that scrolls slowly, so the film shows the real files.
-const viewerServer = http.createServer((req, res) => {
-  const url = new URL(req.url, VIEWER);
-  if (url.pathname === '/') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    return res.end(fs.readFileSync(path.join(import.meta.dirname, 'viewer.html')));
-  }
-  const file = path.resolve(repo, url.pathname.slice(1));
-  if (!file.startsWith(repo) || !fs.existsSync(file)) { res.writeHead(404); return res.end('no'); }
-  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
-  res.end(fs.readFileSync(file));
-}).listen(8790, '127.0.0.1');
-const server = spawn('python', [path.join(extract, 'serve.py')], { cwd: extract, stdio: 'ignore', windowsHide: true });
-await sleep(2000);
-
-const AUDIO_HOOK = () => {
-  const origConnect = AudioNode.prototype.connect;
+const SOUND = () => {
+  const connect = AudioNode.prototype.connect;
   window.__streams = [];
   AudioNode.prototype.connect = function (dest, ...rest) {
-    const result = origConnect.call(this, dest, ...rest);
+    const result = connect.call(this, dest, ...rest);
     try {
       if (dest instanceof AudioDestinationNode) {
         const ctx = this.context;
         if (!ctx.__tap) { ctx.__tap = ctx.createMediaStreamDestination(); window.__streams.push(ctx.__tap.stream); }
-        origConnect.call(this, ctx.__tap);
+        connect.call(this, ctx.__tap);
       }
     } catch { /* the game keeps its own sound path */ }
     return result;
@@ -71,162 +44,120 @@ const AUDIO_HOOK = () => {
     window.__rec.stop();
   });
 };
-
-const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars', '--mute-audio'] });
-const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
-await context.addInitScript(AUDIO_HOOK);
-const outside = [];
-await context.route('**/*', (route) => {
-  const u = route.request().url();
-  if (u.startsWith(ORIGIN + '/') || u.startsWith(VIEWER + '/')) return route.continue();
-  outside.push(u); return route.abort('internetdisconnected');
+// An unseen dot that changes ten times a second: a page that stands still still sends pictures, so a gap means that the recorder stopped.
+const BEAT = () => addEventListener('DOMContentLoaded', () => {
+  const dot = document.createElement('i'); let on = false;
+  dot.style.cssText = 'position:fixed;right:0;bottom:0;width:2px;height:2px;background:#888;opacity:.01;pointer-events:none;z-index:2147483646';
+  document.body.append(dot); setInterval(() => { on = !on; dot.style.opacity = on ? '.02' : '.01'; }, 100);
 });
 
-await context.route(ORIGIN + '/booth.json', (route) => route.fulfill({ json: boothFile(extract) }));
+const stage = await openStage(out, { init: [SOUND, BEAT] });
+const clock0 = Date.now(), now = () => (Date.now() - clock0) / 1000;
+const takes = {}, mark = {}, gaps = {};
+let restarts = 0;
 
-const clock0 = Date.now();
-const now = () => (Date.now() - clock0) / 1000;
-const takes = {};
-
-async function recorder(name, page) {
-  const dir = path.join(out, 'frames', name);
+async function record(name, page) {
+  const dir = path.join(out, 'frames', name), cdp = await page.context().newCDPSession(page), list = [];
   fs.mkdirSync(dir, { recursive: true });
-  const cdp = await context.newCDPSession(page);
-  const list = []; let last = -1; let n = 0;
+  let last = -1, came = Date.now();
   // Each picture keeps the time Chrome made it, not the time it came in. On a busy PC an older picture can come in late: it is left out.
-  cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
-    const t = metadata.timestamp - clock0 / 1000;
+  cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+    const t = metadata.timestamp - clock0 / 1000; came = Date.now();
     if (t - last >= 1 / 30 - 0.002) {
-      last = t; const file = path.join(dir, String(n++).padStart(6, '0') + '.jpg');
-      fs.writeFileSync(file, Buffer.from(data, 'base64')); list.push([+t.toFixed(3), path.basename(file)]);
+      if (last > 0) gaps[name] = Math.max(gaps[name] || 0, +(t - last).toFixed(2));
+      last = t; const file = String(list.length).padStart(6, '0') + '.jpg';
+      fs.writeFileSync(path.join(dir, file), Buffer.from(data, 'base64')); list.push([+t.toFixed(3), file]);
     }
     cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
   });
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, everyNthFrame: 1 });
-  takes[name] = { dir, list, cdp };
+  const cast = () => cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, everyNthFrame: 1 });
+  await cast();
+  // No picture for 0.7 seconds means that the recorder stands still. Then it starts again.
+  const watch = setInterval(async () => {
+    if (Date.now() - came < 700) return;
+    came = Date.now(); restarts++; await cdp.send('Page.stopScreencast').catch(() => {}); await cast().catch(() => {});
+  }, 200);
+  takes[name] = { dir, list, stop: async () => { clearInterval(watch); await cdp.send('Page.stopScreencast').catch(() => {}); fs.writeFileSync(path.join(out, name + '.frames.json'), JSON.stringify({ frames: list })); } };
 }
-async function stopRecorder(name) {
-  await takes[name].cdp.send('Page.stopScreencast').catch(() => {});
-  fs.writeFileSync(path.join(out, name + '.frames.json'), JSON.stringify({ frames: takes[name].list }));
+const picture = (name, at, file) => { const f = takes[name].list.filter(([t]) => t <= at).at(-1) || takes[name].list[0]; fs.copyFileSync(path.join(takes[name].dir, f[1]), path.join(out, file)); };
+
+async function booth() {
+  const board = await stage.open(ORIGIN + '/board.html');
+  const game = await stage.game();
+  await sleep(1500);
+
+  // ---- the booth: two guests, the board, a practice turn (about 145 s) ----
+  await record('game', game);
+  await record('board', board);
+  await game.evaluate(() => window.__startRec());
+  mark.sound = mark.title = now();
+  const until = async (t) => { const wait = t - now(); if (wait > 0) await sleep(wait * 1000); };
+  await until(mark.title + 15);
+  const run1 = await play(game, GUEST_1, { pressed: () => { mark.press1 = now(); } });
+  mark.results1 = now();
+  await ranked(game);
+  const old = await linkOf(game, run1);      // what the code holds before the guest adds initials
+  await game.locator('#initials-input').waitFor({ state: 'visible', timeout: 4000 });
+  await until(mark.results1 + 4.7);
+  await game.locator('#initials-input').pressSequentially('AB', { delay: 330 });
+  await until(mark.results1 + 6.2);
+  await game.locator('#initials button[type=submit]').click();
+  mark.saved = now();
+  await until(mark.saved + 2.5);
+  const link = await linkOf(game, run1);     // and what it holds after
+  await until(mark.results1 + 12);
+  const run2 = await play(game, GUEST_2, { pressed: () => { mark.press2 = now(); } });
+  mark.results2 = now();
+  await game.waitForFunction(() => Gullpost.state().phase === 'attract', null, { timeout: 20000 });   // the title comes back by itself
+  mark.reset = now();
+  await until(mark.reset + 4.5);
+  await game.mouse.click(...PRACTICE);
+  mark.practice = now();
+  for (const stop of [0, 1]) { await ferry(game, stop); await sleep(GUEST_1[stop] - 30); await game.mouse.click(...TAP); await landed(game); }   // the same drops as guest 1, now with the path drawn
+  await until(mark.practice + 13.5);
+  fs.writeFileSync(path.join(out, 'game.webm'), Buffer.from(await game.evaluate(() => window.__stopRec()), 'base64'));
+  await takes.game.stop();
+  const requests = stage.outside.length;
+
+  // ---- the end of the day: the staff page clears the board with the PIN ----
+  const staff = await stage.open(ORIGIN + '/board.html?operator=1');
+  await staff.locator('#standings tr').nth(1).waitFor();
+  await staff.waitForFunction((pin) => JSON.parse(Gullpost.config()).pin === pin, PIN, { timeout: 5000 });
+  await record('staff', staff);
+  await sleep(300); mark.staff = now();
+  await sleep(1100); await staff.locator('#reset').click();
+  await staff.locator('#pin-input').waitFor(); await sleep(500);
+  await staff.locator('#pin-input').pressSequentially(PIN, { delay: 210 });
+  await sleep(300); await staff.locator('#pin-check').click();
+  await staff.locator('#confirm').waitFor(); await sleep(900);
+  await staff.locator('#confirm').getByRole('button', { name: 'Clear scores' }).click();
+  mark.cleared = now();
+  await staff.waitForFunction(() => document.querySelectorAll('#standings tr').length === 0, null, { timeout: 3000 });
+  await sleep(2600);
+  await takes.staff.stop(); await takes.board.stop();
+  picture('game', mark.results2 + 2, 'shot-game.jpg'); picture('board', mark.results2 + 3, 'shot-board.jpg');
+  return { run1, run2, old, link, requests };
 }
 
-const board = await context.newPage();
-await board.goto(ORIGIN + '/board.html');
-const game = await context.newPage();
-await game.goto(ORIGIN + '/');
-await game.locator('#canvas').waitFor({ state: 'visible', timeout: 30000 });
-await game.waitForFunction(() => document.documentElement.dataset.lease === 'active', null, { timeout: 8000 });
-await game.mouse.move(960, 900);
-await sleep(1500);
-const pageErrors = [];
-for (const p of [game, board]) p.on('pageerror', (e) => pageErrors.push(e.message));
+try {
+  const kept = again.length ? JSON.parse(fs.readFileSync(path.join(out, 'marks.json'), 'utf8')) : null;
+  if (kept) { Object.assign(mark, kept.mark); Object.assign(gaps, kept.gaps); for (const name of again) fs.rmSync(path.join(out, 'frames', name), { recursive: true, force: true }); }
+  const { run1, run2, old, link, requests } = kept || await booth();
 
-// ---- take 1: both visitors, the board, the postcard page, practice (about 119 s) ----
-const t0 = now();
-await recorder('game', game);
-await recorder('board', board);
-await game.evaluate(() => window.__startRec());
-const mark = {};
-const at = async (seconds) => { const wait = seconds - (now() - t0); if (wait > 0) await sleep(wait * 1000); };
-
-async function visitor(startAt, label, initials) {
-  await at(startAt);
-  await game.locator('#canvas').focus();
-  await game.keyboard.press('Space');
-  mark[label + '-start'] = now() - t0;
-  await game.waitForFunction(() => Gullpost.state().phase === 'cue', null, { timeout: 4000 });
-  for (const [stop, name] of NAMES.entries()) {
-    await game.waitForFunction((ferry) => Gullpost.state().label.startsWith(ferry), name, { timeout: 7000 });
-    const seen = performance.now();
-    await sleep(Math.max(0, DROPS[stop] - 30));
-    await game.keyboard.press('Space');
-    await game.waitForFunction(() => /sealed|catch|Overboard|Too late/.test(Gullpost.state().label), null, { timeout: 4000 });
+  // ---- the drawn scenes ----
+  const page = await stage.main.newPage(); page.on('pageerror', (e) => stage.errors.push(e.message));
+  const scenes = { story: [scene('story', { hold: 1 }), 10], phone: [scene('phone', { hold: 1, link }), 7], offline: [scene('offline', { hold: 1, requests }), 11], outside: [scene('outside', { hold: 1 }), 7.5],
+    tools: [scene('tools', { hold: 1 }), 12], fault: [scene('fault', { hold: 1, old }), 7.5], fixed: [scene('fault', { hold: 1, fixed: 1, old, link }), 7] };
+  for (const [name, [url, seconds]] of Object.entries(scenes)) {
+    if (kept && !again.includes(name)) continue;
+    await page.goto(url);
+    await page.waitForFunction(() => window.__ready === true, null, { timeout: 9000 });
+    await record(name, page);
+    await sleep(350); await page.evaluate(() => document.documentElement.classList.add('go')); mark[name] = now();
+    await sleep(seconds * 1000); await takes[name].stop();
   }
-  await game.waitForFunction(() => Gullpost.state().phase === 'results', null, { timeout: 8000 });
-  mark[label + '-results'] = now() - t0;
-  await game.waitForFunction(() => /Daily rank/.test(Gullpost.state().label), null, { timeout: 3000 });
-  const run = await game.evaluate(() => Gullpost.state().run);
-  if (initials) {
-    await game.locator('#initials-input').waitFor({ state: 'visible', timeout: 4000 });
-    await sleep(900);
-    await game.locator('#initials-input').pressSequentially(initials, { delay: 260 });
-    await sleep(700);
-    await game.locator('#initials button[type=submit]').click();
-    mark[label + '-initials'] = now() - t0;
-  }
-  return run;
+  fs.writeFileSync(path.join(out, 'marks.json'), JSON.stringify({ mark, run1, run2, link, old, requests, errors: stage.errors, gaps, restarts }, null, 2));
+  console.log(JSON.stringify({ requests, errors: stage.errors.length, restarts, gaps }));
+} finally {
+  await stage.close();
 }
-
-const run1 = await visitor(1.0, 'v1', 'AB');
-// the board page, then the postcard page opened from the game's own QR link
-await at(mark['v1-results'] + 7);
-const link = await game.evaluate((id) => {
-  const row = GullpostBoard.readBoard().then((rows) => rows.find((r) => r.id === id));
-  return row.then((r) => GullpostLogic.postcardUrl(JSON.parse(Gullpost.config()), location.origin,
-    { day: r.day, alias: r.alias, points: r.points, centered: r.centered, caught: r.caught, distance: r.distance, stamps: r.stamps }));
-}, run1);
-const card = await context.newPage();
-await card.goto(link.replace(LIVE, ORIGIN));   // the same page and the same link text, from this PC
-mark['card-open'] = now() - t0;
-// record only once the page shows its text, then force one repaint so the screencast sends the finished card
-await card.waitForFunction(() => document.body.innerText.includes('AB'), null, { timeout: 8000 });
-await sleep(900);
-await recorder('card', card);
-await card.evaluate(() => { document.body.style.opacity = '0.99'; requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.opacity = ''; })); });
-const run2 = await visitor(56.0, 'v2', null);
-// the score screen resets by itself after 8 s: the title stays on the film for two seconds before practice starts
-await game.waitForFunction(() => Gullpost.state().phase === 'attract', null, { timeout: 12000 });
-mark['v2-reset'] = now() - t0;
-await at(mark['v2-results'] + 10.3);
-await game.evaluate(() => { Gullpost.receive('practice-down'); Gullpost.receive('up'); });
-mark['practice'] = now() - t0;
-// two real drops in practice (the same timing as a ranked run), so the film shows the projected path and a landing
-for (const stop of [0, 1]) {
-  await game.waitForFunction((ferry) => Gullpost.state().label.startsWith(ferry), NAMES[stop], { timeout: 9000 });
-  await sleep(Math.max(0, DROPS[stop] - 30));
-  await game.keyboard.press('Space');
-  await game.waitForFunction(() => /sealed|catch|Overboard|Too late/.test(Gullpost.state().label), null, { timeout: 4000 });
-}
-await at(mark['practice'] + 11);
-mark['end-game'] = now() - t0;
-const audio = await game.evaluate(() => window.__stopRec());
-fs.writeFileSync(path.join(out, 'game.webm'), Buffer.from(audio, 'base64'));
-await stopRecorder('game'); await stopRecorder('board'); await stopRecorder('card');
-fs.writeFileSync(path.join(out, 'marks.json'), JSON.stringify({ t0, mark, run1, run2, outside, pageErrors, link }, null, 2));
-// The code of visitor 1 once more, large, on a card like the ones in the game, for the scene with the page it opens.
-const code = await game.evaluate((url) => {
-  const rows = GullpostLogic.qrRows(url), dot = 7, edge = 44, side = rows.length * dot + edge * 2;
-  const canvas = document.createElement('canvas'), pen = canvas.getContext('2d');
-  canvas.width = side; canvas.height = side + 9;
-  const card = (color, x, y, size, radius) => { pen.fillStyle = color; pen.beginPath(); pen.roundRect(x, y, size, size, radius); pen.fill(); };
-  card('#1B2B5A', 0, 9, side, 34); card('#1B2B5A', 0, 0, side, 34); card('#FFFFFF', 6, 6, side - 12, 28);
-  pen.fillStyle = '#000000';
-  rows.forEach((row, y) => [...row].forEach((dark, x) => { if (dark === '1') pen.fillRect(edge + x * dot, edge + y * dot, dot, dot); }));
-  return canvas.toDataURL().split(',')[1];
-}, link);
-fs.writeFileSync(path.join(out, 'code.png'), code, 'base64');
-
-// ---- take 2: the real files, on screen (about 45 s) ----
-const viewer = await context.newPage();
-async function show(name, file, seconds, { from = 0, to = 0 } = {}) {
-  await viewer.goto(`${VIEWER}/?file=${encodeURIComponent(file)}&from=${from}&to=${to}&ms=${seconds * 1000}`);
-  await viewer.waitForFunction(() => window.__ready === true, null, { timeout: 5000 });
-  await recorder(name, viewer);
-  const start = now();
-  await viewer.evaluate(() => window.__scroll());
-  await sleep(Math.max(0, seconds * 1000 - (now() - start) * 1000));
-  await stopRecorder(name);
-}
-await show('v-e2e', 'docs/E2E.md', 9);
-await show('v-outside', 'docs/OUTSIDE-CHECK.md', 6);
-await show('v-task', 'docs/tasks/04-host-booth.md', 5.5);
-await show('v-log', 'docs/JETBRAINS-LOG.md', 5);
-await show('v-guidelines', '.junie/guidelines.md', 4);
-const hunt = fs.readFileSync(path.join(repo, 'docs/AIR-FAULT-HUNT.md'), 'utf8').split('\n').findIndex((l) => l.startsWith('## The fault it fixed'));   // the fault and the failing test, not the wide table above them
-await show('v-air', 'docs/AIR-FAULT-HUNT.md', 6.5, { from: hunt, to: hunt + 21 });
-const runs = fs.readFileSync(path.join(repo, 'docs/RIDER.md'), 'utf8').split('\n').flatMap((l, i) => l.startsWith('## ') ? [i] : []);
-await show('v-rider', 'docs/RIDER.md', 5.5, { from: 0, to: runs[1] });   // the newest run only: the older runs below it name older counts
-await show('v-state', 'docs/STATUS.md', 5, { from: 0, to: 30 });
-
-await browser.close(); server.kill(); viewerServer.close();
-console.log(JSON.stringify({ marks: mark, outside: outside.length, pageErrors: pageErrors.length }));

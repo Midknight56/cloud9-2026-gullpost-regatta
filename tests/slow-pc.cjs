@@ -3,7 +3,7 @@
 // A judge or a guest can have a slow or busy PC. A fresh browser with a processor four times slower plays one whole
 // ranked run, and one picture of it takes 0.6 seconds on purpose. The run must reach the board.
 // Then one picture takes 1.5 seconds. That is a real break, so the run pauses.
-// node tests/slow-pc.cjs [staged folder] [how many times slower]
+// node tests/slow-pc.cjs [booth folder] [how many times slower]
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
 const os = require("node:os");
@@ -11,7 +11,7 @@ const path = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 
-const stage = path.resolve(process.argv[2] || path.join(__dirname, "..", "dist", "stage"));
+const stage = path.resolve(process.argv[2] || path.join(__dirname, "..", "dist", "gullpost-0.5.0"));
 const rate = Number(process.argv[3] || 4);
 const origin = "http://127.0.0.1:8765";
 const stopNames = ["Breakwater", "Old Lantern", "Sunward Shoal", "East Lock", "Salt Wharf", "Tern Channel", "Signal Point", "Outer Light"];

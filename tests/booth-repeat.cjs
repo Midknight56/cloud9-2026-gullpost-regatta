@@ -116,7 +116,7 @@ async function run() {
 				await writeFile(path.join(evidence,"booth-repeat.json"),JSON.stringify(report,null,2)+"\n");
 			}
 		}
-		await advance(8200);
+		await advance(15200);  // the score screen stays 15 seconds
 		assert.equal(await phase(game),"attract");
 		assert.equal(new Set((await board.evaluate(() => GullpostBoard.readBoard())).map((row) => row.id)).size,target);
 		await cdp.detach();

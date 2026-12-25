@@ -186,7 +186,7 @@ async function run() {
 				server.kill();
 				await stopped;
 			}
-			await rm(folder,{ recursive:true,force:true });
+			await rm(folder,{ recursive:true,force:true,maxRetries:10,retryDelay:200 });  // Windows can hold the folder for a moment after the browser closes
 			report.temporaryFolderRemoved = true;
 			await writeFile(path.join(evidence,"portrait-input.json"),JSON.stringify(report,null,2)+"\n");
 		}

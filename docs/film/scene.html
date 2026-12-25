@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Film scene</title>
+<link rel="stylesheet" href="/booth/site.css">
+<style>
+  /* The scenes of the film, 1920 x 1080, in the look of the booth pages. capture.mjs serves and records them. */
+  html, body { width: 1920px; height: 1080px; overflow: hidden }
+  body::before { background: linear-gradient(rgba(16, 38, 84, .16), rgba(16, 38, 84, .3)), url("/booth/harbor-plate.jpg") center / cover no-repeat; filter: blur(5px); inset: -12px }
+  .scene { display: none; position: absolute; inset: 0 }
+  .scene.on { display: block }
+  .still .scene * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important }
+  html.hold:not(.go) .scene * { animation-play-state: paused !important }   /* capture.mjs starts the scene when the recorder runs */
+  .in { opacity: 0; transform: translateY(22px); animation: in .5s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: var(--at, 0s) }
+  @keyframes in { to { opacity: 1; transform: none } }
+  .pop { opacity: 0; transform: scale(.6); animation: pop .45s cubic-bezier(.2, 1.5, .4, 1) forwards; animation-delay: var(--at, 0s) }
+  @keyframes pop { to { opacity: 1; transform: none } }
+  h1, h2, h3, p { margin: 0 }
+  h1 { font-size: 78px; line-height: 1.02 }
+  h2 { font-size: 46px; line-height: 1.08 }
+  .kick { color: var(--steel-text); font-size: 26px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase }
+  .quiet { color: var(--steel-text); font-size: 30px; font-weight: 600; line-height: 1.34 }
+  .small { font-size: 23px }
+  .card { position: absolute; border: 7px solid var(--navy); border-radius: 40px; background: var(--white); box-shadow: 0 11px 0 var(--navy), 0 24px 34px rgba(20, 40, 90, .28) }
+  .mark { display: inline-grid; place-items: center; flex: none; width: 54px; height: 54px; border: 5px solid var(--navy); border-radius: 50%; background: var(--mint); color: var(--navy); font: 700 29px/1 Fredoka, sans-serif }
+  .mark.bad { background: var(--tomato); color: #fff }
+  .phone { position: absolute; width: 440px; height: 880px; padding: 17px; border-radius: 66px; background: var(--navy); box-shadow: 0 24px 44px rgba(20, 40, 90, .4) }
+  .phone div { width: 406px; height: 846px; overflow: hidden; border-radius: 50px; background: var(--sky) }
+  .phone iframe { width: 390px; height: 813px; border: 0; transform: scale(1.0411); transform-origin: 0 0 }
+
+  /* the story: an old postcard of the mail boat and the ship that did not stop */
+  #story .paper { left: 150px; top: 88px; width: 1620px; height: 868px; border-radius: 26px; background: #FFF6D6; transform: rotate(-.7deg); overflow: hidden }
+  #story svg.river { position: absolute; left: 0; top: 0; width: 1040px; height: 854px; border-right: 5px dashed #C9B98A }
+  #story .words { position: absolute; left: 1090px; top: 288px; width: 480px }
+  #story .words h1 { font-size: 74px }
+  #story .words p { margin-top: 24px; font-size: 29px }
+  #story .stamp { position: absolute; right: 46px; top: 40px; width: 164px; height: 190px; display: grid; place-content: center; gap: 4px; text-align: center; border: 6px dotted #FFF6D6; border-radius: 4px; outline: 6px solid var(--tomato); background: var(--tomato); box-shadow: none; color: #fff }
+  #story .stamp b { font: 400 50px/1 "Lilita One" } #story .stamp span { font: 700 19px/1.15 Fredoka; letter-spacing: .06em }
+  #story .post { position: absolute; right: 232px; top: 74px; width: 190px; height: 190px }
+  .ship { animation: sail 11s linear forwards } @keyframes sail { from { transform: translateX(-250px) } to { transform: translateX(105px) } }
+  .boat { animation: row 11s linear forwards } @keyframes row { 0% { transform: translate(-60px, 26px) } 26% { transform: translate(-126px, 0) } 100% { transform: translate(105px, 0) } }
+  .rock { animation: rock 1.7s ease-in-out infinite alternate; transform-origin: 470px 705px } @keyframes rock { from { transform: rotate(-2.4deg) } to { transform: rotate(2.4deg) } }
+  .oar { animation: oar 1.15s ease-in-out infinite alternate; transform-origin: 486px 668px } @keyframes oar { from { transform: rotate(-15deg) } to { transform: rotate(17deg) } }
+  .rope { transform: scaleY(.12); transform-origin: 566px 420px; animation: down 1.2s ease-in-out 4.6s forwards, up 1.6s ease-in-out 7.7s forwards }
+  .pail { transform: translateY(-198px); animation: pdown 1.2s ease-in-out 4.6s forwards, pup 1.6s ease-in-out 7.7s forwards }
+  @keyframes down { to { transform: scaleY(1) } } @keyframes up { to { transform: scaleY(.12) } }
+  @keyframes pdown { to { transform: translateY(0) } } @keyframes pup { to { transform: translateY(-198px) } }
+  .mail { opacity: 0; transform: translate(-64px, 26px); animation: mail .6s ease-out 6.7s forwards } @keyframes mail { 1% { opacity: 1 } 100% { opacity: 1; transform: none } }
+  .wave { animation: wave 2.6s ease-in-out infinite alternate } @keyframes wave { from { transform: translateX(-24px) } to { transform: translateX(24px) } }
+
+  /* the phone: the code of the postcard and the page that it opens */
+  #phone .code { left: 270px; top: 150px; width: 640px; padding: 44px 44px 34px; text-align: center }
+  #phone .code canvas { display: block; width: 100%; image-rendering: pixelated }
+  #phone .code p { margin-top: 26px }
+  #phone .phone { left: 1200px; top: 88px }
+  #phone .arrow { position: absolute; left: 962px; top: 452px; width: 190px }
+
+  /* one PC, two screens */
+  #offline .screen { position: absolute; width: 800px }
+  #offline .screen div { border: 16px solid var(--navy); border-radius: 26px; background: var(--navy); box-shadow: 0 24px 40px rgba(20, 40, 90, .34) }
+  #offline .screen img { display: block; width: 768px; height: 432px; border-radius: 10px }
+  #offline .screen h2 { margin-top: 20px; color: #fff; text-align: center; text-shadow: 0 3px 0 var(--navy), 0 0 14px rgba(27, 43, 90, .8) }
+  #offline .card { top: 716px; height: 262px; padding: 28px 36px }
+  #offline .card h2 { font-size: 42px } #offline .card .quiet { margin-top: 12px; font-size: 28px }
+  #offline .pc { left: 120px; width: 470px }
+  #offline .net { left: 630px; width: 590px; display: grid; grid-template-columns: 150px 1fr; gap: 22px; align-items: center }
+  #offline .net strong { font: 400 170px/.8 "Lilita One"; text-align: center }
+  #offline .test { left: 1260px; width: 540px }
+  #offline .test strong { display: block; margin: 8px 0 4px; font: 400 92px/1 "Lilita One" }
+
+  /* the outside check: the size table of somebody else beside our encoder */
+  #outside .sum { left: 120px; top: 130px; width: 620px; padding: 48px 50px 46px }
+  #outside .sum strong { display: block; margin: 20px 0 16px; font: 400 200px/.86 "Lilita One" }
+  #outside .sum strong small { font-size: 82px }
+  #outside .table { left: 810px; top: 88px; width: 990px; padding: 26px 46px 26px }
+  #outside table { width: 100%; border-collapse: collapse; font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums }
+  #outside th { padding: 8px 0 12px; color: var(--steel-text); font-size: 24px; text-align: right } #outside th:first-child, #outside td:first-child { text-align: left }
+  #outside td { height: 69px; border-top: 3px solid #D9E6F3; text-align: right } #outside td:last-child, #outside th:last-child { width: 150px }
+  #outside .mark { width: 46px; height: 46px; font-size: 25px }
+
+  /* the tools */
+  #tools .row { left: 150px; width: 1620px; height: 196px; padding: 0 54px; display: grid; grid-template-columns: 390px 290px 1fr; gap: 30px; align-items: center }
+  #tools h2 { font-size: 58px } #tools strong { font: 400 118px/1 "Lilita One" }
+  #tools .row p { font-size: 34px; font-weight: 700; line-height: 1.22 } #tools .row p + p { margin-top: 8px; color: var(--steel-text); font-size: 27px; font-weight: 600 }
+
+  /* the fault: what the guest saved, and what the phone showed */
+  #fault .bar { left: 210px; top: 130px; width: 860px; padding: 34px 42px 40px }
+  #fault .bar .field { display: flex; gap: 20px; align-items: center; margin-top: 22px }
+  #fault .bar .field b { width: 250px; padding: 10px 0 12px; border: 5px solid var(--navy); border-radius: 22px; background: #fff; font: 400 74px/1 "Lilita One"; letter-spacing: .16em; text-align: center }
+  #fault .bar .field span { padding: 20px 36px; border: 5px solid var(--navy); border-radius: 30px; background: var(--sun); box-shadow: 0 6px 0 var(--navy); font-size: 32px; font-weight: 700 }
+  #fault .why { left: 210px; top: 500px; width: 860px; padding: 38px 42px 38px }
+  #fault .why p { margin-top: 16px }
+  #fault .test { display: flex; gap: 20px; align-items: center; margin-top: 26px; font-size: 30px; font-weight: 700; line-height: 1.25 }
+  #fault .phone { top: 104px } #fault .p1 { left: 1230px } #fault .p2 { left: 1390px }
+  #fault.both .p1 { left: 860px } #fault.both .bar { left: 90px; width: 690px } #fault.both .why { left: 90px; width: 690px }
+  #fault .hand { position: absolute; border: 9px solid var(--tomato); border-radius: 26px; box-shadow: 0 0 0 4px #fff }
+  #fault .good { border-color: #22B07F }
+  #fault .tag { position: absolute; top: 28px; width: 440px; text-align: center; color: #fff; text-shadow: 0 3px 0 var(--navy), 0 0 14px rgba(27, 43, 90, .8); font-size: 40px }
+</style>
+</head>
+<body>
+<section class="scene" id="story">
+  <div class="card paper">
+    <svg class="river" viewBox="0 0 1040 854" fill="none" stroke="#1B2B5A" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <rect width="1040" height="854" fill="#EAF3E6" stroke="none"/>
+      <path d="M0 318 Q90 262 200 296 T430 286 T690 300 T1040 270 V420 H0Z" fill="#CFE3C4" stroke="none"/>
+      <rect y="400" width="1040" height="454" fill="#A9DCE8" stroke="none"/>
+      <g class="ship">
+        <path d="M250 372 H1010 L962 590 H312 Q262 590 250 540Z" fill="#B5473C"/>
+        <path d="M262 470 H990" stroke="#FFF6D6" stroke-width="9"/>
+        <path d="M296 372 V268 H470 V372" fill="#FFF6D6"/><path d="M322 300 h34 v30 h-34z M376 300 h34 v30 h-34z M428 300 h24 v30 h-24z" fill="#7CD3FF" stroke-width="5"/>
+        <path d="M282 268 H486" stroke-width="10"/>
+        <path d="M600 372 V210 H668 V372" fill="#1B2B5A"/><path d="M600 246 H668" stroke="#FFD23F" stroke-width="18"/>
+        <path d="M634 190 q-34 -44 -84 -42 q-38 -34 -92 -12 q-54 -20 -86 22" stroke="#9BB0C9" stroke-width="16"/>
+        <path d="M860 372 V176 M860 200 L740 366 M860 200 L968 366" stroke-width="5"/><path d="M860 178 h70 l-18 20 18 20 h-70z" fill="#FFD23F" stroke-width="5"/>
+        <g stroke-width="5"><path d="M508 372 v-34 M566 372 v-34 M724 372 v-34 M790 372 v-34"/><path d="M496 340 H584 M708 340 H806"/></g>
+        <g transform="translate(556 318)"><circle cx="0" cy="-2" r="19" fill="#F3C9A0"/><path d="M-22 -8 q22 -30 44 0z" fill="#1B2B5A"/><path d="M-26 54 q4 -38 26 -38 t26 38z" fill="#3E5C92"/></g>
+        <path class="rope" d="M566 372 V624" stroke="#7A5A2E" stroke-width="6"/>
+      </g>
+      <g class="ship"><g class="pail"><g transform="translate(566 624)">
+        <g class="mail"><path d="M-26 -14 h42 v28 h-42z" fill="#fff" stroke-width="4" transform="rotate(-9)"/><path d="M-26 -14 l21 16 21 -16" stroke-width="3.5" transform="rotate(-9)"/></g>
+        <path d="M-32 6 q32 -44 64 0" stroke-width="5"/><path d="M-34 6 H34 L25 58 H-25Z" fill="#C7D3DF"/><path d="M-31 24 H31" stroke-width="4"/>
+      </g></g></g>
+      <g class="wave"><path d="M-60 612 q42 -26 84 0 t84 0 84 0 84 0 84 0 84 0 84 0 84 0 84 0 84 0 84 0 84 0 84 0 84 0" stroke="#fff" stroke-width="9"/></g>
+      <g class="boat"><g class="rock">
+        <g transform="translate(434 640)"><circle cx="0" cy="-34" r="27" fill="#F3C9A0"/><path d="M-32 -42 q32 -40 64 0z" fill="#1B2B5A"/><path d="M-36 -42 H40" stroke-width="9"/><path d="M-20 -18 q20 24 40 0" fill="#fff" stroke-width="5"/><path d="M-36 66 q0 -70 36 -70 t36 70z" fill="#1B2B5A"/></g>
+        <g class="oar"><path d="M400 640 L640 742" stroke="#7A5A2E" stroke-width="11"/><path d="M624 722 l58 28 -12 24 -58 -26z" fill="#E7C98B" stroke-width="5"/></g>
+        <path d="M296 690 H664 L604 770 H346Z" fill="#E7A54A"/><path d="M314 716 H646" stroke-width="5"/>
+        <g transform="translate(622 676)"><path d="M-34 14 q-4 -40 18 -46 h20 q24 6 20 46z" fill="#FFF6D6" stroke-width="5"/><path d="M-16 -32 q12 -14 22 0" stroke-width="5"/></g>
+      </g></g>
+      <g class="wave" style="animation-delay:-1.2s"><path d="M-60 786 q42 -26 84 0 t84 0 84 0 84 0 84 0 84 0 84 0 84 0 84 0 84 0 84 0 84 0 84 0 84 0" stroke="#fff" stroke-width="10"/></g>
+    </svg>
+    <div class="stamp in" style="--at:.5s"><b>48222</b><span>THE BOAT'S<br>OWN ZIP CODE</span></div>
+    <svg class="post in" style="--at:.8s" viewBox="0 0 200 200" fill="none" stroke="#1B2B5A" stroke-width="5" opacity=".75"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="60"/><text x="100" y="94" fill="#1B2B5A" stroke="none" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="24">DETROIT</text><text x="100" y="128" fill="#1B2B5A" stroke="none" text-anchor="middle" font-family="Lilita One" font-size="38">1874</text></svg>
+    <div class="words">
+      <h1 class="in" style="--at:.3s">Mail in the pail</h1>
+      <p class="quiet in" style="--at:1.2s">Captain J.W. Westcott's boat met the cargo ships on the river at Detroit.</p>
+      <p class="quiet in" style="--at:2.2s">The company still does the job: more than 6,000 trips a year.</p>
+      <p class="quiet small in" style="--at:3s;margin-top:34px;font-size:22px">Source: Detroit Historical Society</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="phone">
+  <div class="card code in"><canvas id="code"></canvas><p class="quiet">The code from the postcard. Try it.</p></div>
+  <svg class="arrow in" style="--at:.7s" viewBox="0 0 190 120" fill="#FFD23F" stroke="#1B2B5A" stroke-width="9" stroke-linejoin="round"><path d="M10 42 H112 V12 L180 60 L112 108 V78 H10Z"/></svg>
+  <div class="phone in" style="--at:1.1s"><div><iframe id="page" title="postcard"></iframe></div></div>
+</section>
+
+<section class="scene" id="offline">
+  <div class="screen in" style="left:120px;top:76px"><div><img id="shot-game" alt=""></div><h2>Screen 1: the game</h2></div>
+  <div class="screen in" style="left:1000px;top:76px;--at:.3s"><div><img id="shot-board" alt=""></div><h2>Screen 2: the board</h2></div>
+  <div class="card pc in" style="--at:.9s"><h2>One booth PC, one folder</h2><p class="quiet">Unzip it, start it. No account, no install of the game.</p></div>
+  <div class="card net in" style="--at:1.5s"><strong id="requests"></strong><div><h2>requests to the internet</h2><p class="quiet">Counted while two guests played for this film.</p></div></div>
+  <div class="card test in" style="--at:5s"><h2>100 guests in a row</h2><strong><span id="passed"></span> of <span id="checks"></span></strong><p class="quiet" style="margin-top:0">checks pass, on two screen sizes</p></div>
+</section>
+
+<section class="scene" id="outside">
+  <div class="card sum in"><p class="kick">Checked against somebody else's table</p><strong><span id="hit"></span><small> of <span id="all"></span></small></strong><h2>sizes of QR code hold the same number of bytes.</h2><p class="quiet" style="margin-top:22px">The table is Thonky's public one. A second program, OpenCV, reads our codes too.</p></div>
+  <div class="card table in" style="--at:.4s"><table><thead><tr><th>QR code version</th><th>Public table</th><th>Our encoder</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section class="scene" id="tools">
+  <div class="card row in" style="top:70px;--at:.2s"><h2>Junie</h2><strong id="tasks"></strong><div><p>task files for JetBrains' coding agent, with tests</p><p><span id="reviews"></span> reviews of the code. Every run has a row in the log.</p></div></div>
+  <div class="card row in" style="top:308px;--at:2.3s"><h2>Rider</h2><strong>156</strong><div><p>reports came from nine lines of GDScript</p><p>We changed the nine lines. None of the reports left is about how the game works.</p></div></div>
+  <div class="card row in" style="top:546px;--at:3.6s"><h2>WebStorm</h2><strong>3</strong><div><p>findings on the booth pages</p><p>They led to tests of what both screens show when storage is blocked.</p></div></div>
+  <div class="card row in" style="top:784px;--at:5s"><h2>JetBrains Air</h2><strong>4</strong><div><p>real faults that every test had missed</p><p>A hunt of 2.3 minutes. All four are fixed now.</p></div></div>
+</section>
+
+<section class="scene" id="fault">
+  <div class="card bar in"><p class="kick">The guest types and saves</p><div class="field"><b>AB</b><span>Save initials</span></div></div>
+  <div class="card why in" style="--at:2.6s" id="why"></div>
+  <p class="tag disp in" id="t1" style="--at:1s">The phone, before the fix</p>
+  <div class="phone p1 in" id="b1" style="--at:1s"><div><iframe id="old" title="before"></iframe></div></div>
+  <i class="hand pop" id="r1" style="--at:2.4s"></i>
+  <p class="tag disp in" id="t2" style="--at:.6s">After the fix</p>
+  <div class="phone p2 in" id="b2" style="--at:.6s"><div><iframe id="new" title="after"></iframe></div></div>
+  <i class="hand good pop" id="r2" style="--at:1.8s"></i>
+</section>
+
+<script src="/booth/qrcodegen.js"></script>
+<script src="/booth/booth-logic.js"></script>
+<script>
+  const q = new URLSearchParams(location.search), scene = q.get('s') || 'story', $ = (id) => document.getElementById(id)
+  for (const c of ['still', 'hold']) if (q.has(c)) document.documentElement.classList.add(c)
+  $(scene).classList.add('on')
+  const text = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.text() })
+  const local = (link) => '/booth/postcard.html' + link.slice(link.indexOf('#'))   // the same page and the same link text, from this PC
+  async function go() {
+    if (scene === 'phone') {
+      const link = q.get('link'), rows = GullpostLogic.qrRows(link), dot = 8, c = $('code'); c.width = c.height = rows.length * dot
+      const pen = c.getContext('2d'); pen.fillStyle = '#fff'; pen.fillRect(0, 0, c.width, c.height); pen.fillStyle = '#000'
+      rows.forEach((row, y) => [...row].forEach((dark, x) => { if (dark === '1') pen.fillRect(x * dot, y * dot, dot, dot) }))
+      $('page').src = local(link)
+    }
+    if (scene === 'offline') { $('shot-game').src = '/take/shot-game.jpg'; $('shot-board').src = '/take/shot-board.jpg'; $('requests').textContent = q.get('requests')
+      const rows = JSON.parse(await text('/docs/e2e-results.json')).rows; $('checks').textContent = rows.length; $('passed').textContent = rows.filter((r) => r.result === 'PASS').length }
+    if (scene === 'outside') {
+      const rows = (await text('/docs/OUTSIDE-CHECK.md')).split('\n').map((l) => l.match(/^\| (\d+) \| (\d+) \| (\d+) \|/)).filter(Boolean)
+      $('rows').innerHTML = rows.map((r, i) => `<tr class="in" style="--at:${(.8 + i * .22).toFixed(2)}s"><td>${r[1]}</td><td>${r[2]} bytes</td><td>${r[3]} bytes</td><td><i class="mark${r[2] === r[3] ? '' : ' bad'}" style="font-style:normal">${r[2] === r[3] ? '&#10003;' : '&#10005;'}</i></td></tr>`).join('')
+      $('all').textContent = rows.length; $('hit').textContent = rows.filter((r) => r[2] === r[3]).length
+    }
+    if (scene === 'tools') {
+      const rows = (await text('/docs/JETBRAINS-LOG.md')).split('\n').filter((l) => l.startsWith('| 2026') && !/read only the loose fault report|nothing to read/.test(l))   // a run that read no code does not count
+      $('tasks').textContent = rows.filter((l) => l.includes('| Junie task (')).length; $('reviews').textContent = rows.filter((l) => l.includes('| Junie review (')).length
+    }
+    if (scene === 'fault') {
+      const fixed = q.has('fixed')
+      $('why').innerHTML = fixed
+        ? '<h2>Now the game reads the code again when the name changes.</h2><p class="quiet">The new test failed first. With the fix it passes.</p><div class="test"><span class="mark">&#10003;</span><span>QR rows are read again after the guest adds initials</span></div>'
+        : '<h2>The code still held the old name.</h2><p class="quiet">The game had read the code only once. The board and the card on the screen were right.</p><div class="test"><span class="mark bad">&#10005;</span><span>QR rows are read again after the guest adds initials</span></div>'
+      if (fixed) { $('fault').classList.add('both'); $('t1').textContent = 'Before'; for (const e of [$('t1'), $('b1'), $('r1'), document.querySelector('#fault .bar')]) { e.style.animation = 'none'; e.style.opacity = 1; e.style.transform = 'none' } }
+      else for (const n of ['t2', 'b2', 'r2']) $(n).remove()
+      const wait = () => new Promise((r) => setTimeout(r, 50))
+      const show = async (n, frame, link) => {   // the real postcard page in a phone, and a ring around the name on it
+        const page = $(frame), box = $('b' + n), k = 1.0411; page.src = local(link); $('t' + n).style.left = box.offsetLeft + 'px'
+        await new Promise((r) => { page.onload = r })
+        const f = page.contentDocument, name = f.getElementById('postcard-alias')
+        for (let i = 0; i < 80 && !name.textContent.trim(); i++) await wait()
+        await f.fonts.ready
+        const words = f.createRange(); words.selectNodeContents(name); const a = words.getBoundingClientRect()
+        $('r' + n).style.cssText += `;left:${box.offsetLeft + 17 + a.left * k - 18}px;top:${box.offsetTop + 17 + a.top * k - 9}px;width:${a.width * k + 36}px;height:${a.height * k + 14}px`
+      }
+      await show(1, 'old', q.get('old')); if (fixed) await show(2, 'new', q.get('link'))
+    }
+    await document.fonts.ready
+    window.__ready = true
+  }
+  go().catch((e) => { document.title = 'SCENE FAILED ' + e.message; throw e })
+</script>
+</body>
+</html>

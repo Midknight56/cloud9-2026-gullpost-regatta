@@ -676,7 +676,7 @@ async function runViewport(browser, width, height, server) {
 			for (let elapsed = 0; await phase(game) === "play" && elapsed < 48000; elapsed += 5000) await fastForward(game, board, 5000);
 			const completed = await phase(game) === "results";
 			const practiceResult = completed ? await game.evaluate(() => Gullpost.state().label) : "no results screen";
-			await fastForward(game, board, 8200);
+			await fastForward(game, board, 15200);  // the score screen stays 15 seconds
 			const countAfter = await board.evaluate(() => GullpostBoard.readBoard().then((items) => items.length));
 			assert.equal(completed, true, `practice did not complete its route: ${practiceResult}`);
 			assert.match(practiceResult, /Practice\s+·\s+no daily ranking/, `practice result was not unranked: ${practiceResult}`);
@@ -927,7 +927,7 @@ async function main() {
 			await stopped;
 		}
 		await fs.rm(matrixPath, { force: true });
-		if (temporaryExtract) await fs.rm(temporaryExtract, { recursive: true, force: true });
+		if (temporaryExtract) await fs.rm(temporaryExtract, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });  // Windows can hold the folder for a moment
 	}
 	const lines = ["| Row | Viewport | Result | Measurement or failure |", "| --- | --- | --- | --- |"];
 	rows.sort((first, second) => first.viewport.localeCompare(second.viewport) || first.row - second.row);

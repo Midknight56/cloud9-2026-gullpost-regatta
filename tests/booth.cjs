@@ -358,7 +358,8 @@ async function main() {
 			assert.equal(data.audio.frames*2,pcm.length);
 			assert.equal(data.voices.started,data.voices.ended,"No active sample sources after master mute");
 			const peak = (from,to) => Math.max(...data.audio.blocks.filter(b=>b.t>=from && b.t<to).map(b=>b.peak));
-			const cues = data.events.filter(e=>e.phase==="cue");
+			// The first event of each start card: its words change once more when the key is up.
+			const cues = data.events.filter((e,i,all)=>e.phase==="cue" && all[i-1]?.phase!=="cue");
 			const paused = data.events.find(e=>e.phase==="paused");
 			const reset = data.events.find(e=>e.t>cues[1].t && e.phase==="attract");
 			const end = data.audio.blocks.at(-1).t;

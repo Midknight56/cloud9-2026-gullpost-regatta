@@ -2,176 +2,203 @@
 
     python docs/film/assemble.py <films folder>
 
-Cuts between the recorded pages (game, second screen board, postcard page, the repo files), burns in captions and
-writes the exact .srt from the same times. The game's own sound is kept. The voice is added afterwards
-with a free text to speech model. Run from the repo root.
+Cuts between the recorded pages (game, second screen, staff page) and the drawn scenes, moves the camera with one slow zoom
+at most in each shot, burns in the captions and writes the exact .srt from the same times. The game's own sound is kept, and
+the game's own tune plays under the drawn scenes. The voice is added afterwards with a free text to speech model.
 """
 import bisect
 import json
-import os
 import re
 import shutil
 import subprocess
 import sys
+import wave
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import numpy as np
+from PIL import ImageFont
+
+from tune import RATE, tune
 
 if len(sys.argv) < 2:
     sys.exit("Usage: python docs/film/assemble.py <films folder>")
-OUT = Path(sys.argv[1])
+OUT = Path(sys.argv[1]).resolve()
 REPO = Path(__file__).resolve().parents[2]
 FFMPEG = shutil.which("ffmpeg") or sys.exit("ffmpeg is not on the PATH")
 FPS = 30
-marks = json.loads((OUT / "marks.json").read_text())
-T0 = marks["t0"]
-M = marks["mark"]
-END = M["end-game"]
+data = json.loads((OUT / "marks.json").read_text())
+M = data["mark"]
+shots = []  # name, source, first second in the take, seconds, zoom (starts after, size, x and y of the point in the middle)
 
 
 def run(*args):
-    subprocess.run([FFMPEG, "-v", "error", "-y", *map(str, args)], check=True)
+    subprocess.run([FFMPEG, "-v", "error", "-nostdin", "-y", *map(str, args)], check=True, cwd=OUT)
 
 
-def frames(name):
-    data = json.loads((OUT / f"{name}.frames.json").read_text())["frames"]
-    return [t for t, _ in data], [f for _, f in data]
+def shot(name, source, start, seconds, zoom=None):
+    shots.append((name, source, start, round(seconds * FPS) / FPS, zoom))
 
 
-def clip(name, start_abs, seconds, label):
-    """A constant 30 per second clip of one recorded page, from absolute time start_abs."""
-    times, files = frames(name)
-    folder = OUT / "frames" / name
-    listing = OUT / f"{label}.txt"
-    lines = []
-    ticks = round(seconds * FPS)
-    for i in range(ticks):
-        at = start_abs + i / FPS
-        k = max(0, bisect.bisect_right(times, at) - 1)
-        lines.append(f"file '{(folder / files[k]).as_posix()}'\nduration {1 / FPS:.6f}")
-    lines.append(f"file '{(folder / files[max(0, bisect.bisect_right(times, start_abs + seconds) - 1)]).as_posix()}'")
-    listing.write_text("\n".join(lines))
-    target = OUT / f"{label}.mp4"
-    if os.environ.get("REUSE") and target.exists():
-        return target
-    # The last listed frame has no duration of its own and would add one frame to every clip (0.033 s per cut, about 0.47 s
-    # over the film), so the picture would drift behind the captions, the voice and the game sound. The frame count fixes that.
-    run("-f", "concat", "-safe", "0", "-i", listing, "-vf", f"fps={FPS},scale=1920:1080,format=yuv420p", "-frames:v", ticks,
-        "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", "-an", target)
-    listing.unlink()
-    return target
+def film_time(name, take_time=None, after=0.0):
+    """When the film shows this moment of the take. Without a take time: the start of the shot."""
+    begin = 0.0
+    for label, _, start, seconds, _ in shots:
+        if label == name:
+            return begin + (take_time - start if take_time is not None else 0) + after
+        begin += seconds
+    raise KeyError(name)
 
 
-segments = []  # (label, name, start_abs, seconds)
+P1, P2 = M["press1"], M["press2"]
+shot("story", "story", M["story"], 9.6)
+shot("run", "game", P1 - 8.9, 8.9 + 16.9)                                     # the title, the start, two landings, the breeze
+shot("miss", "game", P1 + 16.9, 5.3, (2.1, 1.4, 0.17, 0.6))                    # stop 4: the gull's advice
+shot("rest", "game", P1 + 22.2, M["results1"] - P1 - 22.2)                     # stops 5 to 8
+shot("card", "game", M["results1"], M["saved"] + 1.4 - M["results1"], (3.6, 1.5, 0.433, 0.333))   # the postcard, then the initials
+shot("board", "board", M["saved"] - 1.3, 4.2, (0.9, 1.3, 0.5, 0.34))
+shot("phone", "phone", M["phone"], 6.4)
+shot("next", "game", P2 - 1.7, 6.4)
+shot("last", "game", P2 + 37.0, M["results2"] + 2.3 - P2 - 37.0)
+shot("first place", "board", M["results2"] - 0.45, 4.6, (1.5, 1.3, 0.5, 0.34))
+shot("reset", "game", M["reset"] - 2.2, 4.9)
+shot("practice", "game", M["practice"] + 1.7, 8.6)
+shot("staff", "staff", M["staff"], M["cleared"] + 0.1 - M["staff"], (1.3, 1.7, 0.5, 0.5))
+shot("cleared", "staff", M["cleared"] + 0.1, 2.4)
+shot("offline", "offline", M["offline"], 10.4)
+shot("outside", "outside", M["outside"], 6.4)
+shot("tools", "tools", M["tools"], 11.2)
+shot("fault", "fault", M["fault"], 6.6)
+shot("fixed", "fixed", M["fixed"], 6.0)
+shot("close", "game", M["title"] + 0.6, 5.0)
+total = sum(s[3] for s in shots)
 
-
-def game_cut(label, source, a, b):
-    """Part of the first take: a to b seconds after the take began."""
-    segments.append((label, source, T0 + a, b - a))
-
-
-# the first take, always continuous in time, so the game sound stays in step
-game_cut("s01", "game", 0.0, 46.5)
-game_cut("s02", "board", 46.5, 50.136)
-game_cut("s03", "card", 50.136, 56.0)
-game_cut("s04", "game", 56.0, 101.5)
-game_cut("s05", "board", 101.5, 105.0)
-game_cut("s06", "game", 105.0, END)
-viewer = [("v-e2e", 10), ("v-state", 5), ("v-outside", 6), ("v-task", 5.5), ("v-log", 5), ("v-guidelines", 4), ("v-air", 6.5), ("v-rider", 5.5)]
-for name, seconds in viewer:
-    times, _ = frames(name)
-    segments.append((name, name, times[0] + 0.15, seconds))
-segments.append(("s99", "game", T0 + 0.0, 5.5))  # the close: the product, working, from the first take
-
-parts = []
-for label, source, start, seconds in segments:
-    parts.append(clip(source, start, seconds, label))
-silent = OUT / "silent.mp4"
-(OUT / "concat.txt").write_text("\n".join(f"file '{p.as_posix()}'" for p in parts))
-run("-f", "concat", "-safe", "0", "-i", OUT / "concat.txt", "-c", "copy", silent)
-total = sum(round(s * FPS) for *_, s in segments) / FPS   # whole frames: the sound is exactly as long as the picture
-
-log = (REPO / "docs" / "JETBRAINS-LOG.md").read_text(encoding="utf-8")
-rows = [row for row in log.splitlines() if row.startswith("| 2026") and "read only the loose fault report" not in row and "nothing to read" not in row]  # a run that read no code does not count
-tasks = sum("| Junie task (" in row for row in rows)
-reviews = sum("| Junie review (" in row for row in rows)
-rider = re.search(r"with ([\d,]+) reports", (REPO / "docs" / "RIDER.md").read_text(encoding="utf-8")).group(1)  # the newest run is the first section
-cum = {}
-pos = 0.0
-for label, _, _, seconds in segments:
-    frames_here = round(seconds * FPS) / FPS
-    cum[label] = (pos, pos + frames_here)
-    pos += frames_here
-
-captions = [
-    (0.0, 4.6, "Gullpost Regatta: a one tap mail drop game for a Cloud9 booth."),
-    (4.6, 9.6, "Tap once. The bag swings, so lead the moving ferry."),
-    (9.6, 14.6, "A booth game must teach itself in seconds, then hand over to the next guest."),
-    (14.6, 22.0, "Cloud9's own booth game, the AWS Aim Trainer, generated 83 leads. Source: Cloud9 case study."),
-    (22.0, 28.0, "Lead the target. The same timing as a skillshot."),
-    (28.0, 34.5, "Eight ferries, one tap each. The wind card shows where the breeze pushes the bag."),
-    (34.5, 41.0, "A direct hit on the hatch scores 100. The rest of the deck scores 60."),
-    (41.0, 46.5, "The postcard shows points, total miss and a QR code. Top ten add initials."),
-    (46.5, 50.1, "The second screen board updates by itself."),
-    (50.1, 56.0, "Scan this code and the same postcard opens on your phone."),
-    (56.0, 62.0, "Next guest. A second visitor starts at once, with nothing carried over."),
-    (62.0, 69.0, "Eight ferries, each on its own path. A run takes about 42 seconds."),
-    (69.0, 76.0, "On the Booth setting the last four ferries have a wider deck, so late ferries stay winnable."),
-    (76.0, 83.0, "Everything runs offline from the booth PC. The tests block every network request."),
-    (83.0, 92.5, "Every landing shows its distance from the hatch, in plain units."),
-    (92.5, 98.0, "The gull cheers a hit, winks at a catch and gasps at a miss."),
-    (98.0, 101.5, "Second visitor done: new name, new QR code."),
-    (101.5, 105.0, "Both guests ranked. Ties go to total miss."),
-    (105.0, 108.4, "After eight seconds the screen resets by itself."),
-    (108.4, END, "Practice shows the projected path. It never touches the board."),
-    (cum["v-e2e"][0], cum["v-e2e"][1], "We tested the packaged build end to end: 36 of 36 checks pass at 1280 by 720 and 1920 by 1080."),
-    (cum["v-state"][0], cum["v-state"][1], "All 57,697 model checks pass."),
-    (cum["v-outside"][0], cum["v-outside"][1], "The QR encoder matches a public capacity table, 10 of 10."),
-    (cum["v-task"][0], cum["v-task"][1], "JetBrains Junie took its work from task files like this one."),
-    (cum["v-log"][0], cum["v-log"][1], f"Every Junie run is logged: {tasks} tasks and {reviews} reviews."),
-    (cum["v-guidelines"][0], cum["v-guidelines"][1], "Junie's guidelines keep commits clean and tests first."),
-    (cum["v-air"][0], cum["v-air"][1], "JetBrains Air hunted for a fault our tests had missed. It found one, and fixed it."),
-    (cum["v-rider"][0], cum["v-rider"][1], f"Rider checked the Godot project: {rider} reports, triaged."),
-    (cum["s99"][0], cum["s99"][1], "Gullpost Regatta. Open source and ready for the booth."),
+T = film_time
+captions = [  # from, to, words. The words between stars are in the sun yellow of the game.
+    (0.0, 5.0, "In 1874, Captain Westcott rowed out to *ships that did not stop*."),
+    (5.0, 9.4, "The crew lowered *a bucket*. He filled it while the ship moved on."),
+    (T("run"), T("run") + 4.6, "Gullpost Regatta makes that a *one tap game* for a Cloud9 booth."),
+    (T("run") + 4.6, T("run", P1 + 0.7), "A booth game must *teach itself in seconds*, then hand over to the next guest."),
+    (T("run", P1 + 0.7), T("run", P1 + 5.3), "The bag swings and the ferry moves. So *lead the target*, like a skillshot."),
+    (T("run", P1 + 5.3), T("run", P1 + 7.9), "The hatch scores *100 points*."),
+    (T("run", P1 + 8.4), T("run", P1 + 11.2), "The rest of the deck scores *60*."),
+    (T("run", P1 + 11.8), T("run", P1 + 16.8), "From the third ferry on, *a breeze* pushes the bag. The wind card shows where."),
+    (T("miss", P1 + 18.2), T("miss", P1 + 22.2), "After a miss, the gull says if you should *press sooner or later*."),
+    (T("rest") + 0.2, T("rest") + 4.4, "On the Booth setting, *the last four ferries* have a wider deck."),
+    (T("rest") + 5.4, T("rest") + 12.0, "A slow PC stays fair: the same press scores the same at *30, 60 or 120 frames a second*."),
+    (T("rest") + 13.6, T("rest") + 17.2, "A run is eight ferries, *about 42 seconds*."),
+    (T("card") + 0.2, T("card") + 4.5, "Then comes *a postcard*: the points, the rank and a QR code."),
+    (T("card") + 4.5, T("board"), "A guest in the top ten *adds initials*."),
+    (T("board"), T("phone"), "The board on *the second screen* updates by itself."),
+    (T("phone") + 0.1, T("next"), "Scan the code, and *the postcard opens on a phone*. No app, no account."),
+    (T("next") + 0.1, T("next") + 4.6, "*The next guest* starts with one press. Nothing is carried over."),
+    (T("last", M["results2"] - 0.7), T("reset"), "This guest scores *720* and takes *first place*."),
+    (T("reset") + 0.1, T("practice"), "If nobody presses, the title comes back *after 15 seconds*."),
+    (T("practice") + 0.05, T("practice") + 4.4, "*Practice* draws the path of the bag. It never touches the board."),
+    (T("staff") + 0.3, T("offline") - 0.2, "At the end of the day, *staff clear the board* with a PIN."),
+    (T("offline") + 0.1, T("offline") + 5.1, "One PC runs it all. This recording made *0 requests to the internet*."),
+    (T("offline") + 5.1, T("outside"), "Our test plays *100 guests in a row*: {passed} of {rows} checks pass."),
+    (T("outside") + 0.1, T("tools"), "The QR encoder matches a public capacity table, *10 of 10*."),
+    (T("tools") + 0.1, T("tools") + 6.4, "JetBrains *Junie* did {tasks} tasks and {reviews} reviews. *Rider* checked the whole project."),
+    (T("tools") + 6.4, T("fault"), "Then *JetBrains Air* found four faults that every test had missed."),
+    (T("fault") + 0.1, T("fixed"), "One of the four: a guest saved AB, but *the phone still showed a bird name*."),
+    (T("fixed") + 0.1, T("close"), "Now *the game reads the code again*, and the new test passes."),
+    (T("close") + 0.1, total, "Gullpost Regatta: *one tap, eight ferries, next guest*."),
 ]
+rows = [r for r in (REPO / "docs" / "JETBRAINS-LOG.md").read_text(encoding="utf-8").splitlines()
+        if r.startswith("| 2026") and not re.search("read only the loose fault report|nothing to read", r)]  # a run that read no code does not count
+count = {"tasks": sum("| Junie task (" in r for r in rows), "reviews": sum("| Junie review (" in r for r in rows)}
+tests = [r["result"] for r in json.loads((REPO / "docs" / "e2e-results.json").read_text(encoding="utf-8"))["rows"]]
+count |= {"passed": tests.count("PASS"), "rows": len(tests)}
+captions = [(a, b, text.format(**count)) for a, b, text in captions]
+SIZE = 43
+letters = ImageFont.truetype(str(REPO / "art" / "fonts" / "Fredoka-600.ttf"), SIZE)
+for (a, b, text), after in zip(captions, captions[1:] + [(total + 1, 0, "")]):
+    assert a < b <= after[0] + 1e-6, ("caption times", text)
+    assert letters.getlength(text.replace("*", "")) < 1800, ("too wide", text)
 
 
-def stamp(t):
-    h, rest = divmod(t, 3600)
-    m, s = divmod(rest, 60)
-    return f"{int(h):02d}:{int(m):02d}:{int(s):02d},{int(round((s - int(s)) * 1000)):03d}".replace(",1000", ",999")
+def clip(item):
+    """One shot: the page as 90 percent of the frame, over a dark, soft copy of itself. The captions stand in the free band below."""
+    number, (name, source, start, seconds, zoom) = item
+    listed = json.loads((OUT / f"{source}.frames.json").read_text())["frames"]
+    times, files = [t for t, _ in listed], [f for _, f in listed]
+    ticks = round(seconds * FPS)
+    lines = []
+    for i in range(ticks + 1):
+        k = max(0, bisect.bisect_right(times, start + i / FPS) - 1)
+        lines.append(f"file 'frames/{source}/{files[k]}'" + (f"\nduration {1 / FPS:.6f}" if i < ticks else ""))
+    (OUT / f"shot{number:02d}.txt").write_text("\n".join(lines))
+    front = "scale=1728:972:flags=lanczos"
+    if zoom:
+        at, size, x, y = zoom
+        ease = f"st(0,clip((on/{FPS}-{at})/0.9,0,1));1+{size - 1:.3f}*ld(0)*ld(0)*(3-2*ld(0))"
+        front = (f"scale=3456:1944:flags=lanczos,zoompan=z='{ease}':x='clip({x}*iw-iw/zoom/2,0,iw-iw/zoom)':y='clip({y}*ih-ih/zoom/2,0,ih-ih/zoom)'"
+                 f":d=1:s=1728x972:fps={FPS}")
+    graph = (f"[0:v]fps={FPS},split[a][b];[b]scale=480:270,boxblur=12:2,scale=1920:1080,eq=brightness=-0.22:saturation=0.85[soft];"
+             f"[a]{front}[page];[soft][page]overlay=96:10,format=yuv420p[out]")
+    # The last listed picture has no time of its own and would add one picture to every shot. The picture count stops that.
+    run("-f", "concat", "-safe", "0", "-i", f"shot{number:02d}.txt", "-filter_complex", graph, "-map", "[out]", "-frames:v", ticks,
+        "-c:v", "libx264", "-crf", "15", "-preset", "veryfast", "-an", f"shot{number:02d}.mp4")
 
 
-srt = OUT / "film.srt"
-srt.write_text("\n\n".join(f"{i}\n{stamp(a)} --> {stamp(b - 0.05)}\n{text}" for i, (a, b, text) in enumerate(captions, 1)) + "\n", encoding="utf-8")
+with ThreadPoolExecutor(4) as pool:
+    list(pool.map(clip, enumerate(shots)))
+(OUT / "concat.txt").write_text("\n".join(f"file 'shot{n:02d}.mp4'" for n in range(len(shots))))
+run("-f", "concat", "-safe", "0", "-i", "concat.txt", "-c", "copy", "silent.mp4")
 
-# the game sound: normalised, padded with silence to the film length
-audio = OUT / "sound.wav"
-run("-i", OUT / "game.webm", "-af", "loudnorm=I=-22:TP=-3:LRA=8,aresample=48000:async=1:first_pts=0,apad", "-ac", "2", "-t", f"{total:.6f}", audio)
-# loudnorm starts its output 2 ms late. The resample fills that gap with silence, then endless silence follows and the cut at
-# the film length makes the sound exactly as long as the picture.
-
-film = OUT / "gullpost-regatta-silent-voice.mp4"
-# The picture is 90 percent of the frame, over a dark, soft copy of itself. The captions stand in the free band below it, so they
-# never lie over a button, a score or a mask.
-# While the postcard page shows, its QR code stands beside it, large enough to scan from the film.
-CODE = f"overlay=118:280:enable='between(t,{cum['s03'][0]:.3f},{cum['s03'][1] - 0.02:.3f})'"
-LAYOUT = ("[0:v]split[front][back];[back]scale=480:270,boxblur=12:2,scale=1920:1080,eq=brightness=-0.22:saturation=0.85[soft];"
-          "[front]scale=1728:972:flags=lanczos[small];[soft][small]overlay=96:10[page];" + f"[page][2:v]{CODE},ass=film.ass[out]")
+# The sound: the game where the game is on the screen, the game's tune under the title and the drawn scenes.
+raw = subprocess.run([FFMPEG, "-v", "error", "-i", "game.webm", "-ac", "2", "-ar", str(RATE), "-f", "f32le", "-"], cwd=OUT, capture_output=True, check=True).stdout
+game = np.frombuffer(raw, dtype="<f4").reshape(-1, 2)
+bed = np.zeros((round(total * RATE), 2), dtype="float64")
 
 
-def ass_time(t):
-    h, rest = divmod(t, 3600)
-    m, sec = divmod(rest, 60)
-    return f"{int(h)}:{int(m):02d}:{sec:05.2f}"
+def lay(sound, begin, gain, fade):
+    """Puts a sound into the film at `begin` seconds, with a soft start and end."""
+    first = round(begin * RATE)
+    sound = np.array(sound[: len(bed) - first], dtype="float64")
+    n = min(round(fade * RATE), len(sound) // 2)
+    ramp = np.linspace(0, 1, n)[:, None]
+    sound[:n] *= ramp
+    sound[len(sound) - n:] *= ramp[::-1]
+    bed[first:first + len(sound)] += sound * gain
 
 
-# captions as ASS so the size is in real pixels of the 1920 x 1080 picture
-head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nWrapStyle: 0\n\n[V4+ Styles]\n"
+loud = np.abs(game).max()
+for name, source, start, seconds, _ in shots:
+    if name == "close" or source not in ("game", "board"):
+        continue
+    first = round((start - M["sound"]) * RATE)
+    lay(game[max(0, first): first + round(seconds * RATE)], film_time(name), 0.5 / loud, 0.06)
+music = np.repeat(tune(total)[:, None], 2, axis=1)
+for begin, end in ((0.0, T("run", P1 + 0.8)), (T("phone"), T("next") + 0.5), (T("staff"), total)):
+    lay(music[round(begin * RATE): round(end * RATE)], begin, 0.16, 0.7)
+with wave.open(str(OUT / "bed.wav"), "wb") as out:
+    out.setnchannels(2)
+    out.setsampwidth(2)
+    out.setframerate(RATE)
+    out.writeframes((np.clip(bed, -1, 1) * 32767).astype("<i2").tobytes())
+
+
+def clock(t, comma):
+    whole = round(t * 1000)
+    text = f"{whole // 3600000:02d}:{whole // 60000 % 60:02d}:{whole // 1000 % 60:02d}"
+    return f"{text},{whole % 1000:03d}" if comma else f"{text[1:]}.{whole % 1000 // 10:02d}"
+
+
+(OUT / "film.srt").write_text("\n\n".join(f"{i}\n{clock(a, True)} --> {clock(b - 0.05, True)}\n{text.replace('*', '')}" for i, (a, b, text) in enumerate(captions, 1)) + "\n", encoding="utf-8")
+(OUT / "fonts").mkdir(exist_ok=True)
+shutil.copy2(REPO / "art" / "fonts" / "Fredoka-600.ttf", OUT / "fonts")
+head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nWrapStyle: 2\n\n[V4+ Styles]\n"
         "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding\n"
-        "Style: Cap,Segoe UI,40,&H00FFFFFF,&H00FFFFFF,&H4A140E08,&H4A140E08,-1,0,0,0,100,100,0,0,3,14,0,2,60,60,26,1\n\n"
+        f"Style: Cap,{' '.join(letters.getname())},{round(SIZE * 1.21)},&H00FFFFFF,&H00FFFFFF,&H005A2B1B,&H005A2B1B,0,0,0,0,100,100,0,0,1,5,0,2,40,40,20,1\n\n"
         "[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n")
-events = "".join(f"Dialogue: 0,{ass_time(a)},{ass_time(b - 0.05)},Cap,,0,0,0,,{text}\n" for a, b, text in captions)
-(OUT / "film.ass").write_text(head + events, encoding="utf-8")
-os.chdir(OUT)
-run("-i", "silent.mp4", "-i", "sound.wav", "-i", "code.png", "-filter_complex", LAYOUT, "-map", "[out]", "-map", "1:a", "-c:v", "libx264", "-crf", "17", "-preset", "medium",
-    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", film.name)
-print(json.dumps({"seconds": round(total, 2), "film": str(film), "captions": len(captions), "tasks": tasks, "reviews": reviews}))
+key = lambda text: re.sub(r"\*(.+?)\*", r"{\\c&H3FD2FF&}\1{\\c&HFFFFFF&}", text)
+(OUT / "film.ass").write_text(head + "".join(f"Dialogue: 0,{clock(a, False)},{clock(b - 0.05, False)},Cap,,0,0,0,,{key(text)}\n" for a, b, text in captions), encoding="utf-8")
+name = "gullpost-regatta-silent-voice.mp4"
+run("-i", "silent.mp4", "-i", "bed.wav", "-vf", "ass=film.ass:fontsdir=fonts", "-af", "loudnorm=I=-25:TP=-4:LRA=9,aresample=48000", "-c:v", "libx264", "-crf", "17", "-preset", "medium",
+    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", f"{total:.6f}", "-movflags", "+faststart", name)
+for part in OUT.glob("shot??.*"):
+    part.unlink()
+(OUT / "times.json").write_text(json.dumps({s[0]: round(film_time(s[0]), 2) for s in shots}, indent=1))
+print(json.dumps({"seconds": round(total, 2), "film": name, "captions": len(captions), **count, "phone": round(T("phone"), 1)}))
