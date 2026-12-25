@@ -59,6 +59,78 @@ async function reloadedSeat(browser) {
 	report.passed.push("A reload keeps the play seat, and a copied tab gets none");
 }
 
+// The browser keeps a page that the guest leaves, for the Back button. That page sleeps. Safari lets every other page wait behind
+// a store job of a sleeping page, so the page stops its open jobs, starts no new one, and goes on when it wakes.
+async function sleepingPage(browser) {
+	const profile = await offline(browser);
+	await profile.addInitScript(() => {
+		const begin = IDBDatabase.prototype.transaction;
+		window.boothJobs = [];
+		IDBDatabase.prototype.transaction = function(...names) {
+			const work = begin.apply(this,names);
+			if (this.name === "gullpost-regatta-scores") {
+				const job = { asleep:window.boothAsleep === true,end:"" };
+				window.boothJobs.push(job);
+				for (const end of ["complete","abort"]) work.addEventListener(end,() => { job.end ||= end; });
+			}
+			return work;
+		};
+	});
+	for (const address of ["/","/board.html"]) {
+		const page = await profile.newPage();
+		page.on("pageerror",error=>report.errors.push(error.message));
+		await page.goto(origin+address);
+		const ready = () => page.waitForFunction((game) => game ? document.documentElement.dataset.lease === "active"
+			: document.getElementById("status").textContent === "No completed mail runs today.",address === "/");
+		await ready();
+		const slept = await page.evaluate(async () => {
+			const first = window.boothJobs.length;
+			window.boothRead = GullpostBoard.readBoard();
+			while (window.boothJobs.length === first) await Promise.resolve();
+			window.boothAsleep = true;
+			window.dispatchEvent(new PageTransitionEvent("pagehide",{ persisted:true }));
+			await new Promise((resolve) => setTimeout(resolve,1600));
+			return { open:window.boothJobs[first].end,started:window.boothJobs.filter((job) => job.asleep).length };
+		});
+		assert.deepEqual(slept,{ open:"abort",started:0 },address+" keeps store jobs while the page sleeps");
+		const woke = await page.evaluate(async () => {
+			window.boothAsleep = false;
+			window.dispatchEvent(new PageTransitionEvent("pageshow",{ persisted:true }));
+			return window.boothRead;
+		});
+		assert.deepEqual(woke,[],address+" loses a read that the sleep stopped");
+		await ready();
+		await page.close();
+	}
+
+	// The guest leaves in the moment of the save. The score is on the board after the page wakes.
+	const game = await profile.newPage();
+	game.on("pageerror",error=>report.errors.push(error.message));
+	await game.goto(origin+"/");
+	await game.waitForFunction(() => document.documentElement.dataset.lease === "active");
+	const run = await game.evaluate(() => JSON.parse(Gullpost.start(false)).run);
+	await game.clock.setFixedTime(new Date(await game.evaluate(() => Date.now())+42000));
+	await game.waitForTimeout(1350);
+	const kept = await game.evaluate(async ({id,distance,stamps}) => {
+		const first = window.boothJobs.length;
+		const saving = Gullpost.finish(id,800,8,8,8,distance,stamps);
+		while (window.boothJobs.length === first) await Promise.resolve();
+		window.boothAsleep = true;
+		window.dispatchEvent(new PageTransitionEvent("pagehide",{ persisted:true }));
+		await new Promise((resolve) => setTimeout(resolve,400));
+		const open = window.boothJobs[first].end;
+		window.boothAsleep = false;
+		window.dispatchEvent(new PageTransitionEvent("pageshow",{ persisted:true }));
+		await saving;
+		return { open,status:Gullpost.result(id),rows:(await GullpostBoard.readBoard()).length };
+	},{id:run,distance:perfectDistance,stamps:perfectStamps});
+	assert.equal(kept.open,"abort");
+	assert.equal(kept.rows,1,"The sleep lost a score: "+kept.status);
+	assert.match(kept.status,/Daily rank #1/);
+	await profile.close();
+	report.passed.push("A page that the browser keeps for the Back button holds no store job while it sleeps, and goes on when it wakes. A score that it was saving is saved then");
+}
+
 async function guestNavigation(context,game,board) {
 	const guide = await context.newPage();
 	try {
@@ -232,6 +304,7 @@ async function main() {
 		await game.waitForFunction(()=>document.documentElement.dataset.lease === "active",null,{timeout:3500});
 		report.passed.push("A stale finish cannot write after seat transfer and an abandoned seat recovers");
 		await reloadedSeat(browser);
+		await sleepingPage(browser);
 
 		const blocked = await offline(browser);
 		await retention.prepare(blocked,origin);

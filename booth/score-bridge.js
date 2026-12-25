@@ -14,6 +14,8 @@
 	const activeRuns = new Map();
 	const runAliases = new Map();
 	const savedRows = new Map();
+	const openJobs = new Set();
+	const STOPPED = Error("The page went to sleep");
 	const resultMessages = new Map();
 	let config = GullpostLogic.parseConfig({});
 	let hasGoodConfig = false;
@@ -25,6 +27,9 @@
 	let lease = "pending";
 	let lastRun = "";
 	let latestState = {};
+	let asleep = false;
+	let awake = Promise.resolve();
+	let wake;
 	try {
 		notify = new BroadcastChannel(GAME + "-board");
 	} catch {
@@ -150,17 +155,61 @@
 
 	async function transact(tables, mode, change) {
 		const db = await database();
+		if (asleep) throw STOPPED;
 		return new Promise((resolve, reject) => {
 			const tx = db.transaction(tables, mode);
 			let value;
 			let failure;
-			tx.oncomplete = () => resolve(value);
-			tx.onabort = () => reject(failure || tx.error || Error("Score transaction aborted"));
+			const stop = () => {
+				tx.abort();
+				failure = STOPPED;
+			};
+			openJobs.add(stop);
+			tx.oncomplete = () => {
+				openJobs.delete(stop);
+				resolve(value);
+			};
+			tx.onabort = () => {
+				openJobs.delete(stop);
+				reject(failure || tx.error || Error("Score transaction aborted"));
+			};
 			Promise.resolve().then(() => change(tx)).then((result) => { value = result; }).catch((error) => {
+				if (failure) return;
 				failure = error;
 				tx.abort();
 			});
 		});
+	}
+
+	// The browser can keep a page that the guest leaves, for the Back button. That page sleeps at once, also in the middle of a
+	// store job. In Safari every other page then waits behind that job. So the page stops its jobs before it sleeps.
+	window.addEventListener("pagehide", (event) => {
+		if (!event.persisted || asleep) return;
+		asleep = true;
+		awake = new Promise((resolve) => { wake = resolve; });
+		for (const stop of openJobs) {
+			try {
+				stop();
+			} catch {
+				// This job is already at its end.
+			}
+		}
+	});
+	window.addEventListener("pageshow", () => {
+		asleep = false;
+		wake?.();
+	});
+
+	// A job that the sleep stopped starts again when the page wakes.
+	async function transactAwake(tables, mode, change) {
+		for (;;) {
+			try {
+				return await transact(tables, mode, change);
+			} catch (error) {
+				if (error !== STOPPED) throw error;
+				await awake;
+			}
+		}
 	}
 
 	async function claim() {
@@ -177,7 +226,8 @@
 				return true;
 			});
 			lease = owned ? "active" : "spectator";
-		} catch {
+		} catch (error) {
+			if (error === STOPPED) return lease;
 			lease = "temporary";
 		}
 		if (prior === "active" && lease !== "active") callback?.("lease");
@@ -245,15 +295,23 @@
 		}
 		const row = { game: GAME, version: VERSION, course: COURSE, day: ticket.day, id,
 			alias: ticket.alias, finished: finishTime, points, centered, caught, distance: roundedDistance, stamps };
-		try {
-			await transact(["state", "runs"], "readwrite", async (tx) => {
-				const holder = await request(tx.objectStore("state").get("booth"));
-				if (holder?.token !== sessionToken || holder.until < Date.now()) throw Error("Booth lease expired");
-				tx.objectStore("runs").add(row);
-			});
-		} catch {
-			resultMessages.set(id, "Temporary score · board write failed");
-			return;
+		for (let saved = false; !saved;) {
+			try {
+				await transact(["state", "runs"], "readwrite", async (tx) => {
+					const holder = await request(tx.objectStore("state").get("booth"));
+					if (holder?.token !== sessionToken || holder.until < Date.now()) throw Error("Booth lease expired");
+					tx.objectStore("runs").add(row);
+				});
+				saved = true;
+			} catch (error) {
+				if (error !== STOPPED) {
+					resultMessages.set(id, "Temporary score · board write failed");
+					return;
+				}
+				// The guest left in the moment of the save. When the page wakes, it takes its seat again and saves the score.
+				await awake;
+				await claim();
+			}
 		}
 		savedRows.set(id, row);
 		announce(row.day);
@@ -268,7 +326,7 @@
 
 	async function readBoard(day = localDay()) {
 		const key = [GAME, VERSION, COURSE, day];
-		const rows = await transact("runs", "readonly",
+		const rows = await transactAwake("runs", "readonly",
 			(tx) => request(tx.objectStore("runs").index("daily").getAll(key)));
 		return GullpostLogic.rankRows(rows);
 	}
@@ -277,7 +335,7 @@
 		const initials = GullpostLogic.cleanInitials(value);
 		const alias = GullpostLogic.initialsAlias(initials, id);
 		if (!alias || !savedRows.has(id)) return false;
-		const updated = await transact("runs", "readwrite", async (tx) => {
+		const updated = await transactAwake("runs", "readwrite", async (tx) => {
 			const store = tx.objectStore("runs");
 			const row = await request(store.get(id));
 			if (!row) return null;
@@ -367,7 +425,8 @@
 		});
 		window.addEventListener("pagehide", () => {
 			seatName("keep");
-			void relinquish();
+			// A page that sleeps keeps its seat for the few seconds of the lease.
+			if (!asleep) void relinquish();
 		});
 		window.addEventListener("pageshow", () => {
 			seatName("take");

@@ -228,6 +228,9 @@ async function main() {
 					await document.fonts.ready;
 					await Promise.all([document.fonts.load('700 24px "Lilita One"'), document.fonts.load('600 24px "Fredoka"')]);
 				});
+				// An iPhone draws a bare arrow sign as a blue picture. The mark U+FE0E behind the sign asks for the plain one.
+				const pictures = await page.evaluate(() => document.body.textContent.match(/[\p{Emoji}--[0-9#*\u00a9\u00ae\u2122]](?!\ufe0e)/gv) || []);
+				if (pictures.length) letterFailures.push(filename + " at " + width + ", an iPhone draws a picture for " + pictures.join(" "));
 				// Safari on an iPhone can make letters bigger by itself when the phone lies on its side. The pages ask it to leave them.
 				const letters = await page.evaluate(() => getComputedStyle(document.documentElement).textSizeAdjust);
 				if (letters !== "100%") letterFailures.push(filename + " at " + width + ", " + letters);
