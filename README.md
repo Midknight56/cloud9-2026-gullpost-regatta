@@ -12,7 +12,7 @@ Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their
 | --- | --- |
 | Technological Implementation | The 120 Hz flight model and [3,360-release audit](tests/run.gd). Three [WebStorm findings](AI_SHOWCASE.md) led to a test of what both screens show when the browser blocks score storage. [A fault hunt in JetBrains Air](docs/AIR-FAULT-HUNT.md) found that the QR code kept the old name after a guest saved initials. |
 | Design | Match each of eight harbor landmarks to its postcard stamp. Distance, shape and text explain each landing, even in silence. |
-| Potential Impact | A 42-second ranked round, automatic return at 50 seconds and a local spectator display. |
+| Potential Impact | A 42-second ranked round, automatic return at 57 seconds and a local spectator display. |
 | Quality of the Idea | Carry the bag's momentum while predicting an independently moving ferry and a steady breeze. |
 | Presentation | The running booth export, optional practice dots and a genuine score arriving on the second display. |
 
