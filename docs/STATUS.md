@@ -38,7 +38,7 @@ Each change has a check that failed before the repair, except the gull and the t
 | `node tests/launch_keys.cjs` | passes: Enter, Space, Tab and 1 in the initials bar, a run over midnight, a booth file that arrives late, the staff page in a folder of a site |
 | `node tests/host.cjs`, `look-pages.cjs`, `booth-input.cjs`, `booth-portrait.cjs`, `booth.cjs`, `booth-repeat.cjs` | pass on the 0.5.0 package |
 | `node tests/slow-pc.cjs` | a ranked run on a processor four times slower, with one picture held for 0.6 seconds, reaches the board; a break of 1.5 seconds pauses the run |
-| `node tests/booth-faults.cjs` | 19 offline cases, 0 errors, 0 outside requests |
+| `node tests/booth-faults.cjs` | 20 offline cases, 0 errors, 0 outside requests |
 | `node tests/e2e.cjs` | 36 of 36 rows pass, see [E2E.md](E2E.md) |
 
 Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,975,773 bytes, SHA-256 `92fe16f1464b0f51a11035defcf805d9742384e38dcb8e06725901acced5ed5f`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 994 reports, triaged.
