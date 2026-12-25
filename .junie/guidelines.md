@@ -9,7 +9,7 @@
 
 ## Test commands (run Godot with its own APPDATA folder)
 
-- `Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tests/run.gd` must print `57697 checks, 0 failures`.
+- `Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tests/run.gd` must print `57700 checks, 0 failures`.
 - Same for `res://tests/controls.gd`, `res://tests/difficulty.gd`, `res://tests/booth_godot.gd`.
 - `node tests/logic.cjs` (booth logic).
 - `node tests/host.cjs` (headless Chrome, full loop with every booth feature on; run `cd tests && npm install` once).
