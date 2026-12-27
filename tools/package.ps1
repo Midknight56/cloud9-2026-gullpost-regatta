@@ -31,7 +31,7 @@ try {
         (Get-Item -LiteralPath (Join-Path $release $_)).FullName
     })
     Compress-Archive -LiteralPath $releaseFiles -DestinationPath $zip -CompressionLevel Optimal -Force
-    python -B "$repo/tests/package_check.py"
+    python -B "$repo/tests/package_check.py" --extract
     if ($LASTEXITCODE -ne 0) { throw "Booth ZIP verification exited with code $LASTEXITCODE." }
 } finally {
     Pop-Location
