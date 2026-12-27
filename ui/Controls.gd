@@ -1154,8 +1154,10 @@ func _draw_mascot_bubble(hit: Dictionary, bubble: Rect2, elapsed: float) -> void
 	var size := 40 if points == 100 or title == "Overboard!" else 49
 	say(title,origin.x+29,origin.y+62,size,INK,true,true)
 	say(_distance(hit),origin.x+31,origin.y+99,19,INK if contrast else DEEP)
-	mark(Mark.MINT_STAR,origin+Vector2(40,113))
-	tracked(cheer_text(hit),origin+Vector2(55,118),15,1.3,INK if contrast else Color("#14795f"))
+	# The star is praise. After a miss the advice stands alone, under the first letter of the line above it.
+	if points > 0:
+		mark(Mark.MINT_STAR,origin+Vector2(40,113))
+	tracked(cheer_text(hit),origin+Vector2(55 if points > 0 else 32,118),15,1.3,INK if contrast else Color("#14795f"))
 	var burst := Layout.burst(bubble)
 	var scale_by := Layout.burst_scale(elapsed,not reduce_motion)
 	ink_transform(burst.get_center(),0,Vector2.ONE*scale_by)

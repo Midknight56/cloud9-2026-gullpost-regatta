@@ -223,6 +223,9 @@ func _run() -> void:
 		check(count_near(image,Palette.WHITE,0.04,Rect2i(46,249,202,100)) > 8500,state+" upper speech")
 		# The dark line of the point ends at the edge of the bubble. No piece of it shows in the white.
 		check(count_near(image,Palette.WHITE,0.04,Rect2i(96,370,66,1)) == 66,state+" clean join under the upper bubble")
+		# A star is praise. A miss gets the advice alone.
+		var stars := count_near(image,Palette.MINT,0.05,Rect2i(54,338,24,24))
+		check(stars == 0 if state == "missed" else stars > 15,state+" star beside the small line")
 		var pose: String = {"sealed":"cheer","caught":"wink","missed":"gasp"}[state]
 		# The cheering gull holds its wings out. All three stand on the bottom edge of the screen.
 		var at := Vector2(6,495.26) if state == "sealed" else Vector2(13.33,445.33)
