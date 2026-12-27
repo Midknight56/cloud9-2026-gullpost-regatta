@@ -1,6 +1,6 @@
 # Shot list: the Gullpost Regatta film
 
-Every shot of the game, the board and the staff page is a screen recording of the packaged build (0.5.0), 1920 by 1080, 30 frames a second. Two guests really play. The film shows seven of the eight stops of the first turn, then the start and the end of the next one. Captions 1, 2, 10, 11, 16 and 22 to 28 are pictures from `scene.html`: they are drawn from the files in this repository, or they show the real phone page. Captions are burned in and the same text is in `captions.srt`. The voice is the free Kokoro voice `af_heart` (Apache 2.0). The sound is the game itself, and `tune.py` plays its own tune under the pictures.
+Every shot of the game, the board and the staff page is a screen recording of the packaged build (0.5.0), 1920 by 1080, 30 frames a second. Two guests really play. The film shows seven of the eight stops of the first turn, then the start and the end of the next one. Captions 1, 2, 10, 11, 16 and 22 to 28 are pictures from `scene.html`: they are drawn from the files in this repository, the opening story comes from the public source named in `docs/story.json`, or they show the real phone page. Captions are burned in and the same text is in `captions.srt`. The voice is the free Kokoro voice `af_heart` (Apache 2.0). The sound is the game itself, and `tune.py` plays its own tune under the pictures.
 
 | Time | Caption (and voice) | On screen |
 | --- | --- | --- |
