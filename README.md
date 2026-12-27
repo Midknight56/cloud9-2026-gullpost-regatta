@@ -32,7 +32,7 @@ Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their
 - **Booth file.** `booth.json` sets the booth name, accent colour, an optional logo file path you supply, a score to beat, the public site the QR code opens (`siteUrl`) and a four digit staff PIN. A site address of up to 58 characters keeps the QR code at its full size. No logo file is in the repo.
 - **Total miss.** A tie on points goes to the lower total miss, the distance from the hatch added over the eight drops. The postcard and the board show it.
 - **Initials.** A top ten score can add up to three letters for ten seconds. Then the random name stays.
-- **QR postcard.** The postcard shows a QR code. It opens `postcard.html` on the site named in `siteUrl`, which draws the same postcard from the link alone. The QR code is made in the page with no network call. When `siteUrl` is empty the link uses the booth's own address, which a guest phone reaches only on the same network or after the site is hosted.
+- **QR postcard.** The postcard shows a QR code. It opens `postcard.html` on the site named in `siteUrl`, which draws the same postcard from the link alone. The QR code is made in the page with no network call. When `siteUrl` is empty the link uses the booth's own address, which opens only on the booth PC itself, not on a phone.
 - **Staff PIN.** The reset page asks for the PIN first. It keeps a guest from tapping the staff page by mistake. It is not security: `booth.json` is a readable file on the booth PC.
 - **Clear action.** The mail bag is drawn 1.6 times larger. A ring and a splash show where it lands, and a short shake marks a hit. Reduced motion turns off the shake and the spray.
 
