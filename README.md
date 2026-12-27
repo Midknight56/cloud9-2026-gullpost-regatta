@@ -18,6 +18,8 @@ Gullpost Regatta 0.5.0 is a one-button booth game for visitors waiting for their
 
 ## Play in one minute
 
+**Play it in the browser:** <https://midknight56.github.io/cloud9-2026-gullpost-regatta/> (no login). **Film, 2:54:** <https://youtu.be/jXe7381hiqY>. **Download:** <https://github.com/Midknight56/cloud9-2026-gullpost-regatta/releases/latest>
+
 1. Open the game. Press **Space**, **Enter**, the bottom controller face button or tap the harbor. Release to arm the controls.
 2. Press once in the first 3.5 seconds of each crossing. Lead the yellow hatch. A bag on the hatch earns 100 and a star. A bag on the deck earns 60 and a check. A miss or a late drop earns 0 and a cross.
 3. After each landing the gull tells the distance, for example "58.9 units right of the hatch". After a miss it says "press sooner" or "press later": the nearest press that would have caught this ferry decides. The postcard records all eight crossings and your daily rank. A played zero counts. Idle turns stay off the board.
