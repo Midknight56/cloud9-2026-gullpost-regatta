@@ -115,6 +115,8 @@ node tests/e2e.cjs
 
 OpenCV reads the QR code from the screen, the way a phone does. The last one, `e2e.cjs`, plays the whole booth day at two screen sizes and writes `docs/e2e-results.json`. It takes about 10 minutes, and more on a busy PC.
 
+The run with `GULLPOST_PROBES` measures real time: the picture must change within 100 ms of a key press. Run it when the PC does nothing else. On a busy PC it can fail once.
+
 Leave `GULLPOST_TURNS` unset for the standard run. The repeat test advances the browser clock through 100 muted turns. The real-time test extracts the ZIP and compares the sum of each visitor's eight deliveries with the saved score. Its regular feedback figure measures the state event. The separate probe records the first changed countdown pixels, the browser mix and timing evidence under `dist/evidence-0.5.0/output`.
 
 The optional GL observer adds a registry reference to the Godot script in a disposable browser session. It leaves the package on disk intact. Omit `GULLPOST_MEMORY_GL` and the separate `--memory` check for a memory run with the ordinary script.
