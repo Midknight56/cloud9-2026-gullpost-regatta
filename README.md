@@ -91,7 +91,7 @@ If the first import stops with an engine error, run it again.
 
 Open [the game](http://127.0.0.1:8765/) and [the board](http://127.0.0.1:8765/board.html). Press Ctrl+C in the server terminal to stop. Open both links in the same browser profile. The offline ZIP goes to `dist/gullpost-0.5.0-offline.zip`. Packaging checks all 34 files and matches the ZIP contents against the served release.
 
-For browser automation, use Node 24 and the Playwright package declared in [package.json](tests/package.json). The runners launch an isolated, headless Chrome session and own their own loopback server. Stop an existing booth server before running them.
+For browser automation, use installed Google Chrome, Node 24 and the Playwright package declared in [package.json](tests/package.json). The runners launch an isolated, headless Chrome session and own their own loopback server. Stop an existing booth server before running them.
 
 ```powershell
 npm ci --prefix tests
@@ -116,6 +116,8 @@ node tests/e2e.cjs
 OpenCV reads the QR code from the screen, the way a phone does. The last one, `e2e.cjs`, plays the whole booth day at two screen sizes and writes `docs/e2e-results.json`. It takes about 10 minutes, and more on a busy PC.
 
 The run with `GULLPOST_PROBES` measures real time: the picture must change within 100 ms of a key press. Run it when the PC does nothing else. On a busy PC it can fail once.
+
+More suites stand in `tests`. The Godot ones run like the two above: `hud.gd`, `screens.gd`, `scene.gd`, `look.gd`, `action.gd`, `difficulty.gd` and `booth_godot.gd`. The Node ones run with `node`: `logic.cjs`, `launch_keys.cjs`, `retention.cjs`, `look-pages.cjs` and `host.cjs`.
 
 Leave `GULLPOST_TURNS` unset for the standard run. The repeat test advances the browser clock through 100 muted turns. The real-time test extracts the ZIP and compares the sum of each visitor's eight deliveries with the saved score. Its regular feedback figure measures the state event. The separate probe records the first changed countdown pixels, the browser mix and timing evidence under `dist/evidence-0.5.0/output`.
 
