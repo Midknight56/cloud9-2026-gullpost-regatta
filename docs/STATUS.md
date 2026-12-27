@@ -20,6 +20,8 @@ The landing rules and the Pro difficulty are unchanged: 57,700 model checks pass
 - **Phone, December 24.** We played the game on a real phone, a Galaxy A05 with Chrome: whole runs at 58 pictures a second, upright and on its side. The picture says "TAP", but on a small screen a tap on it did nothing, and only the big button under it worked. A tap on the picture counts now, also on the buttons painted in it. A swipe on it still scrolls the page. Safari on an iPhone can make letters bigger by itself when the phone lies on its side. Each page asks it to leave them at their size.
 - **Safari, December 24.** We tested the game in Safari on a Mac and on a simulated iPhone. On the iPhone the guest scoreboard stayed on "Reading the mail ledger". Safari keeps a page that the guest leaves, for the Back button, and that page sleeps at once. Our page started to write in the score store at that moment. The write never ended, and every other page waited behind it. A page stops its store jobs before it sleeps now, and starts none until it wakes. A score that it was saving is saved then. The arrow sign behind "Open scoreboard" was a blue picture there; it is a plain sign now. The same test passes on the simulated iPhone with the new page.
 
+- **Blind check, December 25 and 27.** The game was played and its texts were read with no knowledge of the project. After a miss the gull says whether to press sooner or later, with no star beside it. The postcard stays for 15 seconds. The Scoreboard button opens the board, an early press starts the turn, and a paused phone can end the run.
+
 Each change has a check that failed before the repair, except the gull and the three wordings. Every suite below ran again on the final code, then the package and the end to end run.
 
 | Check | Result |
@@ -41,7 +43,7 @@ Each change has a check that failed before the repair, except the gull and the t
 | `node tests/booth-faults.cjs` | 21 offline cases, 0 errors, 0 outside requests |
 | `node tests/e2e.cjs` | 36 of 36 rows pass, see [E2E.md](E2E.md) |
 
-Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,975,773 bytes, SHA-256 `92fe16f1464b0f51a11035defcf805d9742384e38dcb8e06725901acced5ed5f`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 994 reports, triaged.
+Package: `dist/gullpost-0.5.0-offline.zip`, 34 release files checked, 13,977,459 bytes, SHA-256 `4c6475a29ff139cf69be196c1f146b4614acc0a4dc9a6c2dc340094d396bfbe4`. A new build of the same code can differ by a few bytes. Pictures are in [evidence/0.5.0](evidence/0.5.0/). The [Rider record](RIDER.md) has a new inspection run on this code: 1,057 reports, triaged.
 
 Not verified: physical controls, a venue display and human play of the Booth setting.
 
