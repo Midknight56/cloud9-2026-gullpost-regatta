@@ -128,12 +128,12 @@ async function booth() {
   await sleep(1100); await staff.locator('#reset').click();
   await staff.locator('#pin-input').waitFor(); await sleep(500);
   await staff.locator('#pin-input').pressSequentially(PIN, { delay: 210 });
-  await sleep(300); await staff.locator('#pin-check').click();
-  await staff.locator('#confirm').waitFor(); await sleep(900);
+  await sleep(1500); await staff.locator('#pin-check').click();
+  await staff.locator('#confirm').waitFor(); await sleep(1300);
   await staff.locator('#confirm').getByRole('button', { name: 'Clear scores' }).click();
   mark.cleared = now();
   await staff.waitForFunction(() => document.querySelectorAll('#standings tr').length === 0, null, { timeout: 3000 });
-  await sleep(2600);
+  await sleep(3600);
   await takes.staff.stop(); await takes.board.stop();
   picture('game', mark.results2 + 2, 'shot-game.jpg'); picture('board', mark.results2 + 3, 'shot-board.jpg');
   return { run1, run2, old, link, requests };

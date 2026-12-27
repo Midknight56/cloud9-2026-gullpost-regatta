@@ -67,7 +67,7 @@ shot("first place", "board", M["results2"] - 0.45, 4.6, (1.5, 1.3, 0.5, 0.34))
 shot("reset", "game", M["reset"] - 2.2, 4.9)
 shot("practice", "game", M["practice"] + 1.7, 8.6)
 shot("staff", "staff", M["staff"], M["cleared"] + 0.1 - M["staff"], (1.3, 1.7, 0.5, 0.5))
-shot("cleared", "staff", M["cleared"] + 0.1, 2.4)
+shot("cleared", "staff", M["cleared"] + 0.1, 3.0)
 shot("offline", "offline", M["offline"], 11.6)
 shot("outside", "outside", M["outside"], 6.4)
 shot("tools", "tools", M["tools"], 11.2)
@@ -98,10 +98,10 @@ captions = [  # from, to, words. The words between stars are in the sun yellow o
     (T("last", M["results2"] - 0.7), T("reset"), "This guest scores *720* and takes *first place*."),
     (T("reset") + 0.1, T("practice"), "If nobody presses, the title comes back *after 15 seconds*."),
     (T("practice") + 0.05, T("practice") + 4.4, "*Practice* draws the path of the bag. It never touches the board."),
-    (T("staff") + 0.3, T("offline") - 0.2, "At the end of the day, *staff clear the board* with a PIN."),
+    (T("staff") + 0.3, T("offline") - 0.2, "At the end of the day, *staff clear the board* with a PIN. Tomorrow starts empty."),
     (T("offline") + 0.1, T("offline") + 6.3, "One PC runs it all, with *0 requests to the internet*. Only the guest's phone goes online."),
     (T("offline") + 6.3, T("outside"), "Our test plays *100 guests in a row*: {passed} of {rows} checks pass."),
-    (T("outside") + 0.1, T("tools"), "The QR encoder matches a public capacity table, *10 of 10*."),
+    (T("outside") + 0.1, T("tools"), "How much fits in *a QR code*? Our sizes match a public table, *10 of 10*."),
     (T("tools") + 0.1, T("tools") + 6.4, "JetBrains *Junie* did {tasks} tasks and {reviews} reviews. *Rider* checked the whole project."),
     (T("tools") + 6.4, T("fault"), "Then *JetBrains Air* found four faults that every test had missed."),
     (T("fault") + 0.1, T("fixed"), "One of the four: a guest saved AB, but *the phone still showed a bird name*."),
