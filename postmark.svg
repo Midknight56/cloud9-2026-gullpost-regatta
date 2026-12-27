@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 64 64">
+  <title>Gullpost folded wing</title>
+  <circle r="31" fill="#fff4d4"/>
+  <g fill="none" stroke="#bb4432">
+    <circle r="28" stroke-width="1.4"/>
+    <circle r="25" stroke-width="1.7" pathLength="80" stroke-dasharray="9 1"/>
+  </g>
+  <!-- Simplified print of gull.svg and wing.svg for the mast and favicon. -->
+  <g transform="translate(31 -24) scale(-1 1)" fill="#fff7df" stroke="#142f49" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M25 32L24 39H29M35 32L36 39H41" stroke="#bc432d" stroke-width="2.4"/>
+    <path d="M4 25L16 24Q21 19 32 18Q35 17 36 14C37 8 40 6 45 7Q50 8 51 12L56 16Q49 16 50 20C51 31 34 38 21 32L7 31 10 29Z"/>
+    <path d="M49 12L60 17 49 16 47 14Z" fill="#f6a737" stroke-width="1.1"/>
+    <circle cx="44" cy="13" r="2" fill="#142f49" stroke="none"/>
+    <circle cx="43.5" cy="12.4" r=".75" fill="white" stroke="none"/>
+    <path d="M5 25L13 24Q24 13 39 20L37 23 41 25Q38 36 19 31L12 29Z" fill="#142f49"/>
+    <path d="M20 18L38 21 36 33 17 30Z" fill="#a4d4c7"/>
+    <path d="M20 18L28 27 38 21Z"/>
+    <circle cx="27" cy="29" r="3.2" fill="#fab94a" stroke-width="1"/>
+    <path d="M24 29H30M25 27L29 31M25 31L29 27" stroke="#9a4d2c" stroke-width=".8"/>
+  </g>
+</svg>
