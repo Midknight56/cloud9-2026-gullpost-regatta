@@ -33,7 +33,7 @@ Each change has a check that failed before the repair, except the gull and the t
 | `res://tests/scene.gd` | 82 checks, 0 failures |
 | `res://tests/hud.gd` | 352,942 checks, 0 failures |
 | `res://tests/screens.gd` | 323 checks, 0 failures |
-| `tools/test_pixels.ps1` | 18 scene, 76 hud and 27 screen picture checks, 0 failures |
+| `tools/test_pixels.ps1` | 18 scene, 79 hud and 27 screen picture checks, 0 failures |
 | `node tests/logic.cjs` | 20 checks, 0 failures (QR matrix decoded by OpenCV) |
 | `node tests/launch_keys.cjs` | passes: Enter, Space, Tab and 1 in the initials bar, a run over midnight, a booth file that arrives late, the staff page in a folder of a site |
 | `node tests/host.cjs`, `look-pages.cjs`, `booth-input.cjs`, `booth-portrait.cjs`, `booth.cjs`, `booth-repeat.cjs` | pass on the 0.5.0 package |
