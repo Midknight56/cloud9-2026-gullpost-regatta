@@ -169,7 +169,7 @@
 		// Match the game's input reset when a turn ends or is interrupted.
 		if (["paused", "results", "attract"].includes(state.phase)) heldInputs.clear();
 		if (state.panel === "help") {
-			mobileReadout.textContent = "One tap drops one bag. Tap while it swings toward the ferry. The yellow hatch earns 100, the green deck 60.";
+			mobileReadout.textContent = `One tap drops one bag. Tap while it swings toward the ferry. The yellow hatch earns 100, the ${state.contrast ? "white" : "green"} deck 60.`;
 		}
 		if (state.panel === "settings") {
 			mobileReadout.textContent = "Booth widens the last four ferries.";

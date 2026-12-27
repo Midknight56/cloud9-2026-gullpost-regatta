@@ -95,6 +95,7 @@ For browser automation, use Node 24 and the Playwright package declared in [pack
 
 ```powershell
 npm ci --prefix tests
+python -m pip install opencv-python
 node tests/booth-input.cjs
 node tests/booth-portrait.cjs
 node tests/booth.cjs
@@ -112,7 +113,7 @@ $env:GULLPOST_PROBES = $null
 node tests/e2e.cjs
 ```
 
-The last one, `e2e.cjs`, plays the whole booth day at two screen sizes and writes `docs/e2e-results.json`. It takes about 10 minutes, and more on a busy PC.
+OpenCV reads the QR code from the screen, the way a phone does. The last one, `e2e.cjs`, plays the whole booth day at two screen sizes and writes `docs/e2e-results.json`. It takes about 10 minutes, and more on a busy PC.
 
 Leave `GULLPOST_TURNS` unset for the standard run. The repeat test advances the browser clock through 100 muted turns. The real-time test extracts the ZIP and compares the sum of each visitor's eight deliveries with the saved score. Its regular feedback figure measures the state event. The separate probe records the first changed countdown pixels, the browser mix and timing evidence under `dist/evidence-0.5.0/output`.
 

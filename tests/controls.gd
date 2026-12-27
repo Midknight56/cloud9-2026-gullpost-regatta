@@ -594,5 +594,11 @@ func check_receipt(game) -> void:
 	check(game._can_prompt(),"last legal tick shows call")
 	game.clock.frame(5500000)
 	check(not game._can_prompt() and game._distance(game._receipt()) == "No bag released","timeout hides call and distance")
+	var was_contrast: bool = game.contrast
+	game.contrast = false
+	var usual: String = game.points_line()
+	game.contrast = true
+	check(usual == "YELLOW HATCH 100  /  GREEN DECK 60" and game.points_line() == "YELLOW HATCH 100  /  WHITE DECK 60","the points line names the colour that the deck has")
+	game.contrast = was_contrast
 	game.clock.attract()
 	check(game._receipt().is_empty(),"title has no stale grade")

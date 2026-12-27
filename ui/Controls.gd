@@ -822,7 +822,7 @@ func _draw() -> void:
 		centered("First ferry approaching",640,347,22,INK,true,true)
 		centered(cue_text(),640,394,23,INK,true)
 		centered("First drop in %d" % maxi(1,ceili((Regatta.CUE_TICKS-clock.tick)*Course.STEP)),640,431,18,INK)
-		label("YELLOW HATCH 100  /  GREEN DECK 60",36,683)
+		label(points_line(),36,683)
 	elif clock.phase == Regatta.Phase.PLAY:
 		_draw_run()
 	if screen == "" and board_note != "" and [Regatta.Phase.ATTRACT,Regatta.Phase.RESULTS].has(clock.phase):
@@ -1004,6 +1004,10 @@ func _draw_postage(stats: Dictionary) -> void:
 	mark(Mark.CHECK,Vector2(1097.33,186))
 	say("%d centered" % stats.centered,977,192,17,INK,true)
 	say("%d caught" % stats.caught,1113,192,17,INK,true)
+
+# High contrast paints the deck white, so the line that names its colour follows.
+func points_line() -> String:
+	return "YELLOW HATCH 100  /  %s DECK 60" % ("WHITE" if contrast else "GREEN")
 
 func _draw_wind(wind: float) -> void:
 	sticker(Layout.WIND,28,6)

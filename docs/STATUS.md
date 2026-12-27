@@ -27,7 +27,7 @@ Each change has a check that failed before the repair, except the gull and the t
 | Check | Result |
 | --- | --- |
 | `res://tests/run.gd` | 57,700 checks, 0 failures |
-| `res://tests/controls.gd` | 504 injected control checks, 0 failures |
+| `res://tests/controls.gd` | 505 injected control checks, 0 failures |
 | `res://tests/difficulty.gd` | 3,397 checks, 0 failures |
 | `res://tests/booth_godot.gd` | 88 checks, 0 failures |
 | `res://tests/action.gd` | 6,153 checks, 0 failures |
