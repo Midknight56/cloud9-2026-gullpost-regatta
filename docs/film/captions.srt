@@ -47,11 +47,11 @@ A slow PC stays fair: the same press scores the same at 30, 60 or 120 frames a s
 A run is eight ferries, about 42 seconds.
 
 13
-00:01:08,567 --> 00:01:12,817
+00:01:08,533 --> 00:01:12,783
 Then comes a postcard: the points, the rank and a QR code.
 
 14
-00:01:12,867 --> 00:01:15,983
+00:01:12,833 --> 00:01:15,983
 A guest in the top ten adds initials.
 
 15
@@ -67,49 +67,49 @@ Scan the code, and the postcard opens on a phone. No app, no account.
 The next guest starts with one press. Nothing is carried over.
 
 18
-00:01:37,520 --> 00:01:45,083
+00:01:37,352 --> 00:01:44,917
 This guest scores 720 and takes first place.
 
 19
-00:01:45,233 --> 00:01:49,983
+00:01:45,067 --> 00:01:49,817
 If nobody presses, the title comes back after 15 seconds.
 
 20
-00:01:50,083 --> 00:01:54,383
+00:01:49,917 --> 00:01:54,217
 Practice draws the path of the bag. It never touches the board.
 
 21
-00:01:58,933 --> 00:02:05,917
-At the end of the day, staff clear the board with a PIN.
+00:01:58,767 --> 00:02:06,717
+At the end of the day, staff clear the board with a PIN. Tomorrow starts empty.
 
 22
-00:02:06,267 --> 00:02:12,417
+00:02:07,067 --> 00:02:13,217
 One PC runs it all, with 0 requests to the internet. Only the guest's phone goes online.
 
 23
-00:02:12,467 --> 00:02:17,717
+00:02:13,267 --> 00:02:18,517
 Our test plays 100 guests in a row: 36 of 36 checks pass.
 
 24
-00:02:17,867 --> 00:02:24,117
-The QR encoder matches a public capacity table, 10 of 10.
+00:02:18,667 --> 00:02:24,917
+How much fits in a QR code? Our sizes match a public table, 10 of 10.
 
 25
-00:02:24,267 --> 00:02:30,517
+00:02:25,067 --> 00:02:31,317
 JetBrains Junie did 17 tasks and 11 reviews. Rider checked the whole project.
 
 26
-00:02:30,567 --> 00:02:35,317
+00:02:31,367 --> 00:02:36,117
 Then JetBrains Air found four faults that every test had missed.
 
 27
-00:02:35,467 --> 00:02:41,917
+00:02:36,267 --> 00:02:42,717
 One of the four: a guest saved AB, but the phone still showed a bird name.
 
 28
-00:02:42,067 --> 00:02:47,917
+00:02:42,867 --> 00:02:48,717
 Now the game draws the code again, and the new test passes.
 
 29
-00:02:48,067 --> 00:02:52,917
+00:02:48,867 --> 00:02:53,717
 Gullpost Regatta: one tap, eight ferries, next guest.

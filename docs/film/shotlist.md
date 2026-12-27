@@ -21,15 +21,15 @@ Every shot of the game, the board and the staff page is a screen recording of th
 | 1:16 to 1:20 | The board on the second screen updates by itself. | The board on the second screen |
 | 1:20 to 1:26 | Scan the code, and the postcard opens on a phone. No app, no account. | The QR code of this postcard, large, and the page that it opens on a phone |
 | 1:26 to 1:31 | The next guest starts with one press. Nothing is carried over. | The next guest starts with one press, at 0 points |
-| 1:37 to 1:45 | This guest scores 720 and takes first place. | The second postcard, then the board with both guests |
+| 1:37 to 1:44 | This guest scores 720 and takes first place. | The second postcard, then the board with both guests |
 | 1:45 to 1:49 | If nobody presses, the title comes back after 15 seconds. | The title comes back by itself |
-| 1:50 to 1:54 | Practice draws the path of the bag. It never touches the board. | Practice: dots show the path of the bag |
-| 1:58 to 2:05 | At the end of the day, staff clear the board with a PIN. | Staff page: the PIN, then the empty board |
-| 2:06 to 2:12 | One PC runs it all, with 0 requests to the internet. Only the guest's phone goes online. | Two screens on one PC, and the requests to the internet that were counted |
-| 2:12 to 2:17 | Our test plays 100 guests in a row: 36 of 36 checks pass. | The result of the end to end test |
-| 2:17 to 2:24 | The QR encoder matches a public capacity table, 10 of 10. | The public table beside our numbers |
-| 2:24 to 2:30 | JetBrains Junie did 17 tasks and 11 reviews. Rider checked the whole project. | Tools scene: Junie and Rider, then WebStorm and Air |
-| 2:30 to 2:35 | Then JetBrains Air found four faults that every test had missed. | JetBrains Air: 4 real faults |
-| 2:35 to 2:41 | One of the four: a guest saved AB, but the phone still showed a bird name. | The phone page with the old name, from a code made before the guest saved |
-| 2:42 to 2:47 | Now the game draws the code again, and the new test passes. | The same page before and after the fix |
-| 2:48 to 2:52 | Gullpost Regatta: one tap, eight ferries, next guest. | The title screen |
+| 1:49 to 1:54 | Practice draws the path of the bag. It never touches the board. | Practice: dots show the path of the bag |
+| 1:58 to 2:06 | At the end of the day, staff clear the board with a PIN. Tomorrow starts empty. | Staff page: the PIN, then the empty board |
+| 2:07 to 2:13 | One PC runs it all, with 0 requests to the internet. Only the guest's phone goes online. | Two screens on one PC, and the requests to the internet that were counted |
+| 2:13 to 2:18 | Our test plays 100 guests in a row: 36 of 36 checks pass. | The result of the end to end test |
+| 2:18 to 2:24 | How much fits in a QR code? Our sizes match a public table, 10 of 10. | The public table beside our numbers |
+| 2:25 to 2:31 | JetBrains Junie did 17 tasks and 11 reviews. Rider checked the whole project. | Tools scene: Junie and Rider, then WebStorm and Air |
+| 2:31 to 2:36 | Then JetBrains Air found four faults that every test had missed. | JetBrains Air: 4 real faults |
+| 2:36 to 2:42 | One of the four: a guest saved AB, but the phone still showed a bird name. | The phone page with the old name, from a code made before the guest saved |
+| 2:42 to 2:48 | Now the game draws the code again, and the new test passes. | The same page before and after the fix |
+| 2:48 to 2:53 | Gullpost Regatta: one tap, eight ferries, next guest. | The title screen |

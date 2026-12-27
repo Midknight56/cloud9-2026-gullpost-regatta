@@ -42,7 +42,7 @@
     },
     {
       "thing": "the practice turn with the path",
-      "at": "1:51"
+      "at": "1:50"
     },
     {
       "thing": "the staff page with the PIN",
@@ -95,7 +95,7 @@
     "matched": 10,
     "refused": 0,
     "wrong": 0,
-    "said": "The QR encoder matches a public capacity table, 10 of 10.",
+    "said": "Our sizes match a public table, 10 of 10.",
     "proof": "docs/outside-check.json",
     "extra": "A second program, OpenCV, reads the codes of the game and gets the same link."
   }
